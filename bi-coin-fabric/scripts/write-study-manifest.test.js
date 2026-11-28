@@ -74,3 +74,27 @@ test('manifest preserves the executed source and remains valid after its output 
         fs.rmSync(project, { recursive: true, force: true });
     }
 });
+
+test('manifest records the commit and dirty flag from the clean archive when the workspace has no .git', () => {
+    const project = fs.mkdtempSync(path.join(os.tmpdir(), 'bi-coin-manifest-provenance-'));
+    try {
+        fs.mkdirSync(path.join(project, 'scripts'));
+        fs.mkdirSync(path.join(project, 'benchmark/compliance'), { recursive: true });
+        const script = path.join(project, 'scripts/write-study-manifest.js');
+        fs.copyFileSync(__filename.replace('.test.js', '.js'), script);
+        for (const file of ['package.json', 'package-lock.json']) fs.writeFileSync(path.join(project, file), '{}\n');
+        const study = path.join(project, 'results/study');
+        fs.mkdirSync(study, { recursive: true });
+        fs.writeFileSync(path.join(study, 'metadata.json'), '{"study":"regression"}\n');
+        const commit = 'a'.repeat(40);
+        const env = { ...process.env, BENCHMARK_SOURCE_COMMIT: commit, BENCHMARK_SOURCE_DIRTY: 'false' };
+        const result = spawnSync(process.execPath, [script, study], { cwd: project, encoding: 'utf8', env });
+        assert.equal(result.status, 0, result.stderr);
+        const { revision } = JSON.parse(fs.readFileSync(path.join(study, 'manifest.json'), 'utf8'));
+        assert.equal(revision.commit, commit);
+        assert.equal(revision.baseCommit, commit);
+        assert.equal(revision.dirty, false);
+    } finally {
+        fs.rmSync(project, { recursive: true, force: true });
+    }
+});

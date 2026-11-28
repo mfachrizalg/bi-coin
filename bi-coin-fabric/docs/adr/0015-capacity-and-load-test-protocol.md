@@ -2,6 +2,8 @@
 
 ## Status
 
+Superseded by ADR 0022 (2026-11-28). The text below is the history of the search-and-curve design.
+
 Accepted (2026-10-26). Supersedes the pass rule of the 2026-10-15 compliance protocol (drain-adjusted throughput ≥ 90% of delivered rate). Amended by ADR 0021 (2026-11-26): the search and the load curve run on four CDD-path workloads only.
 
 ## Context

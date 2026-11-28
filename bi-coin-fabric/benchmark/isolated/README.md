@@ -14,7 +14,7 @@ The source tree and transaction amount are frozen at study creation. Resumed att
 4. In the runner, set `BENCHMARK_DISPOSABLE_DAEMON_ID` to that verified ID and `BENCHMARK_SOURCE_COMMIT` to the source copy's base commit. Also set `BENCHMARK_SOURCE_DIRTY=true` if the copy has uncommitted changes. Then start the compliance run described below.
 5. Preserve the resulting `compliance-<stamp>` directories, and check `correctness.json` and `manifest.json` in each, before removing only this disposable Compose project's containers and volumes. Keep historical results intact.
 
-The revised compliance study uses the current 4-workload CDD-path catalog (ADR 0021). After the disposable workspace contains the current `bi-coin-fabric/` source, use one stamp for both commands:
+The revised compliance study uses the one-workload fixed-ladder catalog (ADR 0022). After the disposable workspace contains the current `bi-coin-fabric/` source, use one stamp for both commands:
 
 ```sh
 export BENCHMARK_COMPLIANCE_STAMP=run-20261012-01
@@ -22,7 +22,7 @@ bash scripts/run-compliance-benchmark.sh new
 bash scripts/run-compliance-benchmark.sh performance
 ```
 
-The compliance runner checks the disposable daemon ID before any network reset. `new` captures source, checks correctness, and runs one Caliper readiness transaction for each workload; `performance` starts the binary search and grouped confirmations. Reuse the same stamp with `resume` after interruption; the runner verifies the source and protocol hashes and retains completed results. A new stamp resets only its own `bi-coin` volumes inside its disposable daemon. Never remove the superseded run's containers or volumes when preparing a new study.
+The compliance runner checks the disposable daemon ID before any network reset. `new` captures source, checks correctness, and runs one Caliper readiness transaction for the workload; `performance` runs the fixed ladder. Reuse the same stamp with `resume` after interruption; the runner verifies the source and protocol hashes and retains completed results. A new stamp resets only its own `bi-coin` volumes inside its disposable daemon. Never remove the superseded run's containers or volumes when preparing a new study.
 
 ## Predeclared replacement matrix
 

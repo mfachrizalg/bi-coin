@@ -9,6 +9,7 @@ const { runAccessMatrix } = require('./http-access-matrix');
 const { prepareAccessMatrixFixtures } = require('./prepare-fixtures');
 const { writeFabricNetworkConfig } = require('./caliper-config');
 const { runCapacityStudy } = require('./capacity-runner');
+const { captureHost } = require('./host-info');
 const catalog = require('./case-catalog.json');
 
 const projectRoot = path.resolve(__dirname, '../..');
@@ -54,6 +55,7 @@ function writeMetadata() {
             performance_method_count: catalog.protocol.performance_method_count,
             performance_workload_count: catalog.protocol.performance_workload_count,
         },
+        host_at_start: captureHost(),
         runs: [],
     }, null, 2)}\n`);
 }
@@ -234,7 +236,17 @@ async function runCapacity({ preflightOnly = false } = {}) {
             identityMapPath: path.join(resultDirectory, 'caliper-network/identity-map.json'),
         }
         : await buildCaliperNetwork(correctnessReport.ledger);
+    // A smoke run may shorten the ladder; the report then marks itself as overridden and is not evidence.
+    const ladder = process.env.BENCHMARK_LADDER_RATES || process.env.BENCHMARK_LADDER_SECONDS
+        ? {
+            rates_ops_per_second: process.env.BENCHMARK_LADDER_RATES
+                ? process.env.BENCHMARK_LADDER_RATES.split(',').map(Number)
+                : catalog.protocol.ladder.rates_ops_per_second,
+            duration_seconds: Number(process.env.BENCHMARK_LADDER_SECONDS || catalog.protocol.ladder.duration_seconds),
+        }
+        : undefined;
     const report = await runCapacityStudy({
+        ladder,
         projectRoot,
         resultDirectory,
         stamp,
@@ -251,7 +263,7 @@ async function runCapacity({ preflightOnly = false } = {}) {
 function recordRun(phase, artifact) {
     const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
     metadata.runs = metadata.runs.filter(runRecord => runRecord.phase !== phase);
-    metadata.runs.push({ phase, completed_at: new Date().toISOString(), artifact });
+    metadata.runs.push({ phase, completed_at: new Date().toISOString(), artifact, host: captureHost() });
     fs.writeFileSync(metadataPath, `${JSON.stringify(metadata, null, 2)}\n`);
 }
 

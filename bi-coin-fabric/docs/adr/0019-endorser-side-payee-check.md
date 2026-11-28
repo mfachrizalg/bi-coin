@@ -17,7 +17,7 @@ The workaround put the payee's full record in the transient map. The backend rea
 3. `CheckPayee` has no access check. Fabric passes the payer's creator into the nested call, so a member-only rule would refuse every transfer.
 4. `CanPay` and `GetLimits` use `requireMemberOrActor`. `requireCounterpartyAccess` is removed.
 5. Removed: `GetSubjectRecord`, `GetSubjectHash`, the public commitment that `putSubject` wrote, the `payee_record` transient argument, and the payments code that checked it. The backend submits `Transfer` without transient data.
-6. Controls and payments are redeployed together as version 2.2, sequence 3.
+6. Controls and payments are redeployed together. Version and sequence are set by `scripts/deploy-chaincodes.sh`.
 
 ## Consequences
 

@@ -99,10 +99,11 @@ const manifest = {
         caliper: command('node', ['-p', 'require("@hyperledger/caliper-cli/package.json").version']),
     },
     revision: {
-        commit: command('git', ['rev-parse', 'HEAD']),
+        // The disposable workspace has no .git, so the commit and dirty flag come from the clean archive the runner was told about.
+        commit: command('git', ['rev-parse', 'HEAD']) || process.env.BENCHMARK_SOURCE_COMMIT || null,
         baseCommit: process.env.BENCHMARK_SOURCE_COMMIT || null,
         dirty: status === null
-            ? (process.env.BENCHMARK_SOURCE_DIRTY === 'true' ? true : null)
+            ? ({ true: true, false: false }[process.env.BENCHMARK_SOURCE_DIRTY] ?? null)
             : status.length > 0,
         changedPaths: status === null
             ? null

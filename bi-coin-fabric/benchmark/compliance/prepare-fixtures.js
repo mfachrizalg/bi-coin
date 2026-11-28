@@ -29,6 +29,8 @@ async function createApiClient(api) {
             const diagnostic = payload.replace(/\s+/g, ' ').replace(/Bearer\s+\S+/ig, 'Bearer [redacted]').slice(0, 500);
             throw new Error(`fixture setup ${method} ${route} failed with HTTP ${response.status}: ${diagnostic}`);
         }
+        // The backend returns once the gateway peer committed; wait for the other endorser before the next step reads the record.
+        if (method !== 'GET') await api.commitBarrier?.wait();
         return payload;
     }
     return { request };
@@ -36,10 +38,6 @@ async function createApiClient(api) {
 
 function reference(stamp, attempt, scenario, pathName, index, purpose) {
     return crypto.createHash('sha256').update(`${stamp}:${attempt}:${scenario}:${pathName}:${index}:${purpose}`).digest('hex');
-}
-
-function subjectID(stamp, attempt, scenario, pathName, index, suffix) {
-    return `cf-${crypto.createHash('sha256').update(`${stamp}:${attempt}:${scenario}:${pathName}:${index}:${suffix}`).digest('hex').slice(0, 24)}`;
 }
 
 // Synthetic onboarding document: a solid-colour PNG built with zlib. No real identity document is used.
@@ -134,11 +132,11 @@ async function prepareSubject(client, owner, options = {}) {
     return retrySetup(() => prepareSubjectOnce(client, owner, options));
 }
 
-async function prepareSubjectOnce(client, owner, { active = false, restricted = false, releaseRequested = false, recordReview = true } = {}) {
+async function prepareSubjectOnce(client, owner, { active = false, restricted = false, releaseRequested = false } = {}) {
     const id = await onboardSubject(client, owner);
     await client.request('reviewer', 'POST', `/subjects/${encodeURIComponent(id)}/endorsement-policies`);
     await client.request('reviewer', 'PUT', `/subjects/${encodeURIComponent(id)}/limits`, LIMITS);
-    if (recordReview) await client.request('reviewer', 'POST', `/subjects/${encodeURIComponent(id)}/reviews`, REVIEW);
+    await client.request('reviewer', 'POST', `/subjects/${encodeURIComponent(id)}/reviews`, REVIEW);
     if (active) {
         await client.request('reviewer', 'POST', `/subjects/${encodeURIComponent(id)}/decisions`, { approved: true });
     }
@@ -176,187 +174,29 @@ function directIdentity(api, userKey) {
     return username;
 }
 
-function operationFixture({ api, scenario, id, index, stamp, attempt, owner = 'kyc_verified', from, to }) {
+// transfer-retail is the only measured workload: POST /retail-transfers, signed by a verified end user, one unit per transfer.
+function operationFixture({ api, scenario, index, stamp, attempt, from, to }) {
+    if (scenario.id !== 'transfer-retail') throw new Error(`unsupported Caliper operation ${scenario.id}`);
     const ref = reference(stamp, attempt, scenario.id, 'caliper', index, 'operation');
-    const method = scenario.api?.split(' ', 1)[0] || (scenario.operation_kind === 'query' ? 'GET' : 'POST');
-    let route = scenario.api?.slice(method.length).trim() || '/';
-    let body;
-    let multipart;
-    let transient;
-    let apiUser = scenario.actor || owner;
-    let args;
-    const readOnly = scenario.operation_kind === 'query';
-    const receiptReference = api.fixtureIds.receiptReference;
-
-    switch (scenario.id) {
-        case 'create-pending':
-            multipart = onboardingFields();
-            args = [id];
-            transient = { payload: JSON.stringify({
-                category: 'retail',
-                salt: reference(stamp, attempt, scenario.id, 'caliper', index, 'salt'),
-                documentRef: reference(stamp, attempt, scenario.id, 'caliper', index, 'document'),
-            }) };
-            break;
-        case 'protect-subject':
-            args = [id];
-            break;
-        case 'create-staff-pending':
-            body = { client_id: id };
-            args = [id];
-            break;
-        case 'protect-staff':
-            route = `/staff/${encodeURIComponent(id)}/endorsement-policies`;
-            args = [id];
-            break;
-        case 'set-staff-role':
-            route = `/staff/${encodeURIComponent(id)}/role`;
-            body = { role: 'kyc_reviewer' };
-            args = [id, 'kyc_reviewer'];
-            break;
-        case 'record-review':
-            route = `/subjects/${encodeURIComponent(id)}/reviews`;
-            body = REVIEW;
-            args = [id];
-            transient = { payload: JSON.stringify(REVIEW) };
-            break;
-        case 'approve-subject':
-            route = `/subjects/${encodeURIComponent(id)}/decisions`;
-            body = { approved: true };
-            args = [id];
-            transient = { payload: JSON.stringify(body) };
-            break;
-        case 'verify-subject':
-            route = `/subjects/${encodeURIComponent(id)}/verifications`;
-            body = { evidence_ref: reference(stamp, attempt, scenario.id, 'caliper', index, 'evidence') };
-            args = [id];
-            transient = { payload: JSON.stringify(body) };
-            break;
-        case 'set-limits':
-            route = `/subjects/${encodeURIComponent(id)}/limits`;
-            body = LIMITS;
-            args = [id];
-            transient = { payload: JSON.stringify({ per_transaction: 1000, daily: 5000, monthly: 20000, holdings: 5000 }) };
-            break;
-        case 'freeze-subject':
-            route = `/subjects/${encodeURIComponent(id)}/restrictions`;
-            body = { reason_code: 'internal_review' };
-            args = [id];
-            transient = { payload: JSON.stringify({ reason: 'internal_review' }) };
-            break;
-        case 'request-unfreeze': {
-            route = `/subjects/${encodeURIComponent(id)}/restriction-release-requests`;
-            const evidence = reference(stamp, attempt, scenario.id, 'caliper', index, 'release');
-            body = { authority_evidence_ref: evidence };
-            args = [id];
-            transient = { payload: JSON.stringify(body) };
-            break;
-        }
-        case 'approve-unfreeze':
-            route = `/subjects/${encodeURIComponent(id)}/restriction-release-decisions`;
-            args = [id];
-            break;
-        case 'read-caller-identity':
-            args = [];
-            break;
-        case 'can-pay':
-        case 'read-limits':
-        case 'can-act-for':
-        case 'validator-read-subject':
-        case 'read-balance':
-            args = [id];
-            break;
-        case 'register-distributor':
-            body = { distributor_id: id };
-            args = [id];
-            break;
-        case 'issue':
-            body = { distributor_id: 'retail-bank', amount: '1' };
-            args = ['retail-bank', '1', ref];
-            break;
-        case 'redeem-reserve':
-            body = { distributor_id: 'retail-bank', amount: '1' };
-            args = ['retail-bank', '1', ref];
-            break;
-        case 'read-participant':
-            route = '/distributors/retail-bank';
-            args = ['retail-bank'];
-            break;
-        case 'convert-to-retail':
-            body = { distributor_id: 'retail-bank', amount: '1' };
-            args = ['retail-bank', '1', ref];
-            break;
-        case 'read-supply':
-        case 'read-wholesale-supply':
-        case 'read-retail-supply':
-            args = [];
-            break;
-        case 'read-reserve':
-            args = ['retail-bank'];
-            break;
-        case 'read-retail-float':
-            args = ['retail-bank'];
-            break;
-        case 'open-wallet':
-            body = { subject_id: id };
-            args = [id];
-            break;
-        case 'fund-wallet':
-            body = { subject_id: id, distributor_id: 'retail-bank', amount: '1' };
-            args = [id, 'retail-bank', '1', ref];
-            break;
-        case 'transfer-retail':
-            body = { from, to, amount: '1' };
-            args = [from, to, '1', ref];
-            break;
-        case 'read-receipt':
-            if (!receiptReference) throw new Error('ledger smoke test omitted a transfer receipt reference');
-            args = [receiptReference];
-            break;
-        default:
-            throw new Error(`unsupported Caliper operation ${scenario.id}`);
-    }
-
-    const identity = directIdentity(api, apiUser);
+    const [method, route] = scenario.api.split(' ');
+    const identity = directIdentity(api, scenario.actor);
     const mspId = api.identities.find(item => item.username === identity)?.msp_id;
     if (!mspId) throw new Error(`missing MSP mapping for Caliper signer ${identity}`);
-    const idempotencyRequired = ['transfer-retail', 'issue', 'redeem-reserve', 'convert-to-retail', 'fund-wallet'].includes(scenario.id);
     return {
-        api: {
-            user: apiUser,
-            method,
-            path: route,
-            ...(body === undefined ? {} : { body }),
-            ...(multipart === undefined ? {} : { multipart }),
-            ...(idempotencyRequired ? { headers: { 'Idempotency-Key': ref } } : {}),
-        },
-        ledger: {
-            identity,
-            msp_id: mspId,
-            chaincode: scenario.chaincode,
-            transaction: scenario.transaction,
-            args,
-            read_only: readOnly,
-            reference: idempotencyRequired ? ref : null,
-            ...(transient === undefined ? {} : { transient }),
-        },
+        api: { user: scenario.actor, method, path: route, body: { from, to, amount: '1' }, headers: { 'Idempotency-Key': ref } },
+        ledger: { identity, msp_id: mspId, chaincode: scenario.chaincode, transaction: scenario.transaction, args: [from, to, '1', ref], read_only: false, reference: ref },
     };
 }
 
-// Pooled profiles create subjects once per run and reuse them across rounds. A round uses pool entries [0, count) in
-// order, so its entries are distinct; the next round reuses them only after the previous round has ended, so a
-// transaction in flight never shares a key with the next round.
-const POOLED_PROFILES = new Set(['retail-transfer-pair', 'float-subject']);
-const TOPUP_PROFILES = new Set(['monetary', 'float-subject', 'retail-transfer-pair']);
+// The pool is built once per run for the highest rate. A round uses entries [0, count) in order, so its senders are
+// distinct (one use per sender per round); the next round reuses them only after the previous round has ended.
 const SETUP_CONCURRENCY = 32;
 const FUNDING_BATCH = 1024;
 const SENDER_FUNDING = 200; // units per sender; each measured transfer moves 1 unit
 const BANK_REFILL_MINIMUM = 10000000; // needs the verified ceiling, and stays below the 20000000 holdings limit
-const FLOAT_PREFILL = 10000000;
 
 const pools = new Map();
 const runTopUps = new Set();
-const runFloats = new Set();
 
 async function topUpOnce(api, stamp) {
     if (runTopUps.has(stamp)) return;
@@ -364,10 +204,9 @@ async function topUpOnce(api, stamp) {
     runTopUps.add(stamp);
 }
 
-function poolState(stamp, profile) {
-    const key = `${stamp}:${profile}`;
-    if (!pools.has(key)) pools.set(key, { token: crypto.randomBytes(3).toString('hex'), entries: [], bank: null });
-    return pools.get(key);
+function poolState(stamp) {
+    if (!pools.has(stamp)) pools.set(stamp, { token: crypto.randomBytes(3).toString('hex'), entries: [], bank: null });
+    return pools.get(stamp);
 }
 
 async function mapLimit(items, limit, task) {
@@ -440,134 +279,69 @@ async function fundBatch(client, state, stamp, senders, batchTag) {
     }
 }
 
-async function createPoolEntries(client, profile, indices) {
+async function createPoolEntries(client, indices, onCreated) {
+    let created = 0;
     return mapLimit(indices, SETUP_CONCURRENCY, async () => {
-        if (profile === 'float-subject') {
-            const subject = await prepareSubject(client, 'kyc_verified', { active: true });
-            await client.request('kyc_verified', 'POST', '/customer-wallets', { subject_id: subject });
-            return { subject, sender: subject, receiver: subject };
-        }
         const sender = await prepareSubject(client, 'kyc_verified', { active: true });
         await client.request('kyc_verified', 'POST', '/customer-wallets', { subject_id: sender });
         const receiver = await prepareSubject(client, 'retail_two', { active: true });
         await client.request('retail_two', 'POST', '/customer-wallets', { subject_id: receiver });
-        return { subject: sender, sender, receiver };
+        created += 1;
+        onCreated(created);
+        return { sender, receiver };
     });
 }
 
-async function ensurePool(client, profile, count, stamp) {
-    const state = poolState(stamp, profile);
+async function ensurePool(client, count, stamp, onProgress) {
+    const state = poolState(stamp);
     const start = state.entries.length;
     if (start >= count) return state;
-    const created = await createPoolEntries(client, profile, Array.from({ length: count - start }, (_, offset) => start + offset));
-    if (profile !== 'float-subject') {
-        for (let batch = 0; batch < created.length; batch += FUNDING_BATCH) {
-            const senders = created.slice(batch, batch + FUNDING_BATCH).map(entry => entry.sender);
-            await fundBatch(client, state, stamp, senders, `${start + batch}`);
-        }
+    const created = await createPoolEntries(client, Array.from({ length: count - start }, (_, offset) => start + offset), done => {
+        if (done % 100 === 0 || done === count - start) onProgress({ phase: 'pool-creation', created: start + done, requested: count });
+    });
+    for (let batch = 0; batch < created.length; batch += FUNDING_BATCH) {
+        const senders = created.slice(batch, batch + FUNDING_BATCH).map(entry => entry.sender);
+        await fundBatch(client, state, stamp, senders, `${start + batch}`);
     }
     state.entries.push(...created);
     return state;
 }
 
-async function ensureFloat(client, stamp) {
-    if (runFloats.has(stamp)) return;
-    await client.request('reviewer', 'POST', '/conversions', { distributor_id: 'retail-bank', amount: String(FLOAT_PREFILL) }, `pool-float-${stamp}`);
-    runFloats.add(stamp);
-}
-
 async function prepareFixturePool({ api, catalogScenario, count, stamp, outputPath, phase, pathName = 'caliper', onProgress = () => {} }) {
     if (!Number.isInteger(count) || count < 1) throw new Error('fixture count must be a positive integer');
+    if (catalogScenario.fixture_profile !== 'retail-transfer-pair') throw new Error(`unsupported fixture profile ${catalogScenario.fixture_profile} for ${catalogScenario.id}`);
     if (fs.existsSync(outputPath)) {
         const prior = JSON.parse(fs.readFileSync(outputPath, 'utf8'));
         if (prior.phase === phase && prior.path === pathName && prior.scenario === catalogScenario.id && prior.count >= count) return prior.fixtures;
     }
     const client = await createApiClient(api);
     const attempt = `${Date.now().toString(36)}-${crypto.randomBytes(3).toString('hex')}`;
+    const report = progress => {
+        onProgress(progress);
+        console.log(JSON.stringify({ scenario: catalogScenario.id, path: pathName, ...progress }));
+    };
+    await topUpOnce(api, stamp);
+    const { entries } = await ensurePool(client, count, stamp, report);
     const apiItems = [];
     const ledgerItems = [];
-    const fixtureProfile = catalogScenario.fixture_profile;
-    const reuse = fixtureProfile.startsWith('reuse-') || catalogScenario.operation_kind === 'query';
-    const smokeIds = api.fixtureIds;
-
-    if (reuse) {
-        const fixture = operationFixture({ api, scenario: catalogScenario, id: smokeIds.retailSubject, index: 0, stamp, attempt });
+    for (let index = 0; index < count; index += 1) {
+        const fixture = operationFixture({ api, scenario: catalogScenario, index, stamp, attempt, from: entries[index].sender, to: entries[index].receiver });
         apiItems.push(fixture.api);
         ledgerItems.push(fixture.ledger);
-    } else {
-        if (TOPUP_PROFILES.has(fixtureProfile)) await topUpOnce(api, stamp);
-        if (fixtureProfile === 'float-subject') await ensureFloat(client, stamp);
-        if (POOLED_PROFILES.has(fixtureProfile)) await ensurePool(client, fixtureProfile, count, stamp);
-        const independentSubjectSetup = [
-            'protected-pending-subject', 'standard-review-subject',
-            'active-subject', 'restricted-subject', 'release-requested-subject',
-            'float-subject', 'retail-transfer-pair', 'pending-staff', 'protected-staff',
-        ].includes(fixtureProfile);
-        const sharesReserveKey = ['float-subject', 'retail-transfer-pair'].includes(fixtureProfile);
-        const preparationConcurrency = independentSubjectSetup && !sharesReserveKey ? SETUP_CONCURRENCY : 1;
-        const prepareOne = async index => {
-            if (POOLED_PROFILES.has(fixtureProfile)) {
-                const entry = poolState(stamp, fixtureProfile).entries[index];
-                return operationFixture({ api, scenario: catalogScenario, id: entry.subject, index, stamp, attempt, owner: 'kyc_verified', from: entry.sender, to: entry.receiver });
-            }
-            let id = subjectID(stamp, attempt, catalogScenario.id, pathName, index, 'primary');
-            let from;
-            let to;
-            const owner = catalogScenario.actor || 'kyc_verified';
-            if (fixtureProfile === 'pending-subject') {
-                id = await onboardSubject(client, 'kyc_verified');
-            } else if (fixtureProfile === 'protected-pending-subject') {
-                id = await prepareSubject(client, 'kyc_verified', { recordReview: false });
-            } else if (fixtureProfile === 'standard-review-subject') {
-                id = await prepareSubject(client, 'kyc_verified');
-            } else if (fixtureProfile === 'active-subject') {
-                id = await prepareSubject(client, 'kyc_verified', { active: true });
-            } else if (fixtureProfile === 'restricted-subject' || fixtureProfile === 'release-requested-subject') {
-                id = await prepareSubject(client, 'kyc_verified', {
-                    active: true,
-                    restricted: true,
-                    releaseRequested: fixtureProfile === 'release-requested-subject',
-                });
-            } else if (fixtureProfile === 'pending-staff' || fixtureProfile === 'protected-staff') {
-                await client.request('bank_indonesia', 'POST', '/staff', { client_id: id });
-                if (fixtureProfile === 'protected-staff') {
-                    await client.request('bank_indonesia', 'POST', `/staff/${encodeURIComponent(id)}/endorsement-policies`);
-                }
-            } else if (!['fresh-subject', 'fresh-staff', 'fresh-distributor', 'monetary', 'none'].includes(fixtureProfile)) {
-                throw new Error(`unsupported fixture profile ${fixtureProfile} for ${catalogScenario.id}`);
-            }
-            return operationFixture({ api, scenario: catalogScenario, id, index, stamp, attempt, owner, from, to });
-        };
-        for (let start = 0; start < count; start += preparationConcurrency) {
-            // Setup writes target separate subjects; the measured load still uses one worker.
-            const fixtures = await Promise.all(Array.from(
-                { length: Math.min(preparationConcurrency, count - start) },
-                (_, offset) => prepareOne(start + offset),
-            ));
-            for (const fixture of fixtures) {
-                apiItems.push(fixture.api);
-                ledgerItems.push(fixture.ledger);
-            }
-            const prepared = start + fixtures.length;
-            if (prepared % 100 < preparationConcurrency || prepared === count) {
-                const progress = { phase: 'fixture-preparation', scenario: catalogScenario.id, path: pathName, prepared, requested: count };
-                onProgress(progress);
-                console.log(JSON.stringify(progress));
-            }
-        }
     }
+    report({ phase: 'fixture-preparation', prepared: count, requested: count });
 
-    const fixtures = { reuse, items: apiItems };
     const document = {
         phase,
         path: pathName,
         scenario: catalogScenario.id,
-        count: apiItems.length,
+        count,
         fixtures: {
-            api: fixtures,
-            ledger: { reuse, items: ledgerItems },
+            api: { reuse: false, items: apiItems },
+            ledger: { reuse: false, items: ledgerItems },
         },
         preparation_attempt: attempt,
+        commit_barrier: api.commitBarrier?.stats() ?? null,
     };
     fs.mkdirSync(path.dirname(outputPath), { recursive: true });
     fs.writeFileSync(outputPath, `${JSON.stringify(document)}\n`);

@@ -32,7 +32,7 @@ $FABRIC_SAMPLES/bin/peer version | grep Version               # Version: v2.5.16
 $FABRIC_SAMPLES/bin/fabric-ca-client version | grep Version   # Version: v1.5.9
 ```
 
-Catalog counts. Expected: `4 4 4 4` (ADR 0021).
+Catalog counts. Expected: `1 1 1 1` (ADR 0022).
 
 ```sh
 node -e 'const c=require("./benchmark/compliance/case-catalog.json"); console.log(c.performance_scenarios.length, c.protocol.performance_workload_count, new Set(c.performance_scenarios.map(p=>p.chaincode+":"+p.transaction)).size, c.protocol.performance_method_count)'
@@ -101,10 +101,16 @@ Gate. Stop unless `correctness.json` shows `"classification": "pass"` and `"over
 docker compose -p "bi-coin-bench-$STAMP" -f compose.yaml exec runner sh -c "node -e 'const c=require(\"/workspace/benchmark/results/compliance-$STAMP/correctness.json\"); console.log(c.classification, c.overall_conformance_claim_allowed)'"
 ```
 
-Then run the capacity search with the same variables:
+Then run the fixed ladder with the same variables. Do not set `BENCHMARK_LADDER_RATES` or `BENCHMARK_LADDER_SECONDS` for an evidence run:
 
 ```sh
 docker compose -p "bi-coin-bench-$STAMP" -f compose.yaml exec $RUNNER_ENV runner sh -c 'bash scripts/run-compliance-benchmark.sh performance'
+```
+
+Gate. `capacity.json` must hold five levels, each labelled `no-loss`, `client-bound` or `loss`, with `ladder_overridden: false`. A level labelled `inconclusive`, `fixture-error` or `configuration-error` is a harness failure: do not cite the run.
+
+```sh
+docker compose -p "bi-coin-bench-$STAMP" -f compose.yaml exec runner sh -c "node -e 'const c=require(\"/workspace/benchmark/results/compliance-$STAMP/capacity.json\"); const l=c.workloads[0].ladder.levels; console.log(JSON.stringify({overridden:c.ladder_overridden, levels:l.map(x=>[x.rate_ops_per_second,x.classification])}))'"
 ```
 
 ## 5. After the run
@@ -158,3 +164,4 @@ Edits outside those paths (frontend, docs, ADRs, thesis, paper, wiki, graph outp
 18. **Pass rule on 10 s probes.** The drain test (≥ 90% of delivered throughput) rejected fully verified write rounds whenever the last commit landed more than 1.1 s after the window; the 14 Oct write ceilings were artifacts. Since ADR 0015 the test is drain ≤ 3 s, and a client-bound class separates the single client's limit from ledger failures. Re-derive any number that used the old rule.
 19. **Opaque diagnostics.** Fabric SDK errors have no message, so `String(error)` stored `[object Object]` and hid the MVCC or endorsement cause. `describeError` now serializes the details. Check a pilot's `failures` for `[object Object]` before the evidence run.
 20. **Shared-key workloads.** Operations that write one balance key (issue, redeem, transfers, conversions, fund-wallet, admin status and limits, thresholds) commit about one per block. A high offered rate on them fails with MVCC conflicts, which is a finding for RQ2, not a harness fault. Do not tune their rates to hide it.
+21. **Setup raced the second endorser.** The backend returns once the gateway peer committed, so the next setup step could reach the other endorser before it held the block. run-20261128-01 died this way: `effective control record is not protected` and a private collection hash mismatch. Test-data preparation now waits on a commit barrier (ADR 0023). A run whose `capacity.json` shows no `commit_barrier` block did not use it.

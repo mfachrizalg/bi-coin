@@ -55,45 +55,21 @@ test('setup retries only HTTP 500 failures, up to the attempt limit', async () =
     assert.equal(calls, 3);
 });
 
-test('every Caliper workload maps to its exact chaincode method and signer MSP', () => {
+test('the transfer workload maps to its exact chaincode method and signer MSP, and carries no transient input', () => {
     const api = ledgerAPI();
-    for (const scenario of catalog.performance_scenarios) {
-        const fixture = operationFixture({
-            api,
-            scenario,
-            id: 'subject-1',
-            index: 3,
-            stamp: 'test-stamp',
-            attempt: 'attempt',
-            from: 'sender-1',
-            to: 'receiver-1',
-        });
-        assert.equal(fixture.ledger.chaincode, scenario.chaincode, scenario.id);
-        assert.equal(fixture.ledger.transaction, scenario.transaction, scenario.id);
-        assert.ok(Array.isArray(fixture.ledger.args), scenario.id);
-        assert.equal(fixture.ledger.msp_id, userMSPs[scenario.actor], scenario.id);
-        assert.equal(fixture.ledger.read_only, scenario.operation_kind === 'query', scenario.id);
-        if (['issue', 'redeem-reserve', 'convert-to-retail', 'fund-wallet', 'transfer-retail'].includes(scenario.id)) {
-            assert.ok(fixture.ledger.args.at(-1), `${scenario.id} requires a ledger reference`);
-        }
-    }
-    assert.equal(catalog.performance_scenarios.length, 4);
-});
-
-test('controls writes carry the transient keys the chaincode reads, and transfers carry none', () => {
-    const api = ledgerAPI();
-    const fixtureFor = id => operationFixture({ api, scenario: scenarioFor(id), id: 'subject-1', index: 0, stamp: 'test-stamp', attempt: 'attempt' });
-    assert.deepEqual(JSON.parse(fixtureFor('approve-subject').ledger.transient.payload), { approved: true });
-    const verify = fixtureFor('verify-subject');
-    assert.match(JSON.parse(verify.ledger.transient.payload).evidence_ref, /^[0-9a-f]{64}$/, 'VerifySubject needs a SHA-256 evidence reference');
-    assert.deepEqual(JSON.parse(verify.ledger.transient.payload), verify.api.body, 'the API body and the transient payload match');
-    assert.equal(verify.api.path, '/subjects/subject-1/verifications');
-    for (const id of ['approve-subject', 'verify-subject']) {
-        assert.deepEqual(fixtureFor(id).ledger.args, ['subject-1'], `${id} takes the subject ID only`);
-    }
-
-    const transfer = operationFixture({ api, scenario: scenarioFor('transfer-retail'), id: 'subject-1', index: 0, stamp: 'test-stamp', attempt: 'attempt', from: 'sender-1', to: 'receiver-1' });
-    assert.equal(transfer.ledger.transient, undefined, 'transfer takes no transient input');
+    assert.deepEqual(catalog.performance_scenarios.map(item => item.id), ['transfer-retail']);
+    const scenario = scenarioFor('transfer-retail');
+    const fixture = operationFixture({ api, scenario, index: 3, stamp: 'test-stamp', attempt: 'attempt', from: 'sender-1', to: 'receiver-1' });
+    assert.equal(fixture.ledger.chaincode, 'rupiah-payments');
+    assert.equal(fixture.ledger.transaction, 'Transfer');
+    assert.equal(fixture.ledger.msp_id, userMSPs[scenario.actor]);
+    assert.equal(fixture.ledger.read_only, false);
+    assert.deepEqual(fixture.ledger.args.slice(0, 3), ['sender-1', 'receiver-1', '1']);
+    assert.ok(fixture.ledger.args.at(-1), 'a transfer requires a ledger reference');
+    assert.equal(fixture.api.headers['Idempotency-Key'], fixture.ledger.reference);
+    assert.deepEqual(fixture.api.body, { from: 'sender-1', to: 'receiver-1', amount: '1' });
+    assert.equal(fixture.ledger.transient, undefined, 'transfer takes no transient input');
+    assert.throws(() => operationFixture({ api, scenario: { id: 'approve-subject' }, index: 0, stamp: 's', attempt: 'a' }), /unsupported Caliper operation approve-subject/);
 });
 
 test('the onboarding document is a valid solid-colour PNG', () => {
@@ -273,6 +249,39 @@ test('pooled transfer fixtures are created once per run, keep each round distinc
         assert.equal(calls.filter(call => call.path === '/distributors').length, distributorsAfterFirst, 'reserve top-up runs once per run');
         const transfers = calls.filter(call => call.path === '/retail-transfers');
         assert.ok(transfers.length > 0 && transfers.every(call => call.user === 'kyc_verified'), 'pool funding is signed by the sender owner');
+    } finally {
+        global.fetch = originalFetch;
+    }
+});
+
+test('every pool setup write waits on the commit barrier, and the fixture record keeps its stats', async t => {
+    const writes = [];
+    let waits = 0;
+    const originalFetch = global.fetch;
+    global.fetch = async (input, init = {}) => {
+        const url = new URL(input);
+        if (url.pathname === '/auth/login') return loginReply(init);
+        writes.push(url.pathname);
+        assert.equal(waits, writes.length - 1, 'the barrier ran after every earlier write');
+        return url.pathname === '/subjects' ? subjectReply() : { ok: true, status: 200, text: async () => '' };
+    };
+
+    try {
+        const users = ['bank_indonesia', 'reviewer', 'compliance', 'retail_bank', 'retail_two', 'kyc_verified'];
+        const api = {
+            baseURL: 'http://api.test',
+            namedUsers: Object.fromEntries(users.map(username => [username, { username, password: 'test' }])),
+            identities: users.map(username => ({ username, msp_id: 'DistributorMSP' })),
+            fixtureIds: {},
+            commitBarrier: { wait: async () => { waits += 1; }, stats: () => ({ writes: waits, waits: 0 }) },
+        };
+        const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'barrier-test-'));
+        t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+        const outputPath = path.join(directory, 'a.json');
+        await prepareFixturePool({ api, catalogScenario: scenarioFor('transfer-retail'), count: 1, stamp: `barrier-${Date.now().toString(36)}`, outputPath, phase: 'ladder' });
+        assert.ok(writes.length > 0 && waits === writes.length, 'one barrier wait per REST write');
+        const document = JSON.parse(fs.readFileSync(outputPath, 'utf8'));
+        assert.deepEqual(document.commit_barrier, { writes: waits, waits: 0 });
     } finally {
         global.fetch = originalFetch;
     }

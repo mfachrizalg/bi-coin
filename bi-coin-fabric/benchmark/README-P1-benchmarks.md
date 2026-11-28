@@ -2,7 +2,7 @@
 
 This guide covers the benchmark commands for the four-organization `bi-coin` network. The channel joins CentralBankMSP (Bank Indonesia), DistributorMSP (retail and wholesale banks), ValidatorMSP (OJK and PPATK observers), and EndUserMSP (retail, merchant, and business end users), and runs the chaincodes `rupiah-controls`, `rupiah-monetary`, and `rupiah-payments`. Network files are in `network/` and the chaincode is in `chaincode/`.
 
-The protocol, workload catalog, capacity search, and evidence rules are in [`compliance/README.md`](compliance/README.md). Every run needs the disposable Docker daemon described in [`isolated/README.md`](isolated/README.md). A result is local observed capacity for one worker on one host, not production capacity.
+The protocol, workload catalog, fixed ladder, and evidence rules are in [`compliance/README.md`](compliance/README.md). Every run needs the disposable Docker daemon described in [`isolated/README.md`](isolated/README.md). A result is local observed capacity for one worker on one host, not production capacity.
 
 All commands run from `bi-coin-fabric/`.
 
@@ -28,7 +28,7 @@ npm run benchmark:compliance -- new
 npm run benchmark:compliance -- performance
 ```
 
-`new` captures the source, resets the disposable study network, deploys the three chaincodes, runs the correctness checks, and runs one readiness transaction for each workload. `performance` runs the capacity search and the confirmation rounds. After an interruption, run `resume` with the same stamp. A stamp is 1 to 64 letters, digits, `_`, or `-`, and starts with a letter or digit.
+`new` captures the source, resets the disposable study network, deploys the three chaincodes, runs the correctness checks, and runs one readiness transaction for the workload. `performance` runs the fixed ladder. After an interruption, run `resume` with the same stamp. A stamp is 1 to 64 letters, digits, `_`, or `-`, and starts with a letter or digit.
 
 The manifest records the source revision only when `BENCHMARK_SOURCE_COMMIT` is set. Also set `BENCHMARK_SOURCE_DIRTY=true` when the source copy has uncommitted changes.
 
@@ -41,7 +41,7 @@ Each run writes `benchmark/results/compliance-<stamp>/` inside the disposable wo
 | `metadata.json` | Stamp, channel, MSPs, chaincodes, and protocol hash. |
 | `source/` | Source snapshot captured before network setup. |
 | `correctness.json` | Correctness outcomes. `overall_conformance_claim_allowed` is true only when every catalogued correctness scenario passes and every API check is resolved and correct. |
-| `preflight.json`, `capacity.json` | Readiness checks, and capacity search and confirmation results. `resume` continues from these two files. |
+| `preflight.json`, `capacity.json` | Readiness checks, and the ladder levels with their labels. `resume` continues from these two files. |
 | `progress.json` | Latest checkpoint: phase, workload, current rate, and elapsed time. |
 | `summary.json`, `REPORT.md` | Written by `benchmark/compliance/write-report.js`. |
 | `manifest.json` | Written by `scripts/write-study-manifest.js`. |

@@ -8,30 +8,15 @@
   },
   "protocol": {
     "worker_count": 1,
-    "measurement_mode": "binary-search-and-confirmation",
-    "minimum_rate_ops_per_second": 0.1,
-    "maximum_rate_ops_per_second": 4096,
-    "initial_rate_ops_per_second": 32,
-    "unbounded_rate_expansion_factor": 4,
-    "probe_duration_seconds": 10,
-    "boundary_tolerance_percent": 10,
-    "confirmation_repetitions": 3,
-    "confirmation_duration_seconds": 30,
-    "delivered_load_tolerance_percent": 5,
-    "max_drain_seconds": 3,
-    "load_curve": {
-      "workloads": ["approve-subject", "verify-subject", "can-pay", "transfer-retail"],
-      "levels": [0.25, 0.5, 0.75, 1, 1.25, 1.5],
-      "duration_seconds": 60,
-      "reference": "confirmed passing rate, or client-bound delivered rate"
+    "measurement_mode": "fixed-ladder",
+    "ladder": {
+      "rates_ops_per_second": [10, 25, 50, 75, 100],
+      "duration_seconds": 60
     },
+    "delivered_load_tolerance_percent": 5,
     "resource_sample_interval_ms": 1000,
-    "performance_method_count": 4,
-    "performance_workload_count": 4,
-    "search_hint_source": "compliance-20261010-controls-v16 direct-ledger sweep; hints only",
-    "search_hints_ops_per_second": {
-      "approve-subject": 32
-    }
+    "performance_method_count": 1,
+    "performance_workload_count": 1
   },
   "application_roles": ["public", "authenticated", "kyc_verified", "retail_bank", "bank_indonesia", "auditor"],
   "contract_methods": [
@@ -133,9 +118,6 @@
     {"method": "GET", "path": "/distributors/{distributor_id}/float", "roles": ["retail_bank", "bank_indonesia", "auditor"]}
   ],
   "performance_scenarios": [
-    {"id":"approve-subject","chaincode":"rupiah-controls","transaction":"ApproveSubject","api":"POST /subjects/{subject_id}/decisions","family":"onboarding","actor":"reviewer","fixture_profile":"standard-review-subject","operation_kind":"write"},
-    {"id":"verify-subject","chaincode":"rupiah-controls","transaction":"VerifySubject","api":"POST /subjects/{subject_id}/verifications","family":"onboarding","actor":"reviewer","fixture_profile":"active-subject","operation_kind":"write"},
-    {"id":"can-pay","chaincode":"rupiah-controls","transaction":"CanPay","api":"GET /subjects/{subject_id}/payment-eligibility","family":"reads","actor":"kyc_verified","fixture_profile":"reuse-active-subject","operation_kind":"query"},
     {"id":"transfer-retail","chaincode":"rupiah-payments","transaction":"Transfer","api":"POST /retail-transfers","family":"payments","actor":"kyc_verified","fixture_profile":"retail-transfer-pair","operation_kind":"write","variant":"retail-to-retail"}
   ],
   "correctness_scenarios": [

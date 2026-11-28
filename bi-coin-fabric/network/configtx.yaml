@@ -104,12 +104,13 @@ Application: &ApplicationDefaults
     Writers:
       Type: ImplicitMeta
       Rule: "ANY Writers"
+    # Only CentralBank, Distributor and Validator (Auditor) govern the channel and its chaincode definitions. EndUser never does (ADR 0001).
     Admins:
-      Type: ImplicitMeta
-      Rule: "MAJORITY Admins"
+      Type: Signature
+      Rule: "AND('CentralBankMSP.admin', 'DistributorMSP.admin', 'ValidatorMSP.admin')"
     LifecycleEndorsement:
-      Type: ImplicitMeta
-      Rule: "MAJORITY Endorsement"
+      Type: Signature
+      Rule: "AND('CentralBankMSP.peer', 'DistributorMSP.peer', 'ValidatorMSP.peer')"
     Endorsement:
       Type: ImplicitMeta
       Rule: "MAJORITY Endorsement"

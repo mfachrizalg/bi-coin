@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-09). Supersedes ADR 0014. Amends ADR 0010.
+Accepted (2026-11-09). Supersedes ADR 0014. Amends ADR 0010. Amended (2026-11-28): only CentralBank, Distributor and the Auditor govern the channel and chaincode definitions, and EndUser never does (see the amendment in ADR 0001).
 
 ## Context
 
@@ -26,6 +26,6 @@ The ordering service was one etcdraft node. That node cannot tolerate a crash, s
 
 - The three orderers share one host and one organization. They tolerate one process crash. A host failure or an organization failure is not tolerated, and failover is not tested.
 - An existing ledger created with one consenter cannot be extended in place. The network must be recreated from a fresh genesis block, which resets the ledger volumes.
-- Chaincode definitions are redeployed at sequence 2 (`scripts/deploy-chaincodes.sh`).
+- Chaincode definitions are redeployed. Sequence and version are set by `scripts/deploy-chaincodes.sh`.
 - Smoke-test and benchmark fixtures that call removed functions stay broken until Plan 2.
 - The non-bank Distributor holds a w-Rupiah reserve. The thesis declares this as a simplification in its Batasan. No Garuda source supports non-bank distribution, so "Distributor non-bank" is a design assumption.

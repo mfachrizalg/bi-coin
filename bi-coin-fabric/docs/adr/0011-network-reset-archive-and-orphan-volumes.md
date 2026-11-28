@@ -20,7 +20,7 @@ Accepted (2026-10-20)
 
 - Each CA starts with `--csr.cn ca.<org>.bi-coin`. Without it all four CAs share the issuer `CN=fabric-ca-server`. The `FABRIC_CA_SERVER_CSR_CN` env var did not change the root CN in this setup.
 - `scripts/network-up.sh` waits for the four CA ports before bootstrap. Bootstrap registered before the CAs listened.
-- `scripts/deploy-chaincodes.sh` uses `PACKAGE_SEQUENCE=1`. A fresh channel has no committed definition, so the first definition must be sequence 1.
+- `scripts/deploy-chaincodes.sh` sets each chaincode's sequence and version, and its values are authoritative. A fresh channel has no committed definition, so the first definition is sequence 1.
 
 ## Consequences
 

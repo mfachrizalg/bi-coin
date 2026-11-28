@@ -21,7 +21,6 @@ POJK 8/2023 defines CDD as identification, verification, and monitoring (Pasal 1
 | Action | Owner | Basis |
 |---|---|---|
 | `SetLimits` | `kyc_reviewer` | PADG 24/7/PADG/2022 Pasal 22 |
-| `SetBusinessAuthority` | `kyc_reviewer` | POJK 8/2023 Pasal 27(a)(1), 33, 51 |
 | `ApproveUnfreeze` | `compliance_officer` (`kyc_reviewer` requests) | POJK 8/2023 Pasal 12(e), 14(f), 47, 48, 53 |
 
 ## Consequences
@@ -38,7 +37,6 @@ Each ledger control cites two regimes: a bank under POJK 8/2023, and a non-bank 
 |---|---|---|---|
 | `CreatePending`, `ApproveSubject`: identification and verification before the relationship opens | Pasal 19 huruf a; Pasal 21 ayat (1) huruf a; Pasal 22 ayat (1) | Pasal 17 ayat (1); Pasal 22 ayat (2); Pasal 28 | Yes, both regimes |
 | `FreezeSubject` with reason `dttot`: automatic blocking | Pasal 53 (ayat number not re-checked); Pasal 77 ayat (1) (report) | Pasal 47 ayat (1) huruf d; Pasal 60 ayat (1) (report) | Yes, DTTOT scope only |
-| `SetBusinessAuthority`: representatives and beneficial owners | Not verified | Pasal 25 ayat (1) | Non-bank only |
 | `ApproveSubject` with `approved = false`: refusal | Not verified | Pasal 38 ayat (1) | Non-bank only |
 | `SetLimits`: payment limits | No operative article verified. PADG 24/7/PADG/2022 Pasal 22 remains a prototype parameter source, not a legal basis for limits | No operative article verified. Penjelasan Pasal 22 ayat (5) huruf a only | No |
 | `FreezeSubject` with reasons `internal_review` and `authority_order`; `RequestUnfreeze`, `ApproveUnfreeze`: release | No operative article verified | No operative article verified | No |
@@ -60,5 +58,5 @@ Calendar days never exceed the working-day maximum, so the chaincode stays withi
 ## Amendment (2026-11-25): superseded in part by ADR 0020
 
 - The decision "The risk level, the PEP flag, the senior approver role, and `DecideHighRisk` are removed" no longer holds for the risk level in one respect. A `kyc_reviewer` records one boolean low-risk flag with a reason through `RecordReview`. It decides whether a Subject stays in CDD Sederhana and is not a risk level. The PEP flag, the senior approver, and `DecideHighRisk` stay removed, and EDD stays future work.
-- The `SetBusinessAuthority` row in the action table and in the dual-citation table is void. The categories `merchant` and `business` are removed, so representatives and beneficial-owner references no longer exist. Subjects are Retail Customers only.
+- The `SetBusinessAuthority` rows were removed from the action table and the dual-citation table (2026-11-28), because the method no longer exists in `chaincode/controls/controls.go`. The categories `merchant` and `business` are removed, so representatives and beneficial-owner references no longer exist. Subjects are Retail Customers only.
 - The holdings limit now follows two Bank Indonesia ceilings, with PADG 32/2025 Pasal 19(1) as the parameter source. PADG 24/7/PADG/2022 Pasal 22 is no longer cited for ceilings, because ADR 0020 records it as a revoked rule.

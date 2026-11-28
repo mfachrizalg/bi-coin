@@ -22,7 +22,7 @@ test('accepts a fully verified write window at the requested delivered rate', ()
         operation_kind: 'write',
         events: events(100),
     });
-    assert.equal(result.classification, 'pass');
+    assert.equal(result.classification, 'no-loss');
     assert.equal(result.offered_ops_per_second, 10);
     assert.equal(result.verified_achieved_tps, 10);
     assert.equal(result.counts.verified, 100);
@@ -35,10 +35,10 @@ test('allows one-request rounding but rejects a larger offered-load shortfall', 
     assert.equal(short.classification, 'client-bound');
     assert.equal(short.offered_load_within_tolerance, false);
     const shortWithFailure = evaluateWindow({ rate: 10, duration_seconds: 10, operation_kind: 'write', events: [...events(93), { ...events(1)[0], status: 'failed', verified: false }] });
-    assert.equal(shortWithFailure.classification, 'fail');
+    assert.equal(shortWithFailure.classification, 'loss');
 });
 
-test('regression: fully verified 64 TPS window with a 2.08 s batch tail passes the drain cap', () => {
+test('regression: fully verified 64 TPS window with a 2.08 s batch tail is no-loss', () => {
     // 641 submissions spread over the 10 s window; the last commit lands 2.076 s after it.
     const rows = Array.from({ length: 641 }, (_, index) => ({
         transaction_id: `tx-${index}`,
@@ -49,14 +49,21 @@ test('regression: fully verified 64 TPS window with a 2.08 s batch tail passes t
     }));
     const result = evaluateWindow({ rate: 64, duration_seconds: 10, operation_kind: 'write', events: rows });
     assert.equal(result.drain_seconds, 2.076);
-    assert.equal(result.classification, 'pass');
+    assert.equal(result.classification, 'no-loss');
 });
 
-test('drain beyond the cap fails even with every result verified', () => {
+test('drain is reported but never changes a no-loss label', () => {
     const result = evaluateWindow({ rate: 10, duration_seconds: 10, operation_kind: 'write', events: events(100, { completedAt: 10000 + 3500 }) });
     assert.equal(result.drain_seconds, 3.5);
-    assert.equal(result.classification, 'fail');
+    assert.equal(result.classification, 'no-loss');
     assert.equal(result.counts.verified, 100);
+    assert.equal(result.drain_throughput_pass, undefined);
+});
+
+test('over-delivery with no loss stays no-loss', () => {
+    const result = evaluateWindow({ rate: 10, duration_seconds: 10, operation_kind: 'write', events: events(120) });
+    assert.equal(result.classification, 'no-loss');
+    assert.equal(result.offered_load_within_tolerance, false);
 });
 
 test('summarizes latency with minimum, median, p95, maximum and count', () => {
@@ -87,7 +94,7 @@ test('counts a completed timeout without a peer transaction ID as a failed outco
         operation_kind: 'write',
         events: [{ started_at_ms: 0, completed_at_ms: 1000, status: 'timeout', failure_class: 'timeout', diagnostic: 'deadline exceeded' }],
     });
-    assert.equal(result.classification, 'fail');
+    assert.equal(result.classification, 'loss');
     assert.equal(result.counts.timeouts, 1);
     assert.equal(result.counts.unresolved, 0);
     assert.equal(result.failures[0].transaction_id, null);

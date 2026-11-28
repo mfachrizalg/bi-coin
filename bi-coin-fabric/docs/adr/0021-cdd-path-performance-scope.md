@@ -2,6 +2,8 @@
 
 ## Status
 
+Superseded by ADR 0022 (2026-11-28). The text below is the history of the search-and-curve design.
+
 Accepted (2026-11-26). Amends ADR 0015: the capacity search and load curve run on four CDD-path workloads, not on every catalogued method. The pass rule, probes, confirmations, and drain cap of ADR 0015 are unchanged.
 
 ## Context
