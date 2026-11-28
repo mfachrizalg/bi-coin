@@ -1,0 +1,137 @@
+{
+  "name": "Retail Rupiah Compliance Study",
+  "version": "2.0.0",
+  "caliper": {
+    "blockchain": "fabric"
+  },
+  "channels": [
+    {
+      "channelName": "bi-coin",
+      "contracts": [
+        {
+          "id": "rupiah-controls"
+        },
+        {
+          "id": "rupiah-monetary"
+        },
+        {
+          "id": "rupiah-payments"
+        }
+      ]
+    }
+  ],
+  "organizations": [
+    {
+      "mspid": "EndUserMSP",
+      "identities": {
+        "certificates": [
+          {
+            "name": "c30cef0afc9-authenticated",
+            "clientPrivateKey": {
+              "path": "/workspace/network/organizations/peerOrganizations/enduser.bi-coin/users/User3@enduser.bi-coin/msp/keystore/12dda363194342d6cb0535dee17269ced171999cc1e5242f4ce3c52272b2175e_sk"
+            },
+            "clientSignedCert": {
+              "path": "/workspace/network/organizations/peerOrganizations/enduser.bi-coin/users/User3@enduser.bi-coin/msp/signcerts/cert.pem"
+            }
+          },
+          {
+            "name": "c30cef0afc9-kyc_verified",
+            "clientPrivateKey": {
+              "path": "/workspace/network/organizations/peerOrganizations/enduser.bi-coin/users/User1@enduser.bi-coin/msp/keystore/fb5ff54fd1fd024ce7aaac0cf123c0481d9c5b04e7caad4ea94ff2633232c788_sk"
+            },
+            "clientSignedCert": {
+              "path": "/workspace/network/organizations/peerOrganizations/enduser.bi-coin/users/User1@enduser.bi-coin/msp/signcerts/cert.pem"
+            }
+          },
+          {
+            "name": "c30cef0afc9-retail_two",
+            "clientPrivateKey": {
+              "path": "/workspace/network/organizations/peerOrganizations/enduser.bi-coin/users/User5@enduser.bi-coin/msp/keystore/3d6981a9b9e0251e50e8442a9445081c5acfd158adf4aee52685aafc962b1971_sk"
+            },
+            "clientSignedCert": {
+              "path": "/workspace/network/organizations/peerOrganizations/enduser.bi-coin/users/User5@enduser.bi-coin/msp/signcerts/cert.pem"
+            }
+          }
+        ]
+      },
+      "connectionProfile": {
+        "path": "/workspace/benchmark/results/compliance-run-20261128-02/caliper-network/connection-profiles/EndUserMSP.json"
+      }
+    },
+    {
+      "mspid": "DistributorMSP",
+      "identities": {
+        "certificates": [
+          {
+            "name": "c30cef0afc9-retail_bank",
+            "clientPrivateKey": {
+              "path": "/workspace/network/organizations/peerOrganizations/distributor.bi-coin/users/Admin@distributor.bi-coin/msp/keystore/949c96db01e99759fc22501a667fa34878acfbb9ed81472c3bbab7587137cd37_sk"
+            },
+            "clientSignedCert": {
+              "path": "/workspace/network/organizations/peerOrganizations/distributor.bi-coin/users/Admin@distributor.bi-coin/msp/signcerts/cert.pem"
+            }
+          },
+          {
+            "name": "c30cef0afc9-reviewer",
+            "clientPrivateKey": {
+              "path": "/workspace/network/organizations/peerOrganizations/distributor.bi-coin/users/User1@distributor.bi-coin/msp/keystore/b35cf5196c37419b1fe6cf55d6ad09a54a07daa47790450c732c1c0ca7b7540e_sk"
+            },
+            "clientSignedCert": {
+              "path": "/workspace/network/organizations/peerOrganizations/distributor.bi-coin/users/User1@distributor.bi-coin/msp/signcerts/cert.pem"
+            }
+          },
+          {
+            "name": "c30cef0afc9-compliance",
+            "clientPrivateKey": {
+              "path": "/workspace/network/organizations/peerOrganizations/distributor.bi-coin/users/User3@distributor.bi-coin/msp/keystore/a472849c4bc7682f190d780098020cdd0470398d1fd72eaa01a93d7978349865_sk"
+            },
+            "clientSignedCert": {
+              "path": "/workspace/network/organizations/peerOrganizations/distributor.bi-coin/users/User3@distributor.bi-coin/msp/signcerts/cert.pem"
+            }
+          }
+        ]
+      },
+      "connectionProfile": {
+        "path": "/workspace/benchmark/results/compliance-run-20261128-02/caliper-network/connection-profiles/DistributorMSP.json"
+      }
+    },
+    {
+      "mspid": "CentralBankMSP",
+      "identities": {
+        "certificates": [
+          {
+            "name": "c30cef0afc9-bank_indonesia",
+            "clientPrivateKey": {
+              "path": "/workspace/network/organizations/peerOrganizations/centralbank.bi-coin/users/Admin@centralbank.bi-coin/msp/keystore/c8501890678645de29736fdfd6fb53a3b98b2452de86b35b3e150a56ba900b8b_sk"
+            },
+            "clientSignedCert": {
+              "path": "/workspace/network/organizations/peerOrganizations/centralbank.bi-coin/users/Admin@centralbank.bi-coin/msp/signcerts/cert.pem"
+            }
+          }
+        ]
+      },
+      "connectionProfile": {
+        "path": "/workspace/benchmark/results/compliance-run-20261128-02/caliper-network/connection-profiles/CentralBankMSP.json"
+      }
+    },
+    {
+      "mspid": "ValidatorMSP",
+      "identities": {
+        "certificates": [
+          {
+            "name": "c30cef0afc9-auditor",
+            "clientPrivateKey": {
+              "path": "/workspace/network/organizations/peerOrganizations/validator.bi-coin/users/Admin@validator.bi-coin/msp/keystore/3ffb5cc523b3bc8b7bd63bffa8cd01ac54b16ddeabb97efa66c9e853275bcde9_sk"
+            },
+            "clientSignedCert": {
+              "path": "/workspace/network/organizations/peerOrganizations/validator.bi-coin/users/Admin@validator.bi-coin/msp/signcerts/cert.pem"
+            }
+          }
+        ]
+      },
+      "connectionProfile": {
+        "path": "/workspace/benchmark/results/compliance-run-20261128-02/caliper-network/connection-profiles/ValidatorMSP.json"
+      }
+    }
+  ]
+}
