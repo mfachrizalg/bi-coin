@@ -18,8 +18,8 @@ pada bagian akhir bab ini.
 
 Jaringan \textit{blockchain} studi dibangun dengan empat organisasi peserta pada
 kanal \texttt{bi-coin}. Setiap organisasi menjalankan satu \textit{peer}
-dengan basis data status CouchDB. \texttt{CentralBankMSP} juga menjalankan satu
-\textit{orderer} \texttt{orderer.centralbank.bi-coin} dengan konsensus Raft (etcdraft) berbentuk satu node, dengan
+dengan basis data status CouchDB. \texttt{CentralBankMSP} juga menjalankan tiga
+\textit{orderer} Raft (etcdraft), yaitu \texttt{orderer0.centralbank.bi-coin} sampai \texttt{orderer2.centralbank.bi-coin}, dengan
 \texttt{BatchTimeout} 2 detik dan \texttt{MaxMessageCount} 10 pesan per blok.
 Setiap organisasi menjalankan \textit{certificate authority} sendiri, yaitu
 \texttt{ca.centralbank}, \texttt{ca.distributor}, \texttt{ca.validator}, dan \texttt{ca.enduser}. Seluruh komponen dijalankan sebagai \textit{container}
@@ -32,12 +32,13 @@ ke \texttt{ValidatorMSP}, serta pelanggan ritel perorangan ke \texttt{EndUserMSP
 baca untuk audit dan pelaporan.
 
 Kebijakan \textit{endorsement} ditetapkan per \textit{chaincode} sesuai domainnya.
-\texttt{rupiah-monetary} mensyaratkan \texttt{CentralBankMSP} dan
-\texttt{DistributorMSP}, \texttt{rupiah-payments} mensyaratkan \texttt{DistributorMSP}
-dan \texttt{EndUserMSP}, sedangkan \texttt{rupiah-controls} mensyaratkan
-\texttt{DistributorMSP} dan salah satu dari \texttt{CentralBankMSP} atau
-\texttt{EndUserMSP}. Definisi ketiga \textit{chaincode} disetujui oleh keempat MSP
-sebelum berhasil dikomit pada kanal.
+Masing-masing \texttt{rupiah-monetary}, \texttt{rupiah-controls}, dan
+\texttt{rupiah-payments} mensyaratkan \texttt{CentralBankMSP} dan
+\texttt{DistributorMSP}, sedangkan \textit{peer} \texttt{EndUserMSP} tidak
+memberikan \textit{endorsement}. Definisi ketiga \textit{chaincode} dikomit setelah
+\texttt{CentralBankMSP}, \texttt{DistributorMSP}, dan \texttt{ValidatorMSP}
+menyetujuinya, yaitu tiga organisasi yang wajib menyetujui menurut kebijakan
+siklus hidup kanal.
 
 \subsection{Chaincode Studi Rupiah Digital}
 
@@ -147,15 +148,19 @@ Karena klasifikasi pemeriksaan kebenaran adalah lulus, klaim konformansi dapat d
 \section{Hasil Evaluasi Kinerja Final}
 
 % TBD: hasil kinerja menunggu pengujian
-Pengujian kinerja dijalankan pada jaringan studi empat organisasi dengan satu
-\textit{host}, satu \textit{peer} per organisasi, satu CouchDB per \textit{peer},
-satu \textit{orderer} Raft, dan satu CA per organisasi (\texttt{ca.centralbank}, \texttt{ca.distributor}, \texttt{ca.validator}, dan \texttt{ca.enduser}). Pengukuran memakai satu \textit{worker}
+Pengujian kinerja menjawab rumusan masalah 2 dan dijalankan pada jaringan studi
+empat organisasi dengan satu \textit{host}, satu \textit{peer} per organisasi,
+satu CouchDB per \textit{peer}, tiga \textit{orderer} Raft, dan satu CA per
+organisasi (\texttt{ca.centralbank}, \texttt{ca.distributor}, \texttt{ca.validator}, dan \texttt{ca.enduser}). Pengukuran memakai satu \textit{worker}
 Caliper 0.6.0 dengan \textit{chaincode} studi \texttt{rupiah-monetary},
-\texttt{rupiah-controls}, dan \texttt{rupiah-payments}. Topologi tersebut menjadi
-konteks hasil dan tidak menunjukkan toleransi kegagalan produksi.
+\texttt{rupiah-controls}, dan \texttt{rupiah-payments}. Konfigurasi lengkap
+pengujian ini diungkapkan pada Tabel~\ref{tab:lingkungan-uji} di Bab~III, dan
+Tabel~\ref{tab:lingkungan-kinerja-final} memuat kondisi inang serta statistik
+penghalang \textit{commit} yang dicatat pada pelaksanaan ini. Topologi tersebut
+menjadi konteks hasil dan tidak menunjukkan toleransi kegagalan produksi.
 
 \begin{table}[H]
-\caption{Lingkungan pengujian kinerja final}
+\caption{Kondisi inang dan penyiapan data uji pada pengujian kinerja}
 \label{tab:lingkungan-kinerja-final}
 \centering
 \scriptsize
@@ -166,41 +171,37 @@ konteks hasil dan tidak menunjukkan toleransi kegagalan produksi.
 Host & Intel Core i7-7700HQ, 4 inti fisik, 8 thread, 2,80 GHz \\
 Memori & 15,52 GiB \\
 Isolasi & Docker-in-Docker tanpa port pada host luar \\
-Hyperledger Fabric & 2.5 (tag image \texttt{hyperledger/fabric-peer:2.5}; patch tidak tercatat) \\
-Caliper & 0.6.0 \\
-Jaringan / kanal & Empat organisasi studi / \texttt{bi-coin} \\
-\textit{Chaincode} & \texttt{rupiah-monetary}, \texttt{rupiah-controls}, \texttt{rupiah-payments} \\
-Worker Caliper & Satu \textit{worker} pada satu host \\
+\textit{Governor} CPU & TBD \\
+Sistem operasi dan kernel & TBD \\
+\textit{Swap} terpakai, awal dan akhir (GiB) & TBD dan TBD \\
+Beban rata-rata, awal dan akhir & TBD dan TBD \\
+Penghalang \textit{commit}, jumlah penulisan & TBD \\
+Penghalang \textit{commit}, penulisan yang menunggu peer tertinggal & TBD \\
+Penghalang \textit{commit}, total dan terlama waktu tunggu (detik) & TBD dan TBD \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Pengukuran mencakup empat beban kerja jalur CDD sesuai Bab~III, yaitu
-\texttt{transfer-retail}, \texttt{can-pay}, \texttt{approve-subject}, dan
-\texttt{verify-subject}. Setiap beban kerja diuji pada laju tertentu dengan
-ronde Caliper 10 detik. Laju lulus hanya ditetapkan jika seluruh hasil
-terverifikasi, tanpa kegagalan dan waktu habis, dan drain paling lama 3 detik.
-Pencarian biner mempersempit braket hingga selisih relatif 10 persen. Laju
-lulus tertinggi kemudian dikonfirmasi tiga kali, masing-masing dengan jendela
-ukur 30 detik, lalu kurva beban diukur pada enam laju tetap. Sampel sumber daya
-dicatat setiap detik selama jendela tersebut. Galat pengambilan pada harness
-diklasifikasikan sebagai tidak terselesaikan dan menghentikan pencarian beban
-kerja tersebut tanpa percobaan ulang otomatis. Seluruh prosedur dijalankan tiga
-kali pada jaringan baru, dan hasil pengukuran disajikan sebagai median beserta
-rentangnya pada bagian Hasil Uji Kontrol pada Lingkungan Terisolasi di akhir
-bab ini.
+Pengukuran mencakup satu beban kerja jalur CDD sesuai Bab~III, yaitu
+\texttt{transfer-retail}. Tangga laju tetap dijalankan secara menaik pada 10, 25,
+50, 75, dan 100 operasi/detik. Setiap tingkat beban berdurasi 60 detik dan
+merupakan satu peluncuran Caliper tersendiri, tanpa pemanasan, pencarian, atau
+konfirmasi, pada kolam 6.301 pasangan pengirim dan penerima yang dibangun satu kali
+sebelum tingkat pertama. Setiap tingkat diberi satu label, yaitu \textit{no-loss},
+\textit{client-bound}, atau \textit{loss}, dan sampel sumber daya dicatat setiap
+detik selama jendela ukur. Galat penyiapan data uji dan konfigurasi
+diklasifikasikan sebagai galat \textit{harness} dan bukan sebagai hasil.
+Prosedur dijalankan satu kali pada jaringan baru, sehingga seluruh angka pada
+subbab ini berasal dari satu pelaksanaan dan selisih antarulangan tidak diukur.
+Hasilnya disajikan pada bagian Hasil Uji Kontrol pada Lingkungan Terisolasi di
+akhir bab ini.
 
-
-
-
-
-
-
-Dalam konteks SRS pada Bab~III, hasil kinerja akan memberikan bukti untuk NFR-04 (TBD).
-Keterulangan (NFR-05) didukung oleh manifes konfigurasi dan oleh rentang hasil
-tiga ulangan independen pada mesin yang sama (TBD). Hasil kinerja pada subbab ini masih TBD dan tidak
-ditafsirkan sebagai kapasitas nasional, jaminan produksi, atau reproduktibilitas
-lintas mesin.
+Dalam konteks SRS pada Bab~III, hasil kinerja akan memberikan bukti untuk NFR-04
+(TBD). Keterulangan (NFR-05) didukung oleh manifes konfigurasi yang mencatat
+sumber, \textit{image}, dan fakta inang, tetapi hanya untuk satu ulangan, sehingga
+konsistensi antarulangan tidak diuji. Hasil kinerja pada subbab ini masih TBD dan
+tidak ditafsirkan sebagai kapasitas nasional, jaminan produksi, atau
+reproduktibilitas lintas mesin.
 
 \section{Perbandingan Hasil Penelitian dengan Hasil Terdahulu}
 
@@ -259,7 +260,7 @@ Lingkungan studi kontrol menggunakan jaringan Fabric 2.5 yang terisolasi dengan
 topologi empat organisasi yang sama dengan pengukuran Caliper. Empat \textit{peer}
 bergabung pada kanal \texttt{bi-coin}, dan tiga \textit{chaincode}, yaitu
 \texttt{rupiah-monetary}, \texttt{rupiah-controls}, dan \texttt{rupiah-payments},
-berhasil dikomit dengan persetujuan definisi dari keempat MSP.
+berhasil dikomit setelah definisinya disetujui oleh \texttt{CentralBankMSP}, \texttt{DistributorMSP}, dan \texttt{ValidatorMSP}.
 
 Urutan pesan pada pembatasan dan pelepasan, konversi ke float ritel, serta
 transfer ritel ditampilkan pada Gambar~\ref{fig:ch3-study-sequence-release},
@@ -278,124 +279,146 @@ Hasil ini hanya menunjukkan perilaku fungsional pada skenario sintetis yang diuj
 bukan kepatuhan hukum menyeluruh, efektivitas deteksi AML/CFT pada populasi
 nyata, atau keberhasilan pengiriman laporan kepada PPATK.
 
-Pengujian kinerja untuk empat beban kerja jalur CDD dijalankan dengan satu \textit{worker} Caliper pada satu host lokal. Satuan laju dinyatakan dalam ops/s, dan untuk operasi tulis nilai dalam ops/s sama dengan TPS. Setiap nilai merupakan median tiga ulangan independen, dan angka dalam kurung merupakan rentang minimum hingga maksimum antarulangan. Hasil pengukuran kinerja belum tersedia pada naskah ini, sehingga seluruh nilai laju, latensi, dan konsumsi sumber daya pada subbab ini ditandai TBD. Batas laju terkonfirmasi disajikan pada Tabel~\ref{tab:ch4-kapasitas-kontrol}.
+Pengujian kinerja untuk beban kerja \texttt{transfer-retail} dijalankan dengan satu \textit{worker} Caliper pada satu host lokal. Satuan laju dinyatakan dalam ops/s, dan untuk operasi tulis nilai dalam ops/s sama dengan TPS. Setiap tingkat beban adalah satu jendela 60 detik pada laju yang ditawarkan tetap, dan seluruh tangga dijalankan satu kali, sehingga tidak ada median, rentang, maupun simpangan baku. Hasil pengukuran kinerja belum tersedia pada naskah ini, sehingga seluruh nilai laju, latensi, kegagalan, dan konsumsi sumber daya pada subbab ini ditandai TBD. Hasil setiap tingkat beban disajikan pada Tabel~\ref{tab:ch4-tingkat-beban}.
 
 \begin{table}[H]
 \centering
-\caption{Laju lulus terkonfirmasi dan laju gagal pertama empat beban kerja jalur CDD pada satu \textit{worker}, median dan rentang tiga ulangan (ops/s)}
-\label{tab:ch4-kapasitas-kontrol}
+\caption{Hasil setiap tingkat beban untuk \texttt{transfer-retail}, satu ulangan dengan satu \textit{worker} (laju dalam ops/s, latensi dalam ms)}
+\label{tab:ch4-tingkat-beban}
 \scriptsize
-\begin{tabular}{lllrr}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{rrrrrrrrl}
 \toprule
-Beban kerja & \textit{Chaincode} & Jenis & Terkonfirmasi (ops/s) & Gagal pertama (ops/s) \\
+\shortstack{Ditawarkan\\(ops/s)} & \shortstack{Terkirim\\(ops/s)} & \shortstack{TPS\\tercapai} & \shortstack{Keberhasilan\\(\%)} & \shortstack{Latensi\\minimum} & \shortstack{Latensi\\median} & \shortstack{Latensi\\p95} & \shortstack{Latensi\\maksimum} & Label \\
 \midrule
-\texttt{transfer-retail} & \texttt{rupiah-payments} & tulis & TBD (TBD--TBD) & TBD (TBD--TBD) \\
-\texttt{can-pay} & \texttt{rupiah-controls} & baca & TBD (TBD--TBD) & TBD (TBD--TBD) \\
-\texttt{approve-subject} & \texttt{rupiah-controls} & tulis & TBD (TBD--TBD) & TBD (TBD--TBD) \\
-\texttt{verify-subject} & \texttt{rupiah-controls} & tulis & TBD (TBD--TBD) & TBD (TBD--TBD) \\
-\bottomrule
-\end{tabular}%
-\end{table}
-
-Batas laju baca dan tulis terkonfirmasi belum tersedia pada naskah ini dan ditandai TBD. Setelah pengukuran selesai, nilai tersebut berlaku untuk satu \textit{worker}, satu host, dan durasi konfirmasi 30 detik, sehingga tidak dimaksudkan sebagai kapasitas produksi. Beban kerja yang dibatasi oleh satu \textit{worker} dilaporkan sebagai sekurang-kurangnya laju terukur.
-
-Sebab kegagalan pada laju gagal pertama setiap ulangan disajikan pada Tabel~\ref{tab:ch4-sebab-gagal}. Sebab diambil dari kode validasi atau kelas kegagalan yang paling sering muncul pada probe tersebut, yaitu konflik MVCC, kegagalan \textit{endorsement}, waktu habis, atau antrean yang melampaui batas drain.
-
-\begin{table}[H]
-\centering
-\caption{Sebab kegagalan pada laju gagal pertama per ulangan}
-\label{tab:ch4-sebab-gagal}
-\scriptsize
-\begin{tabular}{llll}
-\toprule
-Beban kerja & Ulangan 1 & Ulangan 2 & Ulangan 3 \\
-\midrule
-\texttt{transfer-retail} & TBD & TBD & TBD \\
-\texttt{can-pay} & TBD & TBD & TBD \\
-\texttt{approve-subject} & TBD & TBD & TBD \\
-\texttt{verify-subject} & TBD & TBD & TBD \\
-\bottomrule
-\end{tabular}%
-\end{table}
-
-Latensi per beban kerja pada laju terkonfirmasi disajikan pada Tabel~\ref{tab:ch4-latensi-kinerja}. Angka latensi belum tersedia pada naskah ini dan ditandai TBD. Dalam satu ulangan, setiap nilai adalah median tiga ronde konfirmasi, lalu median dan rentang diambil dari tiga ulangan.
-
-\begin{table}[H]
-\centering
-\caption{Latensi minimum, median, p95, dan maksimum per beban kerja pada laju terkonfirmasi, median dan rentang tiga ulangan (ms)}
-\label{tab:ch4-latensi-kinerja}
-\scriptsize
-\begin{tabular}{lrrrr}
-\toprule
-Beban kerja & Minimum (ms) & Median (ms) & p95 (ms) & Maksimum (ms) \\
-\midrule
-\texttt{transfer-retail} & TBD (TBD--TBD) & TBD (TBD--TBD) & TBD (TBD--TBD) & TBD (TBD--TBD) \\
-\texttt{can-pay} & TBD (TBD--TBD) & TBD (TBD--TBD) & TBD (TBD--TBD) & TBD (TBD--TBD) \\
-\texttt{approve-subject} & TBD (TBD--TBD) & TBD (TBD--TBD) & TBD (TBD--TBD) & TBD (TBD--TBD) \\
-\texttt{verify-subject} & TBD (TBD--TBD) & TBD (TBD--TBD) & TBD (TBD--TBD) & TBD (TBD--TBD) \\
-\bottomrule
-\end{tabular}%
-\end{table}
-
-Kurva beban pada Tabel~\ref{tab:ch4-kurva-beban} menunjukkan laju terverifikasi dan latensi p95 ketika laju yang ditawarkan berada di bawah dan di atas laju terkonfirmasi. Kurva ini bersifat deskriptif dan menunjukkan titik ketika laju terverifikasi mulai tertinggal dari laju yang ditawarkan.
-
-% TODO(G-hasil): setelah pengukuran selesai, tambahkan gambar kurva beban (laju terverifikasi dan p95 terhadap persentase laju terkonfirmasi) dari aggregate-repeats.json.
-\begin{table}[H]
-\centering
-\caption{Kurva beban empat beban kerja jalur CDD, median tiga ulangan}
-\label{tab:ch4-kurva-beban}
-\scriptsize
-\begin{tabular}{rrrrrrrrr}
-\toprule
- & \multicolumn{2}{c}{\texttt{transfer-retail}} & \multicolumn{2}{c}{\texttt{can-pay}} & \multicolumn{2}{c}{\texttt{approve-subject}} & \multicolumn{2}{c}{\texttt{verify-subject}} \\
-\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
-Laju (\%) & ops/s & p95 (ms) & ops/s & p95 (ms) & ops/s & p95 (ms) & ops/s & p95 (ms) \\
-\midrule
+10 & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
 25 & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
 50 & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
 75 & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
 100 & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
-125 & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
-150 & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
 \bottomrule
-\end{tabular}%
+\end{tabular}
 \end{table}
 
-Konsumsi sumber daya dicatat setiap detik selama jendela konfirmasi 30 detik untuk empat beban kerja, yaitu 30 sampel per jendela, tiga jendela per beban kerja, dan tiga ulangan. Tabel~\ref{tab:ch4-sumber-daya-kontrol} merangkum nilai minimum, median, dan maksimum antar jendela konfirmasi untuk CPU rata-rata, puncak CPU, memori puncak, dan delta RX per kelompok komponen. Kelompok dengan beberapa instans, yaitu CouchDB dan kontainer chaincode, digabung seluruh instansnya, sedangkan baris Klien Caliper hanya mencakup proses klien Caliper. Ruang nama jaringan klien tidak dihitung karena menduplikasi penghitung RX dan TX klien. Puncak CPU dan memori tiap kelompok dijumlahkan dari puncak setiap instans, sehingga merupakan batas atas. Proses \texttt{study-cli} tidak ditampilkan dalam tabel.
+Label pada kolom terakhir mengikuti definisi pada Bab~III. Angka utama pengujian adalah tingkat \textit{no-loss} tertinggi, sedangkan tingkat \textit{client-bound} dibaca sebagai sekurang-kurangnya sebesar laju yang terkirim, bersama CPU klien Caliper pada Tabel~\ref{tab:ch4-sumber-daya-kontrol}. Nilai tersebut berlaku untuk satu \textit{worker}, satu host, dan jendela 60 detik, sehingga tidak dimaksudkan sebagai kapasitas produksi. Gambar~\ref{fig:ch4-tangga-laju} memperlihatkan TPS tercapai pada panel kiri dan latensi p95 pada panel kanan terhadap laju yang ditawarkan, sehingga titik tempat TPS tercapai mulai tertinggal dari laju yang ditawarkan dapat dibaca langsung.
+
+% TODO(G-hasil): setelah pengukuran selesai, ganti kotak penanda dengan gambar dua panel dari data tingkat beban (TPS tercapai dan p95 terhadap laju yang ditawarkan).
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\draw[dashed, gray] (0,0) rectangle (13,5);
+\node[align=center] at (6.5,2.5) {TBD\\TPS tercapai dan latensi p95 terhadap laju yang ditawarkan};
+\end{tikzpicture}
+\caption{TPS tercapai dan latensi p95 terhadap laju yang ditawarkan pada lima tingkat beban (Sumber: penulis).}
+\label{fig:ch4-tangga-laju}
+\end{figure}
+
+Sebab kegagalan pada setiap tingkat beban disajikan pada Tabel~\ref{tab:ch4-sebab-gagal}. Sebab diambil dari kode validasi atau kelas kegagalan pada jejak transaksi, yaitu konflik MVCC, kegagalan \textit{endorsement}, waktu habis, atau galat \textit{gateway}. Tingkat tanpa kegagalan dicatat dengan jumlah nol.
 
 \begin{table}[H]
 \centering
-\caption{Konsumsi sumber daya komponen pada jendela konfirmasi 30 detik (empat beban kerja, tiga ulangan)}
-\label{tab:ch4-sumber-daya-kontrol}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{lrrrrrrrrrrrr}
+\caption{Sebab kegagalan pada setiap tingkat beban}
+\label{tab:ch4-sebab-gagal}
+\scriptsize
+\begin{tabular}{rllrl}
 \toprule
- & \multicolumn{3}{c}{CPU rata-rata (\%)} & \multicolumn{3}{c}{CPU puncak (\%)} & \multicolumn{3}{c}{Memori puncak (MiB)} & \multicolumn{3}{c}{Delta RX (MB)} \\
-\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10} \cmidrule(lr){11-13}
-Komponen & min & median & maks & min & median & maks & min & median & maks & min & median & maks \\
+\shortstack{Ditawarkan\\(ops/s)} & Kelas kegagalan & Kode validasi & Jumlah & Contoh diagnostik \\
 \midrule
-Peer Fabric \texttt{centralbank} & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
-Peer Fabric \texttt{distributor} & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
-Peer Fabric \texttt{enduser} & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
-Peer Fabric \texttt{validator} & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
-Orderer Fabric & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
-CouchDB (4 instans) & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
-Fabric CA (4 instans) & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
-PostgreSQL & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
-Kontainer \textit{chaincode} (12 instans) & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
-Klien Caliper & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
+10 & TBD & TBD & TBD & TBD \\
+25 & TBD & TBD & TBD & TBD \\
+50 & TBD & TBD & TBD & TBD \\
+75 & TBD & TBD & TBD & TBD \\
+100 & TBD & TBD & TBD & TBD \\
 \bottomrule
-\end{tabular}%
-}
+\end{tabular}
 \end{table}
 
-Nilai konsumsi sumber daya belum tersedia pada naskah ini dan ditandai TBD. Basis persentase CPU (per core atau per host) belum didefinisikan dan perlu ditetapkan sebelum nilai dibaca.Kolom delta menunjukkan median delta RX per jendela konfirmasi (MB), sedangkan delta I/O disk belum dirangkum pada tabel ini. Nilai tersebut nantinya hanya mewakili pengukuran pada satu host.
+Konsumsi sumber daya dicatat setiap detik selama jendela ukur 60 detik, yaitu 60 sampel per tingkat beban. Tabel~\ref{tab:ch4-sumber-daya-kontrol} merangkum CPU rata-rata dan puncak, Tabel~\ref{tab:ch4-memori-tingkat} memori puncak, dan Tabel~\ref{tab:ch4-jaringan-tingkat} delta RX dan TX per kelompok komponen pada setiap tingkat beban. Kelompok dengan beberapa instans, yaitu orderer, CouchDB, CA, dan kontainer chaincode, digabung seluruh instansnya, sedangkan baris Klien Caliper hanya mencakup proses klien Caliper. Ruang nama jaringan klien tidak dihitung karena menduplikasi penghitung RX dan TX klien. Puncak CPU dan memori tiap kelompok dijumlahkan dari puncak setiap instans, sehingga merupakan batas atas. Proses \texttt{study-cli} tidak ditampilkan dalam tabel. Delta I/O disk dicatat bersama sampel yang sama dan tidak dirangkum pada tabel ini.
+
+\begin{table}[H]
+\centering
+\caption{CPU rata-rata dan puncak komponen pada setiap tingkat beban (\%, rata-rata / puncak)}
+\label{tab:ch4-sumber-daya-kontrol}
+\scriptsize
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{5}{c}{Laju yang ditawarkan (ops/s)} \\
+\cmidrule(lr){2-6}
+Komponen & 10 & 25 & 50 & 75 & 100 \\
+\midrule
+Peer Fabric \texttt{centralbank} & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+Peer Fabric \texttt{distributor} & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+Peer Fabric \texttt{enduser} & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+Peer Fabric \texttt{validator} & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+Orderer Fabric (3 instans) & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+CouchDB (4 instans) & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+Fabric CA (4 instans) & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+PostgreSQL & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+Kontainer \textit{chaincode} (12 instans) & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+Klien Caliper & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Memori puncak komponen pada setiap tingkat beban (MiB)}
+\label{tab:ch4-memori-tingkat}
+\scriptsize
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{5}{c}{Laju yang ditawarkan (ops/s)} \\
+\cmidrule(lr){2-6}
+Komponen & 10 & 25 & 50 & 75 & 100 \\
+\midrule
+Peer Fabric \texttt{centralbank} & TBD & TBD & TBD & TBD & TBD \\
+Peer Fabric \texttt{distributor} & TBD & TBD & TBD & TBD & TBD \\
+Peer Fabric \texttt{enduser} & TBD & TBD & TBD & TBD & TBD \\
+Peer Fabric \texttt{validator} & TBD & TBD & TBD & TBD & TBD \\
+Orderer Fabric (3 instans) & TBD & TBD & TBD & TBD & TBD \\
+CouchDB (4 instans) & TBD & TBD & TBD & TBD & TBD \\
+Fabric CA (4 instans) & TBD & TBD & TBD & TBD & TBD \\
+PostgreSQL & TBD & TBD & TBD & TBD & TBD \\
+Kontainer \textit{chaincode} (12 instans) & TBD & TBD & TBD & TBD & TBD \\
+Klien Caliper & TBD & TBD & TBD & TBD & TBD \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Delta jaringan komponen pada setiap tingkat beban (MB, RX / TX)}
+\label{tab:ch4-jaringan-tingkat}
+\scriptsize
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{5}{c}{Laju yang ditawarkan (ops/s)} \\
+\cmidrule(lr){2-6}
+Komponen & 10 & 25 & 50 & 75 & 100 \\
+\midrule
+Peer Fabric \texttt{centralbank} & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+Peer Fabric \texttt{distributor} & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+Peer Fabric \texttt{enduser} & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+Peer Fabric \texttt{validator} & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+Orderer Fabric (3 instans) & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+CouchDB (4 instans) & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+Fabric CA (4 instans) & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+PostgreSQL & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+Kontainer \textit{chaincode} (12 instans) & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+Klien Caliper & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD & TBD / TBD \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nilai konsumsi sumber daya belum tersedia pada naskah ini dan ditandai TBD. Basis persentase CPU (per core atau per host) belum didefinisikan dan perlu ditetapkan sebelum nilai dibaca. Nilai tersebut nantinya hanya mewakili pengukuran pada satu host dan satu ulangan.
 
 \subsection{Pembahasan}
 
 Hasil pengukuran tidak dimaksudkan sebagai kapasitas produksi. Pembahasan angka kinerja menunggu hasil pengujian (TBD) dan perlu mempertimbangkan kondisi pengujian berikut.
-Pertama, seluruh komponen berjalan pada satu mesin dengan prosesor empat inti dan memori 15,52 GiB, yaitu empat \textit{peer}, satu \textit{orderer}, empat CouchDB, empat CA, PostgreSQL, dan klien Caliper. Komponen tersebut berbagi CPU dan I/O, sehingga persaingan sumber daya dapat memengaruhi laju yang diperoleh. Kedua, pengukuran menggunakan satu \textit{worker} Caliper, sehingga kapasitas klien ikut menjadi faktor yang perlu diperiksa. Ketiga, setiap jendela konfirmasi berdurasi 30 detik dan tidak mencerminkan operasi berkelanjutan.
+Pertama, seluruh komponen berjalan pada satu mesin dengan prosesor empat inti dan memori 15,52 GiB, yaitu empat \textit{peer}, tiga \textit{orderer}, empat CouchDB, empat CA, PostgreSQL, dan klien Caliper. Komponen tersebut berbagi CPU dan I/O, sehingga persaingan sumber daya dapat memengaruhi laju yang diperoleh. Kedua, pengukuran menggunakan satu \textit{worker} Caliper, sehingga kapasitas klien ikut menjadi faktor yang perlu diperiksa, dan tingkat 100 operasi/detik kemungkinan berlabel \textit{client-bound}. Ketiga, setiap tingkat beban berdurasi 60 detik, dijalankan satu kali, dan tidak mencerminkan operasi berkelanjutan. Keempat, tingkat dijalankan menaik pada satu \textit{ledger} yang bertambah besar, sehingga keadaan awal tingkat berikutnya tidak sama persis dengan tingkat sebelumnya.
 
-Keempat, jaringan terdiri atas satu \textit{orderer} dengan konfigurasi \texttt{BatchTimeout} dan seluruh komponen berada pada satu host, tanpa latensi antarlokasi, sehingga tidak menggambarkan jaringan produksi lintas institusi. Penelitian terdahulu menunjukkan bahwa validasi transaksi membatasi throughput Hyperledger Fabric \cite{thakkar2018}, dan overhead pada tahap pemesanan dan validasi menghambat throughput \cite{gorenflo2019fastfabric}. Pengaruh masing-masing faktor tersebut belum diuji secara terpisah. Pengujian dengan jumlah \textit{worker}, mesin, dan topologi yang berbeda diperlukan sebelum hasil ini dapat dibandingkan dengan lingkungan produksi.
+Kelima, jaringan terdiri atas tiga \textit{orderer} dengan konfigurasi \texttt{BatchTimeout} yang sama, dan seluruh komponen berada pada satu host serta tiga \textit{orderer} itu pada satu organisasi, tanpa latensi antarlokasi, sehingga tidak menggambarkan jaringan produksi lintas institusi. Penelitian terdahulu menunjukkan bahwa validasi transaksi membatasi throughput Hyperledger Fabric \cite{thakkar2018}, dan overhead pada tahap pemesanan dan validasi menghambat throughput \cite{gorenflo2019fastfabric}. Pengaruh masing-masing faktor tersebut belum diuji secara terpisah. Pengujian dengan jumlah \textit{worker}, mesin, dan topologi yang berbeda diperlukan sebelum hasil ini dapat dibandingkan dengan lingkungan produksi.
 
-Kelima, pengujian tidak memuat konfigurasi tanpa pemeriksaan CDD sebagai pembanding. Karena itu, angka pada subbab ini menggambarkan kinerja arsitektur dengan CDD yang ditegakkan, tetapi tidak memisahkan beban pemeriksaan CDD dari biaya Fabric itu sendiri.
+Keenam, pengujian tidak memuat konfigurasi tanpa pemeriksaan CDD sebagai pembanding. Karena itu, angka pada subbab ini menggambarkan kinerja arsitektur dengan CDD yang ditegakkan, tetapi tidak memisahkan beban pemeriksaan CDD dari biaya Fabric itu sendiri.
+
+Dapat dikemukakan bahwa pasangan pengirim dan penerima yang berbeda membuat hasil terlalu optimistis. Keberatan ini berlaku, karena transfer yang tidak berbagi kunci tidak berkonflik pada kontrol konkurensi MVCC, sedangkan pedagang yang menerima banyak pembayaran dan pembayar yang sering membayar akan menimbulkan konflik. Karena itu, angka pada subbab ini adalah kasus terbaik untuk lalu lintas yang jarang berkonflik, dan konflik pada kunci yang dipakai bersama tidak diukur.

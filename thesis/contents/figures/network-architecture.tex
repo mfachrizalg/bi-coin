@@ -25,7 +25,7 @@
 
 %--- Backend + Orderer ---
 \node[backend] (be)  at (-2.5, 3.5) {Backend API\\Go + Fabric Gateway SDK};
-\node[ordnode] (ord) at ( 5.25, 3.5) {orderer.centralbank.bi-coin:7050\\(Raft, satu node)};
+\node[ordnode] (ord) at ( 5.25, 3.5) {orderer0..2.centralbank.bi-coin:7050\\(Raft, tiga node)};
 \draw[ar] (be.east) -- node[pathlabel,above]{gRPC} (ord.west);
 
 %--- Peer nodes (empat organisasi) ---

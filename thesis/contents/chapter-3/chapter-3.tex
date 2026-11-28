@@ -196,8 +196,8 @@ Jaringan studi \textit{blockchain} dirancang dengan empat organisasi, yaitu
 \texttt{EndUserMSP}. Setiap organisasi memiliki satu \textit{peer} dan satu basis
 data status CouchDB. Keempat organisasi tersebut merepresentasikan peran Bank
 Indonesia, \textit{distributor}, \textit{observer}, serta pengguna akhir pada model dua jenjang.
-\textit{Orderer} Raft dengan satu node (\texttt{orderer.centralbank.bi-coin})
-diselenggarakan oleh \texttt{CentralBankMSP},
+Tiga \textit{orderer} Raft (\texttt{orderer0.centralbank.bi-coin} sampai
+\texttt{orderer2.centralbank.bi-coin}) diselenggarakan oleh \texttt{CentralBankMSP},
 dengan batas waktu pemotongan blok dua detik dan maksimum sepuluh
 \textit{message} per blok. Setiap organisasi menjalankan CA Fabric sendiri, yaitu \texttt{ca.centralbank}, \texttt{ca.distributor}, \texttt{ca.validator}, dan \texttt{ca.enduser}. Rincian organisasi disajikan pada
 Tabel~\ref{tab:jaringan}.
@@ -214,19 +214,35 @@ Tabel~\ref{tab:jaringan}.
 	\textbf{Organisasi} & \textbf{Peran} & \textbf{Peran pada jaringan} & \textbf{MSP} \\
 	\midrule
 	Bank Indonesia & Penerbit dan pengawas & Penerbitan \textit{w-Rupiah Digital} langsung ke cadangan \textit{distributor}; pendaftaran \textit{distributor}; menetapkan batas kepemilikan CDD; menyelenggarakan \textit{orderer} dan CA sendiri & \texttt{CentralBankMSP} \\
-	PJSP, bank atau nonbank (satu \textit{distributor} nonbank pada purwarupa) & \textit{Distributor} & Penerima penerbitan dari Bank Indonesia; kustodian dompet; menjalankan CDD sederhana melalui peran peninjau KYC dan petugas kepatuhan; wajib dalam kebijakan \textit{endorsement} default ketiga \textit{chaincode} & \texttt{DistributorMSP} \\
+	PJSP, bank atau nonbank (satu \textit{distributor} nonbank pada purwarupa) & \textit{Distributor} & Penerima penerbitan dari Bank Indonesia dan kustodian dompet. Menjalankan CDD sederhana melalui peran peninjau KYC dan petugas kepatuhan. Wajib dalam kebijakan \textit{endorsement} ketiga \textit{chaincode} & \texttt{DistributorMSP} \\
 	OJK dan PPATK melalui peran Auditor & \textit{Observer} & Akses baca untuk audit dan pengawasan; tidak termasuk dalam kebijakan \textit{endorsement} semua \textit{chaincode}, tetapi ikut menyetujui siklus hidup \textit{chaincode} & \texttt{ValidatorMSP} \\
-	Pelanggan ritel perorangan & Pengguna & Pelaku transaksi ritel; ikut memberikan \textit{endorsement} pada pembayaran bersama \texttt{DistributorMSP} & \texttt{EndUserMSP} \\
+	Pelanggan ritel perorangan & Pengguna & Pelaku transaksi ritel. Pengirim transfer melalui identitas organisasinya, sedangkan \textit{peer}-nya tidak memberikan \textit{endorsement} pada \textit{chaincode} mana pun & \texttt{EndUserMSP} \\
 	\bottomrule
 	\end{tabular}
 \end{table}
 \endgroup
 
 Seluruh peserta tergabung dalam satu kanal (\textit{channel}) \texttt{bi-coin}.
-Kebijakan \textit{endorsement} dan siklus hidup \textit{chaincode} default pada
-kanal menggunakan \texttt{MAJORITY Endorsement}, sedangkan tiga \textit{chaincode}
-eksperimen memiliki kebijakan \textit{endorsement} tersendiri sebagaimana
-dirangkum pada bagian eksperimen kontrol di bawah.
+Penetapan definisi \textit{chaincode} dan perubahan konfigurasi kanal hanya
+diputuskan oleh \texttt{CentralBankMSP}, \texttt{DistributorMSP}, dan
+\texttt{ValidatorMSP}, dan ketiganya wajib menyetujui. Kebijakan
+\texttt{LifecycleEndorsement} kanal berbentuk
+\texttt{AND('CentralBankMSP.peer',\allowbreak 'DistributorMSP.peer',\allowbreak 'ValidatorMSP.peer')},
+dan kebijakan \texttt{Admins} pada bagian aplikasi mensyaratkan tanda tangan
+administrator ketiga MSP tersebut. \texttt{EndUserMSP} tidak pernah ikut
+memutuskan. Skrip pemasangan masih mengumpulkan persetujuan \texttt{EndUserMSP},
+tetapi kebijakan kanal tidak memerlukannya. Aturan mayoritas atas empat
+organisasi tidak cukup untuk tujuan ini, karena distributor, auditor, dan
+organisasi pengguna akhir sudah membentuk mayoritas. Tanpa bank sentral, ketiganya
+dapat menyetujui definisi baru \texttt{rupiah-payments} yang menghapus kewajiban
+\textit{endorsement} bank sentral, dan menulis ulang aturan siklus hidup itu
+sendiri melalui kebijakan \texttt{Admins}. Organisasi pengguna akhir juga tidak
+memegang koleksi privat dan tidak ikut memutuskan CDD, sehingga tidak ada dasar
+bagi organisasi tersebut untuk mengatur aturan jaringan.
+Kebijakan \textit{endorsement} default pada kanal tetap
+\texttt{MAJORITY Endorsement}, sedangkan tiga \textit{chaincode} eksperimen
+memiliki kebijakan \textit{endorsement} tersendiri sebagaimana dirangkum pada
+bagian eksperimen kontrol di bawah.
 Komunikasi antarsimpul diamankan dengan TLS.
 Topologi jaringan secara lengkap ditunjukkan pada
 Gambar~\ref{fig:arsitektur-jaringan}, yang memperlihatkan hubungan antara
@@ -381,7 +397,11 @@ Konsensus Raft (\textit{etcdraft}) dipilih karena mendukung model \textit{crash
 fault tolerance} (CFT) yang memadai untuk skenario jaringan berizin
 antarpeserta terpercaya \cite{androulaki2018}. Dibanding Kafka, Raft memiliki
 latensi \textit{ordering} lebih rendah dan tidak bergantung pada infrastruktur
-tambahan.
+tambahan. Jaringan studi menjalankan tiga \textit{orderer} yang membentuk kuorum
+dua, sehingga pengurutan berlanjut apabila satu \textit{orderer} berhenti.
+Ketiganya diselenggarakan oleh satu organisasi pada satu \textit{host}, sehingga
+susunan ini tidak melindungi dari kegagalan \textit{host} maupun organisasi
+tersebut.
 
 \subsubsection{State Database}
 
@@ -515,47 +535,46 @@ transaksi dan dampak yang diharapkan pada ledger. Penolakan hanya dinilai benar
 jika keadaan ledger sebelum dan sesudah transaksi tetap sama.
 
 % TBD: hasil kinerja menunggu pengujian
-Pengujian kinerja hanya mengukur jalur CDD, karena kontribusi penelitian ini
-adalah keputusan CDD yang ditegakkan pada ledger. Empat beban kerja diukur
-dengan Hyperledger Caliper dan konektor Fabric. Beban kerja
-\texttt{transfer-retail} memanggil \texttt{Transfer}, yang menjalankan lima
-pemeriksaan CDD sebelum menulis, yaitu \texttt{CanActFor}, \texttt{CanPay},
-batas per transaksi dari \texttt{GetLimits}, status dan batas kepemilikan
-penerima pada \texttt{CheckPayee}, serta batas harian dan bulanan. Beban kerja
-\texttt{can-pay} mengukur gerbang pembayar sebagai operasi baca. Beban kerja
-\texttt{approve-subject} mengukur keputusan penerimaan subjek, sedangkan
-\texttt{verify-subject} mengukur perpindahan subjek dari batas kepemilikan
-belum terverifikasi ke batas terverifikasi. Metode kontrak lain hanya diperiksa
-secara fungsional. Operasi baca dilaporkan sebagai operasi terverifikasi per
-detik, sedangkan transaksi tulis dilaporkan sebagai TPS terverifikasi. Semua
-panggilan kinerja diarahkan langsung ke \textit{chaincode}, sehingga latensi
-pemrosesan API, PostgreSQL, dan KYC tidak digabungkan ke hasil Fabric.
-Pengujian tidak memuat konfigurasi tanpa CDD sebagai pembanding, sehingga beban
-pemeriksaan CDD tidak dapat dipisahkan dari biaya Fabric itu sendiri.
+Pengujian kinerja menjawab rumusan masalah 2 dengan satu pertanyaan, yaitu
+berapa \textit{throughput}, latensi, dan keberhasilan yang dicapai satu transfer
+ritel yang melewati lima pemeriksaan CDD pada satu konfigurasi yang diungkapkan
+secara lengkap. Pengujian hanya mengukur jalur CDD, karena kontribusi penelitian
+ini adalah keputusan CDD yang ditegakkan pada ledger. Satu beban kerja diukur
+dengan Hyperledger Caliper dan konektor Fabric, yaitu \texttt{transfer-retail}.
+Beban kerja ini memanggil \texttt{Transfer}, yang menjalankan lima pemeriksaan
+CDD sebelum menulis, yaitu \texttt{CanActFor}, \texttt{CanPay}, batas per
+transaksi dari \texttt{GetLimits}, status dan batas kepemilikan penerima pada
+\texttt{CheckPayee}, serta batas harian dan bulanan. Fungsi
+\texttt{ApproveSubject}, \texttt{VerifySubject}, dan \texttt{CanPay} tetap
+diperiksa kebenarannya pada pengujian fungsional, tetapi tidak diberi beban.
+Metode kontrak lain hanya diperiksa secara fungsional. Transaksi tulis
+dilaporkan sebagai TPS terverifikasi. Semua panggilan kinerja diarahkan langsung
+ke \textit{chaincode}, sehingga latensi pemrosesan API, PostgreSQL, dan KYC tidak
+digabungkan ke hasil Fabric. Pengujian tidak memuat konfigurasi tanpa CDD
+sebagai pembanding, sehingga beban pemeriksaan CDD tidak dapat dipisahkan dari
+biaya Fabric itu sendiri.
 
-Seluruh pengujian kinerja memakai satu \textit{worker} lokal. Inisialisasi ronde
-Caliper menyiapkan koneksi; tidak ada ronde pemanasan bertimer. Matriks API
+Seluruh pengujian kinerja memakai satu \textit{worker} lokal. Matriks API
 merupakan pemeriksaan kebenaran yang terpisah dengan cakupan TBD sel peran-rute untuk
 otorisasi, TBD kasus validasi permintaan JSON, dan TBD pemeriksaan hasil aksi.
 
-Prosedur pengujian kinerja kapasitas berjalan dalam lima langkah berurutan. Pertama, jaringan studi dibuat dari awal pada lingkungan Docker-in-Docker yang terisolasi tanpa port pada host luar, lalu sumber kode diambil sebagai \textit{snapshot} dan diperiksa hash-nya; pada pemulihan, jaringan dinaikkan kembali dengan materi identitas yang sudah ada. Kedua, setiap beban kerja diuji pada laju tertentu dengan ronde Caliper 10 detik. Laju lulus hanya jika semua hasil terverifikasi, tanpa kegagalan dan waktu habis, dan drain paling lama 3 detik, yaitu \textit{BatchTimeout} \textit{orderer} 2 detik ditambah 1 detik. Ketiga, pencarian biner mempersempit braket hingga selisih relatif 10\%. Keempat, laju lulus tertinggi dikonfirmasi tiga kali, masing-masing 30 detik, lalu kurva beban diukur pada 25, 50, 75, 100, 125, dan 150\% laju terkonfirmasi, masing-masing 60 detik. Kelima, sampel sumber daya dicatat setiap detik untuk setiap komponen selama jendela ukur, yaitu sembilan hingga sepuluh sampel per probe 10 detik dan 30 sampel per jendela konfirmasi 30 detik. Seluruh prosedur diulang tiga kali secara independen, masing-masing pada jaringan baru, dan hasilnya dilaporkan sebagai median beserta rentang minimum hingga maksimum. Setiap percobaan yang terhenti, gagal, atau tidak lengkap dipertahankan sebagai catatan terpisah. Galat pengambilan pada harness diklasifikasikan sebagai tidak terselesaikan dan menghentikan pencarian beban kerja tersebut tanpa percobaan ulang otomatis. Pelanjutan ulang hanya diperbolehkan dengan \textit{stamp} dan sumber yang sama, sehingga percobaan awal tidak tertimpa. Tahap dan kriteria pengukuran dirangkum pada Tabel~\ref{tab:skenario}; batas antara pengukuran kinerja dan pemeriksaan fungsional dirangkum pada Tabel~\ref{tab:uji-fungsional}.
+Prosedur pengujian kinerja berjalan dalam empat langkah berurutan. Pertama, jaringan studi dibuat dari awal pada lingkungan Docker-in-Docker yang terisolasi tanpa port pada host luar, lalu sumber kode diambil sebagai \textit{snapshot} dan diperiksa hash-nya. Pada pemulihan, jaringan dinaikkan kembali dengan materi identitas yang sudah ada. Kedua, kolam pengirim dan penerima dibangun satu kali sebelum tingkat beban pertama, sebanyak yang dibutuhkan tingkat tertinggi, yaitu $\lceil 100 \times 60 \times 1{,}05 \rceil + 1 = 6.301$ pasangan. Satu pengirim hanya dipakai satu kali pada setiap tingkat beban, dan tingkat yang lebih rendah memakai sebagian kolam yang sama, sehingga semua tingkat berjalan pada ukuran \textit{ledger} awal yang sama. Ketiga, tangga laju tetap dijalankan secara menaik pada 10, 25, 50, 75, dan 100 operasi/detik, masing-masing 60 detik. Setiap tingkat beban adalah satu peluncuran Caliper tersendiri, tanpa pemanasan, tanpa pencarian laju, dan tanpa ronde konfirmasi. Keempat, setiap tingkat diberi satu label deskriptif, dan sampel sumber daya dicatat setiap detik untuk setiap komponen selama jendela ukur, yaitu 60 sampel per tingkat. Prosedur ini dijalankan satu kali, sehingga selisih antarulangan tidak diukur dan tidak ada simpangan baku. Satu ulangan dipilih karena penelitian ini bertujuan memberikan satu pengukuran rujukan pada konfigurasi yang diungkapkan lengkap, bukan menaksir sebaran hasil. Setiap percobaan yang terhenti, gagal, atau tidak lengkap dipertahankan sebagai catatan terpisah. Kegagalan penyiapan data uji atau konfigurasi diklasifikasikan sebagai galat \textit{harness} dan bukan sebagai hasil. Pelanjutan ulang hanya diperbolehkan dengan \textit{stamp} dan sumber yang sama, sehingga percobaan awal tidak tertimpa. Tahap dan kriteria pengukuran dirangkum pada Tabel~\ref{tab:skenario}, dan batas antara pengukuran kinerja dan pemeriksaan fungsional dirangkum pada Tabel~\ref{tab:uji-fungsional}.
 
 \begingroup
 \renewcommand{\arraystretch}{1.3}
 \begin{table}[H]
-	\caption{Tahap pencarian dan konfirmasi kapasitas}
+	\caption{Tahap pengujian kinerja pada tangga laju tetap}
 	\label{tab:skenario}
 	\centering
 	\begin{tabular}{p{2.7cm} p{10cm}}
 	\toprule
 	\textbf{Tahap} & \textbf{Prosedur dan kriteria} \\
 	\midrule
-	Kesiapan & Petakan penanda tangan ke MSP yang berwenang, konfigurasi tiga \textit{chaincode} dan empat MSP, lalu pastikan setiap beban kerja berhasil. Inisialisasi ronde Caliper menyiapkan koneksi tanpa ronde pemanasan bertimer. \\
-	Braket & Gunakan hasil terdahulu hanya sebagai petunjuk laju awal; bila tidak tersedia, mulai pada 32 operasi/detik. Tetapkan rentang 0,1--4.096 operasi/detik. Jika laju awal lulus tetapi belum ada batas gagal, kalikan laju dengan empat; jika laju awal gagal tetapi belum ada batas lulus, bagi laju dengan empat sampai braket terbentuk. \\
-	Pencarian biner & Uji titik tengah braket dalam ronde 10 detik sampai selisih relatif laju gagal terhadap laju lulus paling besar 10\%. Kesalahan konfigurasi atau data uji menghentikan pencarian beban kerja tersebut untuk diagnosis. \\
-	Konfirmasi & Jalankan tiga ronde terpisah yang dikelompokkan untuk satu beban kerja, masing-masing 30 detik, pada laju lulus tertinggi. Jika konfirmasi gagal, turunkan kandidat dan ulangi konfirmasi; hasil campuran dilaporkan sebagai batas tidak stabil. Galat penyiapan fixture tidak dihitung sebagai kegagalan konfirmasi; percobaan tersebut diarsipkan dan pencarian beban kerja diulang. \\
-	Kurva beban & Jalankan enam laju tetap, yaitu 25, 50, 75, 100, 125, dan 150\% laju terkonfirmasi, masing-masing 60 detik. Kurva ini bersifat deskriptif, tanpa kriteria lulus. \\
-	Interpretasi & Kelulusan pada batas atas rentang pencarian, 4.096 operasi/detik, atau pada laju yang dibatasi satu \textit{worker} dilaporkan sebagai kapasitas sekurang-kurangnya sebesar laju terukur. Laju gagal pertama dilaporkan bersama sebabnya. Per ulangan, durasi konfirmasi seluruh empat beban kerja adalah 6 menit dan durasi kurva beban 24 menit, di luar penyiapan, pencarian, dan verifikasi. \\
+	Kesiapan & Petakan penanda tangan ke MSP yang berwenang, konfigurasi tiga \textit{chaincode} dan empat MSP, lalu pastikan satu transfer berhasil pada pemeriksaan awal sebelum tingkat beban pertama. \\
+	Penyiapan data uji & Bangun kolam pengirim dan penerima satu kali melalui REST API \textit{backend}. Setelah setiap penulisan, tunggu sampai \textit{peer} \texttt{CentralBankMSP} dan \texttt{DistributorMSP} berada pada tinggi blok yang sama, paling lama 60 detik. \\
+	Tangga laju & Jalankan 10, 25, 50, 75, dan 100 operasi/detik secara menaik, masing-masing 60 detik, dengan satu peluncuran Caliper untuk setiap tingkat. Tidak ada pemanasan, pencarian, atau konfirmasi. \\
+	Pelabelan & Beri setiap tingkat satu label. Label \textit{no-loss} berarti tidak ada transaksi yang gagal atau habis waktu. Label \textit{client-bound} berarti tidak ada kehilangan, tetapi laju terkirim lebih dari 5\% di bawah target. Label \textit{loss} berarti sekurang-kurangnya satu transaksi gagal atau habis waktu. \textit{Drain} dilaporkan dan bukan syarat. \\
+	Interpretasi & Tingkat \textit{no-loss} tertinggi menjadi angka utama. Tingkat \textit{client-bound} dilaporkan sebagai sekurang-kurangnya sebesar laju yang terkirim, bersama CPU klien Caliper. Tingkat dengan rekaman sumber daya atau jejak Caliper yang tidak lengkap, dan kegagalan penyiapan data uji atau konfigurasi, bukan hasil. Jendela ukur seluruh tingkat berjumlah 5 menit, di luar penyiapan data uji dan verifikasi. \\
 	\bottomrule
 	\end{tabular}
 \end{table}
@@ -584,24 +603,32 @@ Prosedur pengujian kinerja kapasitas berjalan dalam lima langkah berurutan. Pert
 
 Setiap skenario katalog dipetakan ke assertion yang dapat dijalankan; jumlah
 baris katalog tidak diperlakukan sebagai jumlah pengujian yang berhasil.
-Metrik setiap laju mencakup jumlah dan laju operasi yang dikirim, hasil
-terverifikasi, kegagalan, waktu habis, hasil belum terselesaikan, antrean pada
-batas akhir ronde, serta penyelesaian terlambat. Latensi dilaporkan sebagai
-median, p95, maksimum, dan jumlah sampel. Penggunaan sumber daya mencakup
-rata-rata dan puncak CPU serta memori per komponen, juga delta I/O jaringan dan
-disk; sampel diambil setiap satu detik \cite{hlf_metrics}. Kegagalan dicatat
-bersama ID transaksi, diagnostik Gateway/peer, kode validasi, dan kelas sebab;
-sebab terkonfirmasi dibedakan dari hipotesis.
+Metrik setiap tingkat beban mencakup jumlah dan laju operasi yang dikirim,
+hasil terverifikasi, kegagalan, waktu habis, hasil belum terselesaikan, dan
+penyelesaian terlambat. Latensi dilaporkan sebagai minimum, median, p95,
+maksimum, dan jumlah sampel. Penggunaan sumber daya mencakup rata-rata dan
+puncak CPU serta memori per komponen, juga delta I/O jaringan dan disk, dengan
+sampel setiap satu detik \cite{hlf_metrics}. Kegagalan dicatat bersama ID
+transaksi, diagnostik Gateway/peer, kode validasi, dan kelas sebab, dan sebab
+terkonfirmasi dibedakan dari hipotesis.
 
-Untuk sebuah kandidat kapasitas, seluruh hasil pada jendela ukur harus
-terverifikasi, tanpa kegagalan tak terduga, waktu habis, ataupun hasil belum
-terselesaikan, serta dengan jejak transaksi dan jendela sumber daya yang lengkap.
-Penolakan yang diharapkan hanya dihitung benar apabila assertion
-memastikan keadaan ledger tidak berubah. Jumlah operasi yang terkirim harus
-berada dalam toleransi 5\% dari target dengan pembulatan satu permintaan, dan
-drain tidak boleh melebihi 3 detik. Dengan demikian, 100\% merupakan ketepatan yang diamati hanya untuk
-beban kerja dan durasi yang diuji; skenario fungsional yang belum terselesaikan
-menghalangi klaim konformansi keseluruhan.
+Setiap tingkat beban menerima satu label menurut hasil jendela ukurnya. Tingkat
+\textit{no-loss} adalah tingkat tanpa transaksi yang gagal atau habis waktu,
+dengan jejak transaksi dan jendela sumber daya yang lengkap. Tingkat
+\textit{client-bound} adalah tingkat tanpa kehilangan yang laju terkirimnya
+lebih dari 5\% di bawah target. Pada tingkat ini satu \textit{worker} Caliper
+menjadi pembatas, sehingga laju yang tercapai hanya menjadi batas bawah. Tingkat
+\textit{loss} adalah tingkat dengan sekurang-kurangnya satu transaksi yang gagal
+atau habis waktu. Waktu \textit{drain}, yaitu waktu sejak akhir jendela sampai
+penyelesaian terakhir, dilaporkan tetapi tidak menjadi syarat label. Alasannya,
+\textit{drain} menunjukkan seberapa cepat antrean selesai setelah jendela,
+sedangkan label menilai ada tidaknya transaksi yang hilang, dan satu lonjakan
+\textit{drain} tidak mengubah jumlah transaksi yang gagal. Label bersifat
+deskriptif dan tidak menjamin kapasitas pada kondisi lain.
+
+Ketepatan 100\% pada pemeriksaan fungsional merupakan ketepatan yang diamati
+hanya untuk skenario dan durasi yang diuji, dan skenario fungsional yang belum
+terselesaikan menghalangi klaim konformansi keseluruhan.
 
 Laju yang ditawarkan dihitung dengan Persamaan~\ref{eq:benchmark-offered}.
 
@@ -610,7 +637,7 @@ Laju yang ditawarkan dihitung dengan Persamaan~\ref{eq:benchmark-offered}.
     \label{eq:benchmark-offered}
 \end{equation}
 
-Laju terverifikasi setelah drain dihitung dengan Persamaan~\ref{eq:benchmark-throughput}.
+Laju terverifikasi setelah \textit{drain} dihitung dengan Persamaan~\ref{eq:benchmark-throughput}.
 
 \begin{equation}
     T_{\mathrm{verified,drain}} = \frac{N_{\mathrm{verified}}}{(t_{\mathrm{end}} - t_{\mathrm{start}}) + t_{\mathrm{drain}}}
@@ -626,55 +653,80 @@ Latensi transaksi berhasil ke-$i$ dihitung dengan Persamaan~\ref{eq:benchmark-la
 
 Pada persamaan tersebut, $N_{\mathrm{delivered}}$ adalah jumlah operasi yang
 terkirim selama jendela ukur, $N_{\mathrm{verified}}$ adalah jumlah hasil yang
-terverifikasi termasuk penolakan yang diharapkan dengan keadaan ledger tetap,
-dan $t_{\mathrm{drain}}$ adalah waktu sejak akhir jendela sampai penyelesaian
-terakhir. Untuk operasi baca, $T_{\mathrm{verified,drain}}$ dilaporkan sebagai
-operasi kueri terverifikasi per detik; untuk operasi tulis, nilai tersebut
-dilaporkan sebagai laju lulus terkonfirmasi dalam TPS, bersama throughput terverifikasi. Latensi dihitung dari waktu mulai hingga
+terverifikasi, dan $t_{\mathrm{drain}}$ adalah waktu sejak akhir jendela sampai
+penyelesaian terakhir. Nilai $T_{\mathrm{verified,drain}}$ dilaporkan sebagai TPS
+tercapai pada setiap tingkat beban. Latensi dihitung dari waktu mulai hingga
 penyelesaian hasil pada jejak transaksi Caliper. Angka kinerja hanya mencakup
-jalur langsung ke \textit{chaincode}; waktu validasi, otorisasi, dan pemrosesan
-API, PostgreSQL, maupun KYC diperiksa terpisah dan tidak digabungkan ke hasil
-Fabric.
+jalur langsung ke \textit{chaincode}, sedangkan waktu validasi, otorisasi, dan
+pemrosesan API, PostgreSQL, maupun KYC diperiksa terpisah dan tidak digabungkan
+ke hasil Fabric.
 
 \paragraph{Justifikasi pemilihan parameter.}
-Parameter pengujian dipilih berdasarkan dua pertimbangan: literatur dan
-rekayasa sistem.
+Parameter pengujian dipilih berdasarkan dua pertimbangan, yaitu literatur dan
+rekayasa sistem, dan tidak satu pun dipilih untuk mencari batas kapasitas.
 
-Parameter pencarian mengikuti konfigurasi Caliper Fabric v0.6 dan protokol
-batas yang ditetapkan: satu \textit{worker}, rentang 0,1--4.096 operasi/detik,
-probe 10 detik, dan toleransi braket 10\% \cite{hlf_caliper}. Petunjuk laju
-dari pengukuran terdahulu hanya menentukan titik awal, bukan menetapkan hasil;
-braket dan konfirmasi diperoleh ulang untuk setiap beban kerja. Tiga ronde
-konfirmasi masing-masing 30 detik mengurangi ketergantungan pada satu
-pengukuran singkat, tetapi hasilnya tetap hanya mendukung klaim kapasitas lokal
-yang diamati.
+Pengendali laju tetap, satu \textit{worker}, dan satu peluncuran untuk setiap
+laju mengikuti konfigurasi Caliper Fabric v0.6 \cite{hlf_caliper}. Tangga memakai
+lima tingkat beban, yaitu 10, 25, 50, 75, dan 100 operasi/detik, sehingga hasil
+dapat diamati dari beban ringan sampai beban yang diperkirakan mendekati batas
+satu \textit{worker} pada satu host. Tingkat 100 operasi/detik kemungkinan
+berlabel \textit{client-bound}, dan label itu ditampilkan, tidak disembunyikan.
+Durasi 60 detik memuat sekurang-kurangnya 30 blok, karena \textit{orderer}
+memotong satu blok paling lama setiap 2 detik selama transaksi masuk, sehingga
+satu jendela tidak ditentukan oleh satu blok. Urutan menaik menjaga setiap tingkat
+tetap terpisah dari antrean tingkat sebelumnya, tetapi \textit{ledger} yang
+bertambah besar membuat keadaan awal tingkat berikutnya tidak sama persis.
+Pasangan pengirim dan penerima yang berbeda adalah kasus terbaik bagi kontrol
+konkurensi MVCC. Angka yang diperoleh karenanya tidak menggambarkan pembayar atau
+penerima yang dipakai berulang, seperti pedagang yang menerima banyak
+pembayaran.
 
-Fixture disiapkan sebelum jendela ukur dan ledger diverifikasi setelahnya.
-Pool berputar digunakan untuk transisi yang mengizinkan pengulangan, sedangkan
-operasi satu kali memperoleh rekaman baru. Kunci moneter yang secara inheren
-dibagi tetap dipertahankan dan setiap transaksi memakai referensi unik agar
-replay dapat dibedakan dari operasi baru. Progres mencatat tahap, laju, jumlah
-fixture yang disiapkan, dan waktu berjalan; hasil probe yang gagal atau tidak
-konklusif tetap disimpan dan tidak dihitung sebagai kapasitas lulus.
+Data uji disiapkan sebelum jendela ukur melalui REST API \textit{backend}, dan
+\textit{ledger} diverifikasi setelahnya. Setelah setiap penulisan, penyiapan
+menunggu sampai \textit{peer} \texttt{CentralBankMSP} dan \texttt{DistributorMSP}
+melaporkan tinggi blok yang sama, yang dibaca dari \texttt{qscc GetChainInfo},
+dan penyiapan gagal apabila salah satu \textit{peer} tidak menyusul dalam 60
+detik. Alasannya, \textit{backend} kembali ketika \textit{peer} gateway sudah
+mengomit blok, sedangkan langkah berikutnya dapat di-\textit{endorse} oleh
+\textit{peer} organisasi lain yang masih tertinggal satu blok. \textit{Peer}
+tersebut belum memiliki parameter validasi pada kunci subjek yang baru
+diproteksi, sehingga ia menolak \textit{endorsement} dengan galat
+\texttt{effective control record is not protected}, atau menghitung hash nilai
+koleksi privat yang belum ada. Penghalang ini hanya mengatur penyiapan data uji.
+Lalu lintas yang diukur mengirim transfer dari kolam yang sudah disiapkan dan
+menyentuh rekaman yang dikomit jauh sebelumnya, sehingga tidak terpapar balapan
+tersebut. Penghalang membaca tinggi penyimpanan blok, sehingga ia mempersempit
+balapan dan tidak menghilangkannya, dan penulisan penyiapan yang gagal dengan
+HTTP 500 tetap dicoba ulang. Kode produk tidak diubah. Kegagalan serupa dapat
+terjadi pada alur pengguna yang memproteksi subjek lalu langsung bertindak dalam
+satu interval blok, dan hal itu dicatat sebagai keterbatasan produk. Jumlah
+penulisan, jumlah yang harus menunggu, serta total dan waktu tunggu terlama
+dicatat bersama hasil. Setiap transaksi memakai referensi unik agar replay dapat
+dibedakan dari operasi baru.
 
 Pengujian berlangsung pada satu host dengan satu \textit{worker} Caliper.
-Karena itu, hasil membatasi bukti pada kapasitas lokal jangka pendek;
-perbandingan jumlah \textit{worker} dan pengujian lintas-host ditempatkan
+Karena itu, hasil membatasi bukti pada kinerja lokal jangka pendek, dan
+perbandingan jumlah \textit{worker} serta pengujian lintas-host ditempatkan
 sebagai penelitian lanjutan. Saldo awal dan populasi fixture merupakan pilihan
 rekayasa, bukan estimasi distribusi pengguna nasional.
 
+Konfigurasi yang menentukan hasil diungkapkan pada Tabel~\ref{tab:lingkungan-uji}
+agar pembaca dapat menilai sendiri cakupan angka yang dilaporkan.
+
 \paragraph{Kesesuaian dengan skenario CBDC ritel.}
 Beban kerja pengujian dipilih menurut rumusan masalah, bukan menurut daftar
-fungsi. Keempat beban kerja berada pada jalur yang dilalui setiap pelanggan
-ritel, yaitu penerimaan subjek, verifikasi identitas, pemeriksaan kelayakan
-membayar, dan transfer. Setiap fungsi diuji secara terisolasi agar throughput,
-latensi, dan alasan kegagalan dapat diatribusikan pada fungsi yang diukur.
-Fungsi penerbitan, konversi, penebusan, dan kueri pasokan tidak melalui
-gerbang CDD, sehingga hanya diperiksa secara fungsional. Literatur teknologi
-CBDC ritel menempatkan desain dompet, privasi, dan arsitektur distribusi
-sebagai elemen inti sistem pembayaran publik \cite{Auer2020The}. Oleh karena
-itu, beban kerja yang menguji jalur pelanggan ritel lebih relevan bagi rumusan
-masalah daripada beban kerja transfer institusional.
+fungsi. Transfer ritel adalah jalur yang dilalui pelanggan ritel setiap kali
+membayar, dan jalur ini memuat kelima pemeriksaan CDD pada setiap panggilan.
+Satu beban kerja ini karenanya menanggung biaya penegakan CDD pada ledger.
+Penerimaan subjek, verifikasi identitas, dan pemeriksaan kelayakan membayar
+terjadi lebih jarang dibandingkan dengan transfer pada seorang pelanggan, dan ketiganya
+diperiksa secara fungsional. Fungsi penerbitan, konversi, penebusan, dan kueri
+pasokan tidak melalui gerbang CDD, sehingga juga hanya diperiksa secara
+fungsional. Literatur teknologi CBDC ritel menempatkan desain dompet, privasi,
+dan arsitektur distribusi sebagai elemen inti sistem pembayaran publik
+\cite{Auer2020The}. Oleh karena itu, beban kerja yang menguji jalur pelanggan
+ritel lebih relevan bagi rumusan masalah dibandingkan dengan beban kerja
+transfer institusional.
 
 Model dua jenjang penerbitan (BI\,→\,\textit{distributor}\,→\,pelanggan ritel) sesuai
 dengan rancangan Rupiah Digital yang ditetapkan dalam dokumen konsultatif Bank
@@ -741,9 +793,11 @@ dibuat dengan \texttt{configtxgen}.
 
 Jaringan Fabric dibangun melalui skrip otomatisasi yang membangkitkan material
 kriptografi, blok genesis, dan konfigurasi kanal, kemudian menjalankan kontainer
-untuk empat \textit{peer}, empat CouchDB, empat CA, dan satu \textit{orderer}. Chaincode
+untuk empat \textit{peer}, empat CouchDB, empat CA, dan tiga \textit{orderer}. Chaincode
 dipaketkan, dipasang pada seluruh organisasi, disetujui sesuai kebijakan
-dukungan, lalu di-\textit{commit} ke kanal.
+dukungan, lalu di-\textit{commit} ke kanal. Definisi \textit{chaincode} baru
+berlaku setelah \texttt{CentralBankMSP}, \texttt{DistributorMSP}, dan
+\texttt{ValidatorMSP} menyetujuinya.
 
 \subsubsection{Deploy Chaincode}
 
@@ -826,70 +880,94 @@ Hyperledger Caliper dikonfigurasi dengan file jaringan (\textit{network config})
 yang mendeskripsikan topologi \textit{peer}, \textit{orderer}, kanal, dan
 identitas MSP. Modul beban kerja ditulis dalam JavaScript dan mengambil
 identitas penanda tangan serta daftar operasi dari katalog benchmark. Katalog
-kinerja memuat empat beban kerja jalur CDD, yaitu \texttt{Transfer} untuk
-penerima ritel, \texttt{CanPay}, \texttt{ApproveSubject}, dan
-\texttt{VerifySubject}. Metode publik lainnya hanya diuji secara fungsional.
+kinerja memuat satu beban kerja jalur CDD, yaitu \texttt{Transfer} untuk
+penerima ritel. Metode publik lainnya hanya diuji secara fungsional.
 
 Nilai \texttt{version: "2.0.0"} pada tingkat teratas konfigurasi jaringan
 menyatakan versi skema konfigurasi Caliper, bukan versi Hyperledger Fabric atau
-\textit{chaincode}. Lingkungan studi kontrol dirangkum pada
-Tabel~\ref{tab:lingkungan-uji}; seluruh organisasi dan komponen jaringan
-dijalankan pada satu inang lokal berbasis \textit{container} Docker.
+\textit{chaincode}. Konfigurasi pengujian kinerja diungkapkan pada
+Tabel~\ref{tab:lingkungan-uji}, dan seluruh organisasi serta komponen jaringan
+dijalankan pada satu inang lokal berbasis \textit{container} Docker. Nilai yang
+ditandai TBD dicatat oleh jalannya pengujian pada awal dan akhir ulangan.
 
-\begin{table}[H]
-\centering
-\caption{Lingkungan pengujian studi kontrol}
-\label{tab:lingkungan-uji}
-\begin{tabular}{lp{8.5cm}}
-\hline
+\begingroup
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{longtable}{p{3.6cm}p{9.1cm}}
+\caption{Konfigurasi pengujian kinerja}
+\label{tab:lingkungan-uji} \\
+\toprule
 \textbf{Komponen} & \textbf{Spesifikasi} \\
-\hline
-Inang & Satu mesin lokal dengan \textit{container} Docker 29.6.2; satu \textit{worker} Caliper \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Komponen} & \textbf{Spesifikasi} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{2}{l}{\textit{Inang}} \\
+Inang & Satu mesin lokal dengan daemon Docker-in-Docker terisolasi (image \texttt{docker:29.8.1-dind}) dan satu \textit{worker} Caliper \\
 CPU & Intel Core i7-7700HQ @ 2,80 GHz (4 inti, 8 utas) \\
 Memori (RAM) & 16 GB \\
-Sistem operasi & Fedora Linux 44 (\textit{Workstation Edition}), x86\_64 \\
-Hyperledger Fabric & 2.5 (tag image \texttt{hyperledger/\allowbreak{}fabric-peer:\allowbreak{}2.5}; patch tidak tercatat dalam pengujian ini) \\
-Topologi & Empat MSP, satu \textit{peer} per MSP, kanal \texttt{bi-coin} \\
-\textit{Chaincode} & \texttt{rupiah-controls}, \texttt{rupiah-monetary}, dan \texttt{rupiah-payments} \\
+\textit{Governor} CPU, \textit{swap}, dan beban rata-rata & TBD \\
+Sistem operasi dan kernel & TBD \\
+\midrule
+\multicolumn{2}{l}{\textit{Jaringan}} \\
+Hyperledger Fabric & 2.5.16 (tag image \texttt{2.5} yang mengambang, dijaga oleh pemeriksaan lapisan image) \\
+Basis data status & CouchDB 3.3, satu per \textit{peer} \\
+TLS & Aktif pada \textit{peer} dan \textit{orderer}. API CA Fabric berjalan tanpa TLS \\
+Konsensus & Raft, tiga \textit{orderer}, seluruhnya dari \texttt{CentralBankMSP} \\
+Pemotongan blok & \textit{BatchTimeout} 2 detik, \textit{MaxMessageCount} 10, \textit{PreferredMaxBytes} 2 MB, \textit{AbsoluteMaxBytes} 10 MB \\
+Kebijakan \textit{endorsement} & \texttt{rupiah-payments} memakai \texttt{AND('DistributorMSP.peer',\allowbreak 'CentralBankMSP.peer')}, ditambah kebijakan berbasis state pada rekaman kontrol setiap subjek \\
+Data privat & Satu koleksi (\texttt{cddCollection}) dengan \textit{requiredPeerCount} 1, \textit{maxPeerCount} 2, \textit{blockToLive} 0, dan \textit{memberOnlyRead} \textit{false} \\
+\textit{Gateway} & \texttt{CORE\_PEER\_\allowbreak LIMITS\_\allowbreak CONCURRENCY\_\allowbreak GATEWAYSERVICE} bernilai 2.500 \\
+Topologi & Empat organisasi, satu \textit{peer} per organisasi, kanal \texttt{bi-coin}, satu \textit{worker} Caliper, satu \textit{host} \\
+\midrule
+\multicolumn{2}{l}{\textit{Beban kerja}} \\
+Beban kerja & \texttt{Transfer} bernilai 1 dari pengirim yang belum terverifikasi, dengan pasangan pengirim dan penerima yang berbeda dan satu pemakaian per pengirim pada setiap tingkat beban \\
+Tangga laju & 10, 25, 50, 75, dan 100 operasi/detik secara menaik, masing-masing 60 detik, satu peluncuran Caliper per tingkat \\
+Data uji & Kolam pasangan dibangun melalui REST API \textit{backend} dengan penghalang \textit{commit} \\
 Hyperledger Caliper & 0.6.0 \\
-\hline
-\end{tabular}
-\end{table}
+Ulangan & Satu \\
+\end{longtable}
+\endgroup
 
 \subsubsection{Menjalankan Pengujian Hyperledger Caliper}
 
 Pengujian memakai konektor Fabric dan kontrol laju \textit{fixed-rate} dengan
-satu \textit{worker}; setiap beban kerja diukur langsung pada
-\textit{chaincode}. Inisialisasi ronde Caliper menyiapkan koneksi tanpa
-pemanasan bertimer. Kueri dilaporkan sebagai operasi terverifikasi per detik,
-sedangkan operasi tulis dilaporkan sebagai laju lulus terkonfirmasi dalam TPS. Prosedur pencarian
-dan kriteria kandidat lulus mengikuti Tabel~\ref{tab:skenario}; pemeriksaan
-validasi, otorisasi, dan hasil aksi API tetap terpisah dari jendela kinerja.
+satu \textit{worker}, dan beban kerja diukur langsung pada
+\textit{chaincode}. Setiap tingkat beban adalah satu peluncuran Caliper
+tersendiri tanpa pemanasan. Transaksi tulis dilaporkan sebagai TPS tercapai.
+Tahap pengujian dan label setiap tingkat mengikuti Tabel~\ref{tab:skenario},
+sedangkan pemeriksaan validasi, otorisasi, dan hasil aksi API tetap terpisah dari
+jendela kinerja.
 
 \subsubsection{Eksperimen Kontrol pada Lingkungan Terisolasi}
 
 Pengujian kontrol menggunakan jaringan Fabric 2.5 terpisah dengan satu kanal
-\texttt{bi-coin} dan empat organisasi: \texttt{CentralBankMSP},
+\texttt{bi-coin} dan empat organisasi, yaitu \texttt{CentralBankMSP},
 \texttt{DistributorMSP}, \texttt{ValidatorMSP}, dan \texttt{EndUserMSP}.
-\texttt{CentralBankMSP} mengoperasikan \textit{peer} penerbit dan satu
-\textit{orderer}; \texttt{ValidatorMSP} hanya menyediakan akses baca untuk
-audit. Basis data PostgreSQL studi menggunakan volume tersendiri dan data
+\texttt{CentralBankMSP} mengoperasikan \textit{peer} penerbit dan tiga
+\textit{orderer}, sedangkan \texttt{ValidatorMSP} menyediakan akses baca untuk
+audit dan ikut memutuskan definisi \textit{chaincode}. Basis data PostgreSQL studi menggunakan volume tersendiri dan data
 sintetis.
 
 Arsitektur integrasi dan pemisahan domain ditunjukkan pada
 Gambar~\ref{fig:ch3-study-controls}.
 \input{contents/figures/study-controls-architecture}
 
-Tiga \textit{chaincode} memisahkan kepemilikan state dan kebijakan default:
-\texttt{rupiah-monetary} mengelola suplai dan cadangan \textit{w-Rupiah Digital} dengan
-\texttt{AND('CentralBankMSP.peer','DistributorMSP.peer')};
-\texttt{rupiah-controls} mengelola subjek pseudonim, keputusan CDD,
-peran staf, dan batas dengan kebijakan default
-\texttt{AND(DistributorMSP, OR(CentralBankMSP, EndUserMSP))};
-\texttt{rupiah-payments} mengelola float ritel, dompet, dan transfer dengan
-\texttt{AND('DistributorMSP.peer','EndUserMSP.peer')}. Kunci kontrol efektif
-menggunakan kebijakan berbasis state yang mensyaratkan
-\texttt{CentralBankMSP} dan \texttt{DistributorMSP}. Konversi dan pendanaan dompet
+Tiga \textit{chaincode} memisahkan kepemilikan state dan kebijakan
+\textit{endorsement}. Chaincode \texttt{rupiah-monetary} mengelola suplai dan
+cadangan \textit{w-Rupiah Digital} dengan
+\texttt{AND('CentralBankMSP.peer',\allowbreak 'DistributorMSP.peer')}. Chaincode
+\texttt{rupiah-controls} mengelola subjek pseudonim, keputusan CDD, peran staf,
+dan batas dengan \texttt{AND('DistributorMSP.peer',\allowbreak 'CentralBankMSP.peer')}.
+Chaincode \texttt{rupiah-payments} mengelola float ritel, dompet, dan transfer
+dengan kebijakan yang sama. Kunci kontrol efektif menggunakan kebijakan berbasis
+state yang mensyaratkan \texttt{CentralBankMSP} dan \texttt{DistributorMSP}.
+\textit{Peer} \texttt{EndUserMSP} tidak memberikan \textit{endorsement} pada
+\textit{chaincode} mana pun. Konversi dan pendanaan dompet
 memanggil lebih dari satu \textit{chaincode} dalam satu transaksi sehingga seluruh
 kebijakan yang terlibat harus terpenuhi. Matriks ini merupakan rancangan
 eksperimental, bukan pernyataan bahwa aturan hukum menetapkan kebijakan

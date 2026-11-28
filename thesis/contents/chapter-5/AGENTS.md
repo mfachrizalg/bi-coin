@@ -15,7 +15,8 @@ Shared rules, Bahasa policy, and the supervisor persona: `../../AGENTS.md`.
 
 `chapter-5.tex`, in order:
 1. `\section{Kesimpulan}`: two numbered items. Item 1 answers RM1 and carries Bab IV numbers. Item 2 answers RM2 and is TBD until the performance run lands.
-2. `\section{Saran}`: eight numbered items.
+2. Keterbatasan paragraphs (inside Kesimpulan): six product limits, six performance-measurement limits (one host and one worker, distinct pairs best case, ascending-order drift, no CDD-free baseline, one repeat with spread not measured, commit barrier only narrows the race), and five code gaps from the 2026-11-28 audit (journal never written and replay before authority check, CreatePending transient gateway, V2_0 vs PurgePrivateData, backend commit wait on one peer, ApproveSubject error when ceilings unset). No ADR numbers, no run IDs in the prose.
+3. `\section{Saran}`: seven numbered items. Item 5 (Kinerja dan konkurensi) names more repeats, workload variety, topology and hardware, the REST API path, and a CDD-free baseline.
 
 ## Chapter rules
 
@@ -43,7 +44,6 @@ Shared patterns: `../../AGENTS.md` § Reference-thesis patterns. The rules below
 
 From `thesis_deren.pdf` (Bab V, 2 items) and `thesis_grandiv.pdf` (Bab V, 5 numbered points, 7 saran):
 - Kesimpulan item 2 depends on the TBD performance run. Keep it TBD until then.
-- Saran has 8 items now. Trim to 7 or fewer.
 - Saran #3 (MVCC) and #4 (issuance and conversion failures) cite no evidence in Bab IV. Find the evidence or drop them.
 - Saran #8 proposes a separate Caliper run "apabila diperlukan". T2 already uses Caliper. Reword.
 - Bab V's limitations paragraph lists three limitations: no reverse flow, RTGS backing out of scope, and a single DistributorMSP. None has a matching Saran. Add one or merge them.

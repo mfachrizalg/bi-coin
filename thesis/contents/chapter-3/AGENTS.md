@@ -31,10 +31,10 @@ Other labels: `tab:ch3-chaincode-fungsi`, `tab:lingkungan-uji`, `lst:routes`, `f
 
 Code facts the chapter must match. Read them from the source, not from older specs:
 - Three chaincodes, deployed as `rupiah-monetary`, `rupiah-controls`, `rupiah-payments`. Function names in `tab:ch3-chaincode-fungsi` must match `bi-coin-fabric/chaincode/{monetary,controls,payments}`.
-- Four MSPs: CentralBankMSP, DistributorMSP, ValidatorMSP (human role: Auditor), EndUserMSP. Channel `bi-coin`. Orderer: etcdraft with one consenter. State database: CouchDB.
+- Four MSPs: CentralBankMSP, DistributorMSP, ValidatorMSP (human role: Auditor), EndUserMSP. Channel `bi-coin`. Orderers: etcdraft with three consenters, all CentralBankMSP. Only CentralBank, Distributor and Auditor (ValidatorMSP) decide chaincode definitions and channel changes, all three required, EndUser never (ADR 0001 amendment, 2026-11-28). State database: CouchDB.
 - No KYC tiers and no risk level. Limits are set per subject via `SetLimits` (per_transaction, daily, monthly, holdings) by the KYC reviewer.
 - Backend: Go 1.23, gorilla/mux. Role names come from `backend/middleware/auth.go`. Routes have no `/api` prefix.
-- Caliper 0.6.0 with one worker. 4 CDD-path performance workloads (`transfer-retail`, `can-pay`, `approve-subject`, `verify-subject`) in `bi-coin-fabric/benchmark/compliance/case-catalog.json`, 3 repeats, median and min-max. The capacity protocol follows ADR 0015 as amended by ADR 0021.
+- Caliper 0.6.0 with one worker. One performance workload (`transfer-retail`, all five CDD gates) in `bi-coin-fabric/benchmark/compliance/case-catalog.json`. Fixed ladder 10, 25, 50, 75, 100 ops/s, 60 s per level, ascending, one Caliper launch per level, pool built once before level 1, one evidence repeat (spread not measured), labels no-loss, client-bound, loss, drain reported and not a gate, commit barrier for test-data preparation. Follows ADR 0022 and ADR 0023, which supersede ADR 0015 and ADR 0021. `tab:lingkungan-uji` is the configuration disclosure table, with TBD for host facts the run records.
 - Metrics need a formula or an explicit start and end point. Ch4 refers back to these definitions.
 - Do not include Caliper results. Ch4 holds them.
 - Never copy `network/.env.study` values into the thesis or appendix. It holds plaintext credentials.
@@ -65,7 +65,7 @@ From `thesis_deren.pdf` (Bab III) and `thesis_grandiv.pdf` (Bab III, §3.2–3.4
 - The opening paragraph ties the chapter to the RM and Tujuan it serves. Present.
 - Alat and Bahan with exact versions. There is no such section now. `tab:lingkungan-uji` has hardware and Docker, but Fabric is "2.5 (patch not recorded)" and Go has no version. ADR 0012 pins Fabric 2.5.16; record it. Record Go 1.22 (chaincode) and 1.23 (backend).
 - Every metric has a formula or an explicit start and end point. Throughput, offered rate, and latency have equations. Sent count, failures, timeouts, and CPU and memory peaks do not. Define them or cut them.
-- Parameter values carry a justification. Examples: capacity search bounds, 10 s probes, 3 × 30 s confirmation runs, the 25–150% load curve.
+- Parameter values carry a justification. Examples: the five ladder rates, the 60 s window, the pool size 6.301, one use per sender per level, the commit barrier.
 - Add an RM ↔ Tujuan ↔ evaluation dimension ↔ result-location table (`thesis_grandiv.pdf`, Tabel 3.10). Missing today.
 - Split "Arsitektur Sistem Blockchain". It currently covers two-tier issuance, access control, the account model, network, use cases, and ledger objects.
 - Two headings cover offline storage: "Perancangan Basis Data Luring" and "Basis Data Luring". Merge them or differentiate them.

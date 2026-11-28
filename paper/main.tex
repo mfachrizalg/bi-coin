@@ -59,8 +59,9 @@ these checks. These checks cover only the selected scenarios. They do not establ
 identity authenticity, screening effectiveness, actual PPATK reporting, or
 institutional compliance.
 
-Performance results from a one-worker Hyperledger Caliper run on a single host
-are pending. Findings are limited to synthetic functional tests and single-host performance measurements.
+Performance results from a fixed-rate Caliper ladder of the CDD-gated retail
+transfer, run once on a single host with one worker, are pending. Findings are limited to
+synthetic functional tests and a single-host performance measurement.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -107,8 +108,9 @@ two-tier model~\cite{sethaput2025,aryani2023critlit}.
 
 The compliance study is the main study of this paper. It tests whether selected
 customer controls and organizational endorsement boundaries behave as designed
-in synthetic scenarios. It also measures the throughput and latency of the four
-workloads on the CDD path with a Hyperledger Caliper benchmark (Section~\ref{sec:eval}).
+in synthetic scenarios. It also measures the throughput and latency of the retail
+transfer, which runs all five CDD gates, at five fixed offered rates with a
+Hyperledger Caliper benchmark (Section~\ref{sec:eval}).
 
 To address this gap, we implement a Digital Rupiah prototype on a permissioned
 Hyperledger Fabric network~\cite{androulaki2018}. The prototype maps Bank
@@ -129,11 +131,11 @@ Indonesia's business processes to chaincode transactions. This paper contributes
 	      multi-version concurrency control (MVCC), and atomic wallet updates. The
 	      protocol lets endorsing organizations apply the same state-transition
 	      rules independently.
-	\item A Hyperledger Caliper~\cite{hlf_caliper} benchmark of the four CDD-path
-	      workloads: retail transfer, payer eligibility, subject approval, and identity
-	      verification. Each yields a confirmed maximum rate, the first failing rate
-	      with its cause, and a load curve, over three independent repeats. Its
-	      throughput and latency results are pending under a single-host, one-worker scope.
+	\item A Hyperledger Caliper~\cite{hlf_caliper} benchmark of the CDD-gated retail
+	      transfer at five fixed offered rates, 10 to 100\,ops/s for 60\,s each. Each level
+	      receives one of three labels, and the full configuration is disclosed. The
+	      ladder runs once, so its throughput and latency results are pending under a
+	      single-host, one-worker scope and carry no estimate of spread.
 \end{enumerate}
 
 \section{Background and Related Work}
@@ -371,9 +373,15 @@ its own Fabric CA.
 Three Raft orderers order transactions. This configuration tolerates the crash of
 one consenter, which requires at least three, but all three belong to
 CentralBankMSP and run on one host. The
-channel's \texttt{Endorsement} and \texttt{LifecycleEndorsement} policies require
-a majority of the four organizations. ValidatorMSP approves chaincode definitions
-under this lifecycle policy, but every chaincode endorsement policy in
+channel's default \texttt{Endorsement} policy stays a majority of the four
+organizations, and each chaincode sets its own endorsement policy. The
+\texttt{LifecycleEndorsement} policy and the application \texttt{Admins} policy
+instead require CentralBankMSP, DistributorMSP, and ValidatorMSP together, so no
+chaincode definition or channel configuration change takes effect without all
+three, and EndUserMSP never takes part. A majority of four would let three
+organizations without the central bank approve a definition that drops its
+endorsement requirement. ValidatorMSP approves chaincode definitions under the
+lifecycle policy, but every chaincode endorsement policy in
 Table~\ref{tab:study-chaincodes} excludes it.
 
 \begin{figure*}[!t]
@@ -456,7 +464,7 @@ study uses a separate PostgreSQL volume and synthetic state. Server-managed
 X.509 signers are mapped per application username; the signing identity, customer
 subject, and wallet custodian are represented separately.
 Fig.~\ref{fig:controls-study-architecture} summarizes this topology and the three
-chaincode policies. Section~\ref{sec:eval} describes the capacity and latency benchmark.
+chaincode policies. Section~\ref{sec:eval} describes the fixed-rate load benchmark.
 
 \begin{figure*}[!t]
 \centering
@@ -694,92 +702,108 @@ chaincode. Fabric MVCC validates the wallet versions before commit.}
 \label{sec:eval}
 
 \subsection{Methodology}
-The benchmark runs Hyperledger Caliper 0.6.0 with one worker on one host,
-against the four-organization network. It measures only the CDD path, because the
-ledger-enforced CDD gates are the contribution. \texttt{Transfer} runs five CDD
-checks before it writes: \texttt{CanActFor}, \texttt{CanPay}, the per-transaction
-limit, the payee status and holdings ceiling in \texttt{CheckPayee}, and the daily
-and monthly usage. The other three workloads are \texttt{CanPay} as a read,
-\texttt{ApproveSubject}, and \texttt{VerifySubject}. A binary search over
-0.1 to 4096\,ops/s with 10\,s probes finds the highest rate with no failures, no
-timeouts, and a drain of at most 3\,s (the 2\,s batch timeout plus 1\,s). Three
-30\,s rounds confirm that rate. A load curve then runs 60\,s at 25 to 150\% of
-it. The whole procedure is repeated three times, each on a fresh network, and we
-report the median and the min-max range. The testbed has four peer organizations, one peer per organization,
-a three-node Raft ordering service on the same host, and one CouchDB instance per organization.
+The benchmark answers one question: what does one retail transfer with all five
+CDD gates cost on one fully disclosed single-host configuration? It runs
+Hyperledger Caliper 0.6.0 with one worker on one host, against the
+four-organization network. It measures only the CDD path, because the
+ledger-enforced CDD gates are the contribution. The single workload is
+\texttt{Transfer}, which runs five CDD checks before it writes:
+\texttt{CanActFor}, \texttt{CanPay}, the per-transaction limit, the payee status
+and holdings ceiling in \texttt{CheckPayee}, and the daily and monthly usage.
+\texttt{CanPay}, \texttt{ApproveSubject}, and \texttt{VerifySubject} keep their
+correctness checks and are not load-tested. The testbed has four peer organizations,
+one peer per organization, a three-node Raft ordering service on the same host, and
+one CouchDB instance per organization.
 
-\begin{table}[!t]
-\caption{Testbed configuration of the compliance benchmark}
+\textbf{Fixed ladder.} The load is a ladder of five offered rates, 10, 25, 50, 75,
+and 100\,ops/s, run in ascending order. Each level lasts 60\,s and is its own
+Caliper launch, with no warm-up, no search, and no confirmation round. A pool of
+$\lceil 100 \times 60 \times 1.05 \rceil + 1 = 6301$ sender and receiver pairs is
+built once, before the first level, so every level starts from a ledger of the same
+size, and each sender is used once per level. This models retail, where many payers
+each pay rarely. Distinct pairs are the best case for MVCC, so a hot payer or payee
+is not measured.
+
+\textbf{Labels.} Each level receives one label. A \emph{no-loss} level has no
+failed or timed-out transaction. A \emph{client-bound} level has no loss, but the
+single client delivered more than 5\% below the target, so the rate it did deliver is
+a lower bound and is reported with the client's CPU use. A \emph{loss} level has at
+least one failed or timed-out transaction. Drain, the time from the end of the window
+to the last completion, is reported and is not a gate, because it shows how fast the
+queue clears and not whether a transaction was lost. The headline is the highest
+no-loss level. A level with an incomplete resource record or Caliper trace, and any
+harness failure, is not a result.
+
+\textbf{Replication.} The ladder runs once on a fresh network. The spread between
+repeats is not measured, so the paper reports no standard deviation, and every
+number applies to this one run.
+
+\textbf{Commit barrier.} Test data is prepared through the backend REST API. The
+backend returns when only the gateway peer has committed, so the other endorser can
+lag by one block and then reject the next step with \texttt{effective control record
+is not protected} or a private-collection hash mismatch. After every setup write, the
+harness therefore waits until the CentralBankMSP and DistributorMSP peers report the
+same block height, and it fails if one does not catch up within 60\,s. The barrier
+covers setup only. The measured window sends transfers from the prepared pool, and
+those transfers touch records committed long before. The product code is unchanged,
+and the barrier narrows the race without removing it.
+
+\begin{table*}[!t]
+\caption{Configuration of the performance benchmark}
 \label{tab:testbed-final}
 \centering
 \scriptsize
-\begin{tabular}{l>{\raggedright\arraybackslash}p{5.2cm}}
+\begin{tabular}{@{}p{3.0cm}p{13.4cm}@{}}
 \toprule
-\textbf{Component} & \textbf{Specification} \\
+\textbf{Item} & \textbf{Value} \\
 \midrule
-Host & One host; Intel Core i7-7700HQ, 4 cores, 8 threads, 2.80 GHz \\
-Memory & 15.52 GiB \\
-Isolation & Docker-in-Docker \\
-Fabric & 2.5 images; 2.5.16 tools bundle \\
-CouchDB & 3.3, one instance per organization \\
-Fabric CA & 1.5.9; one CA per organization \\
-Caliper & 0.6.0; one worker; 30 s confirmation windows \\
-Chaincodes & \texttt{rupiah-monetary}, \texttt{rupiah-controls}, \texttt{rupiah-payments} \\
-Channel & \texttt{bi-coin} \\
-Organizations & CentralBankMSP, DistributorMSP, ValidatorMSP, EndUserMSP; one peer each \\
-Ordering & Three-node Raft on one host; batch timeout 2 s; maximum 10 messages \\
+Host & One host with a Docker-in-Docker daemon; Intel Core i7-7700HQ, 4 cores, 8 threads, 2.80 GHz; 15.52 GiB memory \\
+Governor, swap, load, OS, kernel & TBD (recorded by the run at its start and end) \\
+Fabric & 2.5.16; floating \texttt{:2.5} image tags, guarded by an image-layer check \\
+State database & CouchDB 3.3, one per peer \\
+TLS & On for peers and orderers; the Fabric CA API runs without TLS \\
+Consensus & Raft, three orderers, all CentralBankMSP \\
+Block cutting & Batch timeout 2\,s, maximum 10 messages, preferred 2\,MB, absolute 10\,MB \\
+Endorsement & \texttt{rupiah-payments}: \texttt{AND('DistributorMSP.peer','CentralBankMSP.peer')}, plus the state-based policy on each subject's control record \\
+Private data & One collection (\texttt{cddCollection}): required peer count 1, maximum peer count 2, block-to-live 0, member-only read false \\
+Gateway & \texttt{CORE\_PEER\_LIMITS\_CONCURRENCY\_GATEWAYSERVICE} set to 2500 \\
+Topology & Four organizations, one peer each, channel \texttt{bi-coin}, one Caliper worker, one host \\
+Workload & \texttt{Transfer} of amount 1 from unverified senders, distinct sender and receiver pairs, one use per sender per level \\
+Ladder & 10, 25, 50, 75, and 100\,ops/s in ascending order, 60\,s per level, one Caliper 0.6.0 launch per level, one repeat \\
+Fixtures & Pool built through the backend REST API, with the commit barrier \\
 \bottomrule
 \end{tabular}
-
-\end{table}
+\end{table*}
 
 \subsection{Results}
 The correctness record shows 29 of 29 functional scenarios, 222 of 222 API
 route-role cells, 20 of 20 validation cells, and 38 of 38 action cells. All checks pass. The prototype conforms to its specified behavior on
 these checks.
 
-Performance results pending.
+The ladder results are pending. Table~\ref{tab:ladder} lists what each level will
+report.
 
 \begin{table}[!t]
-\caption{Confirmed maximum and first failing rate per CDD-path workload (writes in TPS, reads in ops/s), median and range of three repeats}
-\label{tab:capacity}
+\caption{Result per offered rate for the CDD-gated retail transfer, one repeat}
+\label{tab:ladder}
 \centering
 \scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrrl@{}}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}rrrrrrrl@{}}
 \toprule
-\textbf{Workload} & \textbf{Confirmed} & \textbf{First failing} & \textbf{Cause} \\
+\textbf{Offered} & \textbf{Achieved} & \textbf{Success} & \textbf{p50} & \textbf{p95} & \textbf{Max} & \textbf{Drain} & \textbf{Label} \\
+(ops/s) & (TPS) & (\%) & (ms) & (ms) & (ms) & (s) & \\
 \midrule
-transfer-retail & TBD (TBD--TBD) & TBD (TBD--TBD) & TBD \\
-can-pay & TBD (TBD--TBD) & TBD (TBD--TBD) & TBD \\
-approve-subject & TBD (TBD--TBD) & TBD (TBD--TBD) & TBD \\
-verify-subject & TBD (TBD--TBD) & TBD (TBD--TBD) & TBD \\
+10 & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
+25 & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
+50 & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
+75 & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
+100 & TBD & TBD & TBD & TBD & TBD & TBD & TBD \\
 \bottomrule
 \end{tabular}
 
 \vspace{2pt}
-{\scriptsize Range in parentheses is min--max over three repeats. Cause is the most frequent validation code or failure class at the first failing rate. TBD marks values awaiting the benchmark run.}
-\end{table}
-
-\begin{table}[!t]
-\caption{Latency per CDD-path workload at its confirmed rate, median and range of three repeats}
-\label{tab:latency}
-\centering
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-\textbf{Workload} & \textbf{Min (ms)} & \textbf{p50 (ms)} & \textbf{p95 (ms)} & \textbf{Max (ms)} \\
-\midrule
-transfer-retail & TBD & TBD & TBD & TBD \\
-can-pay & TBD & TBD & TBD & TBD \\
-approve-subject & TBD & TBD & TBD & TBD \\
-verify-subject & TBD & TBD & TBD & TBD \\
-\bottomrule
-\end{tabular}
-
-\vspace{2pt}
-{\scriptsize Within a repeat, each value is the median of its three confirmation rounds. TBD marks values awaiting the benchmark run.}
+{\scriptsize Each level is one 60\,s window. Failure causes and per-component resource use are reported per level. TBD marks values awaiting the benchmark run.}
 \end{table}
 
 \section{Limitations and Future Work}
@@ -787,8 +811,12 @@ verify-subject & TBD & TBD & TBD & TBD \\
 The evaluation uses a single host with one peer per organization and no
 geographic distribution or network latency. Its Caliper results therefore apply
 only to the reported configuration and do not estimate national-scale
-performance. Each compliance workload is confirmed with one worker over three
-30-second rounds. A distributed deployment and a graded-skew contention workload
+performance or a scalability trend. The ladder runs once with one worker, so the
+spread between repeats is not measured, and the 100\,ops/s level is likely
+client-bound. Distinct sender and receiver pairs are the best case for MVCC, the
+levels run in ascending order against one growing ledger, and the commit barrier
+covers setup only. More repeats, a distributed deployment, mixed traffic, hot
+merchant keys, limits near their boundary, and a graded-skew contention workload
 would be needed to characterize other operating conditions.
 
 The shared Fabric channel does not provide transaction privacy. The subject record
@@ -835,8 +863,8 @@ observed, so a wallet funded outside the backend is missed.
 
 The authorization, validation, and action-outcome checks cover the tested paths
 only. They do not establish formal security, production readiness, or
-cross-machine reproducibility. Future work should repeat the protocol on
-distributed hosts, instrument endorsement and commit phases, expand the
+cross-machine reproducibility. Future work should repeat the ladder, with more repeats, on
+distributed hosts and other hardware, instrument endorsement and commit phases, expand the
 contention workload, evaluate privacy, offline payment, and interoperability, and add
 standard CDD and enhanced due diligence (EDD) for customers above the verified
 ceiling, beneficial-owner identification, and a Dukcapil identity check.
@@ -845,12 +873,15 @@ The compliance study is limited to synthetic chaincode integration scenarios. It
 does not use live identity verification or screening feeds, submit reports to
 PPATK, or establish the effectiveness of institutional compliance.
 Its backend HTTP path is exercised by functional tests but has not been
-load-measured. Performance results for the four CDD-path workloads are limited to one
-Caliper worker on one host with 30-second confirmation windows. One may argue that
+load-measured. Performance results for the CDD-gated transfer are limited to one
+Caliper worker on one host, one 60-second window per level, and one repeat. One may argue that
 the numbers show the cost of Fabric, not of CDD. The benchmark has no CDD-free
 configuration, so it cannot separate the two. It reports how the architecture
-performs with CDD enforced, which is the configuration a retail CBDC would run. The current harness
-stops a search on a transport error as inconclusive, without automatic retry.
+performs with CDD enforced, which is the configuration a retail CBDC would run. The harness
+treats a setup or configuration failure as a harness error and not as a result. The backend
+returns after one peer commits, so a user flow that protects a subject and acts on it
+within one block interval can fail closed on a lagging endorser. The commit barrier
+works around this during setup and does not fix it.
 
 \section{Conclusion}
 This paper reports a two-tier Digital Rupiah prototype on a four-organization
@@ -863,8 +894,8 @@ eligibility, limit, and balance checks with Fabric MVCC.
 The compliance study is the main study of this paper. Its synthetic integration
 scenarios passed for distinct compliance officer approval, restriction evidence, reserve funding,
 retail payment, read-only ValidatorMSP access, and expected endorsement failures. Its
-throughput and latency results for the four CDD-path workloads on a single host are
-pending. This functional evidence does not depend on the Caliper results in
+throughput and latency results for the CDD-gated retail transfer at five fixed rates on a
+single host are pending. This functional evidence does not depend on the Caliper results in
 Section~\ref{sec:eval}.
 
 \bibliographystyle{IEEEtran}
