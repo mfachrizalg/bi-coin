@@ -7,15 +7,14 @@ the signing actor, customer subject, and wallet custodian. A backend event consu
 }
 
 \textit{
-% TODO(G-hasil): ganti TBD dengan hasil run kebenaran pada katalog 29 skenario setelah jaringan dipasang ulang.
-The correctness check of the 29 functional scenarios, the API route-role matrix, the request-validation cases, and the action-outcome checks is TBD. Once available, these results will establish behavior
-only for the tested synthetic scenarios. They will not establish identity
+The correctness check passed, with 29 of 29 functional scenarios, 222 of 222 API route-role cells, 20 of 20 request-validation cases, and 38 of 38 action-outcome checks. These results establish behavior
+only for the tested synthetic scenarios. They do not establish identity
 authenticity, screening effectiveness, actual PPATK reporting, or institutional
 compliance. The design has two known limits. The balance rule misses wallets funded outside the backend, and the subject read exposes the low-risk flag to the applicant, so the anti tipping-off requirement is not fully met.
 }
 
 \textit{
-As secondary performance evidence, Hyperledger Caliper measurements of the four-organization controls-study extension with one worker on one host remain TBD. Once available, those measurements will not establish production capacity or cross-machine reproducibility.
+As secondary performance evidence, Hyperledger Caliper measured a retail transfer that passes five CDD checks at five fixed rates, with one worker on one host and one repeat. Every transaction succeeded and the achieved TPS followed the offered rate up to 50 ops/s, with p95 latency between 504 and 1,289 ms. At 75 ops/s no transaction failed, but the achieved TPS was only 56.12 and the median latency was 15,406 ms, while at 100 ops/s 1,027 of 5,667 transactions failed. The measurements do not establish production capacity or cross-machine reproducibility.
 }
 
 \vspace{0.5cm}

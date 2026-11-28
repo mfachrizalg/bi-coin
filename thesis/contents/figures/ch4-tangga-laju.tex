@@ -1,0 +1,51 @@
+% Dua panel yang ditumpuk: TPS tercapai dan latensi p95 terhadap laju yang ditawarkan.
+% Nilai berasal dari satu ulangan, sehingga tidak ada batang galat.
+\pgfplotsset{
+    ladder/.style={
+        width=0.92\linewidth,
+        height=5cm,
+        xmin=0, xmax=110,
+        xtick={10,25,50,75,100},
+        xlabel={Laju yang ditawarkan (ops/s)},
+        tick label style={font=\footnotesize},
+        label style={font=\footnotesize},
+        legend style={font=\footnotesize, at={(0.02,0.97)}, anchor=north west, draw=none, fill=none},
+        grid=major,
+        grid style={gray!25},
+    },
+}
+\begin{tikzpicture}
+\begin{axis}[
+    ladder,
+    ymin=0, ymax=115,
+    ytick={0,25,50,75,100},
+    ylabel={TPS tercapai},
+    nodes near coords style={font=\footnotesize, anchor=south east, /pgf/number format/.cd, fixed, fixed zerofill, precision=2, use comma},
+]
+\addplot[dashed, gray, no markers] coordinates {(10,10) (100,100)};
+\addlegendentry{Laju yang ditawarkan}
+\addplot[black, mark=*, mark options={fill=white}, nodes near coords] coordinates {(10,9.67) (25,24.15) (50,49.83) (75,56.12)};
+\addlegendentry{TPS tercapai pada tingkat \textit{no-loss}}
+\addplot[black, only marks, mark=square*, nodes near coords] coordinates {(100,50.41)};
+\addlegendentry{TPS tercapai pada tingkat \textit{loss}}
+\end{axis}
+\end{tikzpicture}
+
+\vspace{1em}
+
+\begin{tikzpicture}
+\begin{axis}[
+    ladder,
+    ymode=log,
+    ymin=200, ymax=300000,
+    ytick={1000,10000,100000},
+    yticklabels={1.000,10.000,100.000},
+    ylabel={Latensi p95 (ms)},
+    point meta=explicit symbolic,
+    nodes near coords={\pgfplotspointmeta},
+    nodes near coords style={font=\footnotesize, anchor=south},
+]
+\addplot[black, mark=*, mark options={fill=white}] coordinates {(10,1027) [1.027] (25,504) [504] (50,1289) [1.289] (75,22810) [22.810]};
+\addplot[black, only marks, mark=square*] coordinates {(100,36018) [36.018]};
+\end{axis}
+\end{tikzpicture}

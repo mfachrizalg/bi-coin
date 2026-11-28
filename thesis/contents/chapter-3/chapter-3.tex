@@ -534,7 +534,6 @@ serta matriks otorisasi dan validasi API. Skenario tersebut memeriksa status
 transaksi dan dampak yang diharapkan pada ledger. Penolakan hanya dinilai benar
 jika keadaan ledger sebelum dan sesudah transaksi tetap sama.
 
-% TBD: hasil kinerja menunggu pengujian
 Pengujian kinerja menjawab rumusan masalah 2 dengan satu pertanyaan, yaitu
 berapa \textit{throughput}, latensi, dan keberhasilan yang dicapai satu transfer
 ritel yang melewati lima pemeriksaan CDD pada satu konfigurasi yang diungkapkan
@@ -555,8 +554,8 @@ sebagai pembanding, sehingga beban pemeriksaan CDD tidak dapat dipisahkan dari
 biaya Fabric itu sendiri.
 
 Seluruh pengujian kinerja memakai satu \textit{worker} lokal. Matriks API
-merupakan pemeriksaan kebenaran yang terpisah dengan cakupan TBD sel peran-rute untuk
-otorisasi, TBD kasus validasi permintaan JSON, dan TBD pemeriksaan hasil aksi.
+merupakan pemeriksaan kebenaran yang terpisah dengan cakupan 222 sel peran-rute untuk
+otorisasi, 20 kasus validasi permintaan JSON, dan 38 pemeriksaan hasil aksi.
 
 Prosedur pengujian kinerja berjalan dalam empat langkah berurutan. Pertama, jaringan studi dibuat dari awal pada lingkungan Docker-in-Docker yang terisolasi tanpa port pada host luar, lalu sumber kode diambil sebagai \textit{snapshot} dan diperiksa hash-nya. Pada pemulihan, jaringan dinaikkan kembali dengan materi identitas yang sudah ada. Kedua, kolam pengirim dan penerima dibangun satu kali sebelum tingkat beban pertama, sebanyak yang dibutuhkan tingkat tertinggi, yaitu $\lceil 100 \times 60 \times 1{,}05 \rceil + 1 = 6.301$ pasangan. Satu pengirim hanya dipakai satu kali pada setiap tingkat beban, dan tingkat yang lebih rendah memakai sebagian kolam yang sama, sehingga semua tingkat berjalan pada ukuran \textit{ledger} awal yang sama. Ketiga, tangga laju tetap dijalankan secara menaik pada 10, 25, 50, 75, dan 100 operasi/detik, masing-masing 60 detik. Setiap tingkat beban adalah satu peluncuran Caliper tersendiri, tanpa pemanasan, tanpa pencarian laju, dan tanpa ronde konfirmasi. Keempat, setiap tingkat diberi satu label deskriptif, dan sampel sumber daya dicatat setiap detik untuk setiap komponen selama jendela ukur, yaitu 60 sampel per tingkat. Prosedur ini dijalankan satu kali, sehingga selisih antarulangan tidak diukur dan tidak ada simpangan baku. Satu ulangan dipilih karena penelitian ini bertujuan memberikan satu pengukuran rujukan pada konfigurasi yang diungkapkan lengkap, bukan menaksir sebaran hasil. Setiap percobaan yang terhenti, gagal, atau tidak lengkap dipertahankan sebagai catatan terpisah. Kegagalan penyiapan data uji atau konfigurasi diklasifikasikan sebagai galat \textit{harness} dan bukan sebagai hasil. Pelanjutan ulang hanya diperbolehkan dengan \textit{stamp} dan sumber yang sama, sehingga percobaan awal tidak tertimpa. Tahap dan kriteria pengukuran dirangkum pada Tabel~\ref{tab:skenario}, dan batas antara pengukuran kinerja dan pemeriksaan fungsional dirangkum pada Tabel~\ref{tab:uji-fungsional}.
 
@@ -887,8 +886,9 @@ Nilai \texttt{version: "2.0.0"} pada tingkat teratas konfigurasi jaringan
 menyatakan versi skema konfigurasi Caliper, bukan versi Hyperledger Fabric atau
 \textit{chaincode}. Konfigurasi pengujian kinerja diungkapkan pada
 Tabel~\ref{tab:lingkungan-uji}, dan seluruh organisasi serta komponen jaringan
-dijalankan pada satu inang lokal berbasis \textit{container} Docker. Nilai yang
-ditandai TBD dicatat oleh jalannya pengujian pada awal dan akhir ulangan.
+dijalankan pada satu inang lokal berbasis \textit{container} Docker. Fakta inang
+dicatat oleh jalannya pengujian pada awal dan akhir tangga laju, dan nilainya
+dimuat pada tabel tersebut.
 
 \begingroup
 \renewcommand{\arraystretch}{1.2}
@@ -909,9 +909,11 @@ ditandai TBD dicatat oleh jalannya pengujian pada awal dan akhir ulangan.
 \multicolumn{2}{l}{\textit{Inang}} \\
 Inang & Satu mesin lokal dengan daemon Docker-in-Docker terisolasi (image \texttt{docker:29.8.1-dind}) dan satu \textit{worker} Caliper \\
 CPU & Intel Core i7-7700HQ @ 2,80 GHz (4 inti, 8 utas) \\
-Memori (RAM) & 16 GB \\
-\textit{Governor} CPU, \textit{swap}, dan beban rata-rata & TBD \\
-Sistem operasi dan kernel & TBD \\
+Memori (RAM) & 15,52 GiB \\
+\textit{Governor} CPU & \textit{performance} \\
+\textit{Swap} terpakai, awal dan akhir tangga laju & 5,22 GiB dan 7,45 GiB \\
+Beban rata-rata satu menit, awal dan akhir tangga laju & 1,21 dan 19,99 \\
+Kernel & Linux 7.3.6-300.fc45.x86\_64 \\
 \midrule
 \multicolumn{2}{l}{\textit{Jaringan}} \\
 Hyperledger Fabric & 2.5.16 (tag image \texttt{2.5} yang mengambang, dijaga oleh pemeriksaan lapisan image) \\
