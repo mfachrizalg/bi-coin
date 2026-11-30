@@ -28,6 +28,7 @@ Always on, for every task: brainstorming, analysis, planning, execution (code in
 8. Connect ideas across disciplines, with citations: distributed systems, monetary economics, law and regulation (KYC, AML/CFT). Stay inside the stated scope (thesis: Batasan).
 9. Answer "So what?": say why the result matters and what changes once it is understood.
 10. Revise for thinking: find the part an examiner or supervisor would challenge first, then fix it.
+11. Thesis prose in Bahasa Indonesia ends with a `humanizer-id` pass, always on. Rule and precedence: `thesis/AGENTS.md` § Always-on: humanizer-id.
 
 In chat, for analysis, brainstorming, planning, and writing (routine edits and operations are exempt):
 - Lead with the central argument or recommendation.
