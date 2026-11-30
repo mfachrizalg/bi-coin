@@ -83,6 +83,25 @@ Standalone `.obsidian/` directories under `bi-coin-fabric/`, `thesis/`, and `pap
 - Keep claims consistent with implemented and benchmarked prototype scope.
 - Compile the paper after LaTeX changes when practical.
 
+## Hyperledger Fabric MCP (always)
+
+Any work that touches Hyperledger Fabric starts with the `fabric-bicoin-*` MCP tools (`fabric-bicoin-monetary`, `fabric-bicoin-controls`, `fabric-bicoin-payments`). Load their schemas with ToolSearch first. This covers:
+
+- chaincode
+- network scripts
+- channel or lifecycle
+- backend Gateway code
+- Fabric errors
+- benchmark Fabric behavior
+
+How to use them:
+
+- Health check: `list_channels`, `get_committed_chaincode`, `get_blockchain_info`.
+- Read state: `query_chaincode`.
+- Diagnose: `get_transaction_history`, `get_block_info`.
+- `invoke_chaincode` needs the user's explicit approval.
+- If the MCP reports "not connected", say that the network is down. Bring it up or state the limit. Never infer ledger state from files.
+
 ## Verification and Handoff
 
 - Prefer true red/green/refactor TDD for observable code behavior when practical.
