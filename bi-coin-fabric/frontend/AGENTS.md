@@ -15,8 +15,8 @@ This directory is a React and TypeScript client built with Vite. It presents ins
 
 | Experience | Main routes and screens |
 |---|---|
-| Institutional | Subject approval (review, Verify, Update, Close), CDD ceilings, Monitoring alerts, Restrictions, Reserve and float, Monetary operations, Controls audit, Staff roles (`#/institutional/study-*`) |
-| Retail | Subject onboarding, Wallet, Pay (`#/retail/study-*`) |
+| Institutional | Subject approval (review, Verify, Update, Close), CDD ceilings, Monitoring alerts, Restrictions, Reserve and float, Monetary operations, Controls audit, Staff roles (`#/institutional/*`) |
+| Retail | Subject onboarding, Wallet, Pay (`#/retail/*`) |
 | Shared or supporting | Login, role profile, demo handoff and prefill |
 
 Hash routes are implemented in src/App.tsx; do not add a router dependency without a concrete need.
@@ -33,10 +33,10 @@ The full FR/NFR matrix and current benchmark evidence are in the root [AGENTS.md
 
 | Thesis item | Frontend responsibility | Evidence |
 |---|---|---|
-| FR-01 | Expose participant lifecycle screens to the intended institutional role | src/App.tsx, src/pages/StudyConsole.tsx, tests/contracts.test.mjs; thesis Chapter 4 functional results |
-| FR-02 | Present issuance and interbank transfer steps with explicit institutional handoffs | src/pages/StudyConsole.tsx, src/lib/api.ts; thesis Chapter 4 issuance and transfer result |
-| FR-03 | Collect transfer/pay inputs and show backend outcomes without claiming client-side authorization | src/pages/StudyConsole.tsx, src/lib/api.ts, tests/contracts.test.mjs; thesis Chapter 4 transfer result |
-| FR-04 | Present audit and oversight reads from backend projections | src/pages/StudyConsole.tsx; thesis Chapter 4 oversight result |
+| FR-01 | Expose participant lifecycle screens to the intended institutional role | src/App.tsx, src/pages/Workspace.tsx, tests/contracts.test.mjs; thesis Chapter 4 functional results |
+| FR-02 | Present issuance and interbank transfer steps with explicit institutional handoffs | src/pages/Workspace.tsx, src/lib/api.ts; thesis Chapter 4 issuance and transfer result |
+| FR-03 | Collect transfer/pay inputs and show backend outcomes without claiming client-side authorization | src/pages/Workspace.tsx, src/lib/api.ts, tests/contracts.test.mjs; thesis Chapter 4 transfer result |
+| FR-04 | Present audit and oversight reads from backend projections | src/pages/Workspace.tsx; thesis Chapter 4 oversight result |
 | FR-05 | Select the correct experience and navigation from the authenticated role | src/App.tsx, tests/contracts.test.mjs; backend role checks remain authoritative |
 | NFR-03 | Keep browser requests behind the API client and Vite/backend boundary | vite.config.ts, src/lib/api.ts; thesis Chapter 3 architecture |
 

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-const username = process.env.SMOKE_USERNAME ?? 'bi'
-const password = process.env.SMOKE_PASSWORD ?? 'bi-password'
+const username = process.env.SMOKE_USERNAME ?? 'bank-indonesia'
+const password = process.env.SMOKE_PASSWORD ?? 'bank-indonesia-password'
 
 test('signs in through the frontend to the backend API', async ({ page }) => {
   await page.goto('/')

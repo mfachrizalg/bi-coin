@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import OrganizationWorkspace from './pages/StudyConsole'
+import Workspace from './pages/Workspace'
 import { getErrorMessage, getMe, hasAccessToken, login, onUnauthorized, setAccessToken } from './lib/api'
 import LoadingSkeleton from './components/LoadingSkeleton'
-import RequirementRail from './components/RequirementRail'
 
-export type Tab = 'study_identity' | 'study_wallet' | 'study_transfer' | 'study_approval' | 'study_restrictions' | 'study_funding' | 'study_compliance' | 'study_monetary' | 'study_ceilings' | 'study_audit' | 'study_staff'
-export type Role = 'public' | 'authenticated' | 'kyc_verified' | 'retail_bank' | 'bank_indonesia' | 'auditor'
+export type Tab = 'identity' | 'wallet' | 'transfer' | 'approval' | 'restrictions' | 'funding' | 'compliance' | 'monetary' | 'ceilings' | 'audit' | 'staff'
+export type Role = 'public' | 'authenticated' | 'kyc_verified' | 'distributor' | 'bank_indonesia' | 'auditor'
 
 type Shell = 'institutional' | 'retail'
 
@@ -18,32 +17,32 @@ interface RoleConfig {
 
 export const ROLES: Record<Role, RoleConfig> = {
   public: { label: 'Public', shell: 'public', tabs: [] },
-  authenticated: { label: 'Retail Customer', shell: 'retail', tabs: ['study_identity'] },
-  kyc_verified: { label: 'Retail Customer', shell: 'retail', tabs: ['study_identity', 'study_wallet', 'study_transfer'] },
-  retail_bank: { label: 'Retail Bank', shell: 'institutional', tabs: ['study_approval', 'study_restrictions', 'study_funding', 'study_compliance'] },
-  bank_indonesia: { label: 'Bank Indonesia', shell: 'institutional', tabs: ['study_staff', 'study_ceilings', 'study_monetary', 'study_compliance'] },
-  auditor: { label: 'Auditor', shell: 'institutional', tabs: ['study_audit', 'study_compliance'] },
+  authenticated: { label: 'Retail Customer', shell: 'retail', tabs: ['identity'] },
+  kyc_verified: { label: 'Retail Customer', shell: 'retail', tabs: ['identity', 'wallet', 'transfer'] },
+  distributor: { label: 'Distributor', shell: 'institutional', tabs: ['approval', 'restrictions', 'funding', 'compliance'] },
+  bank_indonesia: { label: 'Bank Indonesia', shell: 'institutional', tabs: ['staff', 'ceilings', 'monetary', 'compliance'] },
+  auditor: { label: 'Auditor', shell: 'institutional', tabs: ['audit', 'compliance'] },
 }
 
 export const TAB_META: Record<Tab, { label: string }> = {
-  study_identity: { label: 'Subject onboarding' },
-  study_wallet: { label: 'Wallet' },
-  study_transfer: { label: 'Pay' },
-  study_approval: { label: 'Subject approval' },
-  study_restrictions: { label: 'Restrictions' },
-  study_funding: { label: 'Reserve and float' },
-  study_compliance: { label: 'Compliance' },
-  study_ceilings: { label: 'CDD ceilings' },
-  study_monetary: { label: 'Monetary operations' },
-  study_audit: { label: 'Controls audit' },
-  study_staff: { label: 'Staff roles' },
+  identity: { label: 'Subject onboarding' },
+  wallet: { label: 'Wallet' },
+  transfer: { label: 'Pay' },
+  approval: { label: 'Subject approval' },
+  restrictions: { label: 'Restrictions' },
+  funding: { label: 'Reserve and float' },
+  compliance: { label: 'Compliance' },
+  ceilings: { label: 'CDD ceilings' },
+  monetary: { label: 'Monetary operations' },
+  audit: { label: 'Subject record' },
+  staff: { label: 'Staff roles' },
 }
 
 function routeFor(shell: Shell, tab: Tab) {
   if (shell === 'retail') {
-    return ({ study_identity: 'study-identity', study_wallet: 'study-wallet', study_transfer: 'study-transfer' } as Partial<Record<Tab, string>>)[tab] ?? 'home'
+    return ({ identity: 'identity', wallet: 'wallet', transfer: 'transfer' } as Partial<Record<Tab, string>>)[tab] ?? 'home'
   }
-  return ({ study_approval: 'study-approval', study_restrictions: 'study-restrictions', study_funding: 'study-funding', study_compliance: 'study-compliance', study_monetary: 'study-monetary', study_ceilings: 'study-ceilings', study_audit: 'study-audit', study_staff: 'study-staff' } as Partial<Record<Tab, string>>)[tab] ?? 'overview'
+  return ({ approval: 'approval', restrictions: 'restrictions', funding: 'funding', compliance: 'compliance', monetary: 'monetary', ceilings: 'ceilings', audit: 'audit', staff: 'staff' } as Partial<Record<Tab, string>>)[tab] ?? 'overview'
 }
 
 function navigate(shell: Shell, tab: Tab) {
@@ -53,10 +52,10 @@ function navigate(shell: Shell, tab: Tab) {
 function tabFromHash(hash: string): Tab | undefined {
   const path = hash.replace(/^#\/?/, '').split('/').filter(Boolean)
   if (path[0] === 'retail') {
-    return ({ 'study-identity': 'study_identity', 'study-wallet': 'study_wallet', 'study-transfer': 'study_transfer' } as Record<string, Tab>)[path[1] ?? '']
+    return ({ 'identity': 'identity', 'wallet': 'wallet', 'transfer': 'transfer' } as Record<string, Tab>)[path[1] ?? '']
   }
   if (path[0] === 'institutional') {
-    return ({ 'study-approval': 'study_approval', 'study-restrictions': 'study_restrictions', 'study-funding': 'study_funding', 'study-compliance': 'study_compliance', 'study-monetary': 'study_monetary', 'study-ceilings': 'study_ceilings', 'study-audit': 'study_audit', 'study-staff': 'study_staff' } as Record<string, Tab>)[path[1] ?? '']
+    return ({ 'approval': 'approval', 'restrictions': 'restrictions', 'funding': 'funding', 'compliance': 'compliance', 'monetary': 'monetary', 'ceilings': 'ceilings', 'audit': 'audit', 'staff': 'staff' } as Record<string, Tab>)[path[1] ?? '']
   }
   return undefined
 }
@@ -72,13 +71,13 @@ export default function App() {
   const [sessionUser, setSessionUser] = useState('')
   const [authError, setAuthError] = useState('')
   const [sessionLoading, setSessionLoading] = useState(() => hasAccessToken())
-  const [tab, setTab] = useState<Tab>(() => tabFromHash(typeof window === 'undefined' ? '' : window.location.hash) ?? 'study_identity')
+  const [tab, setTab] = useState<Tab>(() => tabFromHash(typeof window === 'undefined' ? '' : window.location.hash) ?? 'identity')
 
   function handleLogout() {
     setAccessToken('')
     setRole('public')
     setSessionUser('')
-    setTab('study_identity')
+    setTab('identity')
     setSessionLoading(false)
     if (typeof window !== 'undefined') window.location.hash = '#/login'
   }
@@ -161,8 +160,7 @@ export default function App() {
       <header className="app-header">
         <div className="topbar">
           <div className="brand-block">
-            <span className="brand-mark" aria-hidden="true">G</span>
-            <div><strong>bi-coin Digital Rupiah</strong><span>{cfg.label}</span></div>
+            <div><strong className="brand-wordmark">bi-coin</strong><span>Digital Rupiah</span></div>
           </div>
           <div className="header-context" aria-label="Session context">
             <div><span>Signed in</span><strong>{sessionUser}</strong></div>
@@ -184,12 +182,11 @@ export default function App() {
       <main className="app-main" id="main-content">
 
         <section className="workspace-shell" aria-live="polite">
-          <div className={`workspace-layout${view ? ' with-demo' : ''}`}>
+          <div className="workspace-layout">
             <div className="workspace-main">
-              {cfg.tabs.length === 0 && <p className="muted">This role has no workspace in the demo.</p>}
-              {view?.startsWith('study_') && <OrganizationWorkspace role={role} section={view} />}
+              {cfg.tabs.length === 0 && <p className="muted">This role has no workspace.</p>}
+              {view && <Workspace role={role} section={view} />}
             </div>
-            {view && <RequirementRail allowedTabs={allowedTabs} tab={view} onSelect={next => { setTab(next); navigate(shell, next) }} />}
           </div>
         </section>
       </main>

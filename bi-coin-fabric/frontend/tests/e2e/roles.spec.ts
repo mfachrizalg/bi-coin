@@ -6,23 +6,23 @@ const workspaces = [
     roleLabel: 'Bank Indonesia',
     nav: 'Bank Indonesia workspace navigation',
     tabs: ['Staff roles', 'CDD ceilings', 'Monetary operations', 'Compliance'],
-    landingHash: '#/institutional/study-staff',
+    landingHash: '#/institutional/staff',
     landingHeading: 'Staff roles',
   },
   {
     role: 'auditor',
     roleLabel: 'Auditor',
     nav: 'Auditor workspace navigation',
-    tabs: ['Controls audit', 'Compliance'],
-    landingHash: '#/institutional/study-audit',
-    landingHeading: 'Controls audit',
+    tabs: ['Subject record', 'Compliance'],
+    landingHash: '#/institutional/audit',
+    landingHeading: 'Subject record',
   },
   {
-    role: 'retail_bank',
-    roleLabel: 'Retail Bank',
-    nav: 'Retail Bank workspace navigation',
+    role: 'distributor',
+    roleLabel: 'Distributor',
+    nav: 'Distributor workspace navigation',
     tabs: ['Subject approval', 'Restrictions', 'Reserve and float', 'Compliance'],
-    landingHash: '#/institutional/study-approval',
+    landingHash: '#/institutional/approval',
     landingHeading: 'Subject approval',
   },
   {
@@ -30,7 +30,7 @@ const workspaces = [
     roleLabel: 'Retail Customer',
     nav: 'Retail Customer workspace navigation',
     tabs: ['Subject onboarding'],
-    landingHash: '#/retail/study-identity',
+    landingHash: '#/retail/identity',
     landingHeading: 'Subject onboarding',
   },
   {
@@ -38,7 +38,7 @@ const workspaces = [
     roleLabel: 'Retail Customer',
     nav: 'Retail Customer workspace navigation',
     tabs: ['Subject onboarding', 'Wallet', 'Pay'],
-    landingHash: '#/retail/study-identity',
+    landingHash: '#/retail/identity',
     landingHeading: 'Subject onboarding',
   },
 ]
@@ -69,10 +69,10 @@ for (const workspace of workspaces) {
 }
 
 test('distributor bank has a workspace, not the empty placeholder', async ({ page }) => {
-  await signIn(page, 'retail_bank')
+  await signIn(page, 'distributor')
 
   await expect(
-    page.getByRole('navigation', { name: 'Retail Bank workspace navigation' }).getByRole('button'),
+    page.getByRole('navigation', { name: 'Distributor workspace navigation' }).getByRole('button'),
   ).toHaveText(['Subject approval', 'Restrictions', 'Reserve and float', 'Compliance'])
   await expect(page.getByText('This role has no workspace in the demo.', { exact: true })).toHaveCount(0)
 })
@@ -80,12 +80,12 @@ test('distributor bank has a workspace, not the empty placeholder', async ({ pag
 test('a hash naming a tab outside the role renders no workspace', async ({ page }) => {
   await signIn(page, 'auditor')
   await page.evaluate(() => {
-    window.location.hash = '#/institutional/study-staff'
+    window.location.hash = '#/institutional/staff'
   })
 
   await expect(page.getByRole('heading', { name: 'Staff roles', level: 2 })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Restrict subject' })).toHaveCount(0)
   await expect(
-    page.getByRole('navigation', { name: 'Auditor workspace navigation' }).getByRole('button', { name: 'Controls audit' }),
+    page.getByRole('navigation', { name: 'Auditor workspace navigation' }).getByRole('button', { name: 'Subject record' }),
   ).not.toHaveAttribute('aria-current', 'page')
 })
