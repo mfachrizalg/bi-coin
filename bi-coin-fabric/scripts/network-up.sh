@@ -11,10 +11,10 @@ ORDERER_HOST="orderer0.centralbank.bi-coin"
 ORDERER_TLS="$NETWORK_DIR/organizations/ordererOrganizations/centralbank.bi-coin/orderers/$ORDERER_HOST/tls"
 
 source "$NETWORK_DIR/network-env.sh"
-: "${CA_ADMIN_USER:?set CA_ADMIN_USER for the local study CA}"
-: "${CA_ADMIN_SECRET:?set CA_ADMIN_SECRET for the local study CA}"
-: "${COUCHDB_USER:?set COUCHDB_USER for the local study network}"
-: "${COUCHDB_PASSWORD:?set COUCHDB_PASSWORD for the local study network}"
+: "${CA_ADMIN_USER:?set CA_ADMIN_USER for the local bi-coin CA}"
+: "${CA_ADMIN_SECRET:?set CA_ADMIN_SECRET for the local bi-coin CA}"
+: "${COUCHDB_USER:?set COUCHDB_USER for the local bi-coin network}"
+: "${COUCHDB_PASSWORD:?set COUCHDB_PASSWORD for the local bi-coin network}"
 
 export PATH="$FABRIC_SAMPLES/bin:$PATH"
 export FABRIC_CFG_PATH="$NETWORK_DIR"
@@ -41,7 +41,7 @@ for port in 17054 18054 19054 20054; do
     sleep 2
   done
   if [[ "$ca_ready" != true ]]; then
-    echo "study CA on port $port did not become ready" >&2
+    echo "bi-coin CA on port $port did not become ready" >&2
     exit 1
   fi
 done
@@ -54,7 +54,7 @@ mkdir -p "$NETWORK_DIR/channel-artifacts"
 BLOCK="$NETWORK_DIR/channel-artifacts/$CHANNEL_NAME.block"
 configtxgen -profile BiCoinChannel -channelID "$CHANNEL_NAME" -outputBlock "$BLOCK"
 
-echo "Starting isolated study peers and orderer..."
+echo "Starting isolated bi-coin peers and orderer..."
 compose --profile network up -d
 
 ORDERER_ADMIN_PORTS=(17053 17063 17073)
@@ -146,4 +146,4 @@ for org in centralbank distributor validator enduser; do
   fi
 done
 
-echo "Study network is up: four peer MSPs joined $CHANNEL_NAME."
+echo "bi-coin network is up: four peer MSPs joined $CHANNEL_NAME."

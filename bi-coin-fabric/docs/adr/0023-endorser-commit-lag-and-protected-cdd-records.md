@@ -8,7 +8,7 @@ Accepted (2026-11-28). Explains why the benchmark harness has a commit barrier (
 
 `ProtectSubject` sets a key-level (state-based) endorsement policy on each CDD control record (ADR 0018). A key-level policy survives a majority lifecycle change of the chaincode definition. Every later write that touches the record first calls `requireProtected` (`chaincode/controls/controls.go:792-799`). If the endorsing peer has no validation parameter for the key, it returns `effective control record is not protected` and the endorsement fails closed.
 
-The backend submits through the Fabric Gateway. `contract.Submit` (`backend/services/study_ledger.go:161`) returns when the gateway peer has committed the block. The next step may be endorsed by the other org's peer, and that peer can still be one block behind. It then sees the record without its validation parameter, or hashes a private collection value that is not yet there, and the endorsement fails (`private collection hash mismatch`).
+The backend submits through the Fabric Gateway. `contract.Submit` (`backend/services/ledger.go:161`) returns when the gateway peer has committed the block. The next step may be endorsed by the other org's peer, and that peer can still be one block behind. It then sees the record without its validation parameter, or hashes a private collection value that is not yet there, and the endorsement fails (`private collection hash mismatch`).
 
 The third campaign (run-20261128-01) died this way during transfer fixture preparation. The CentralBank and Distributor peers committed blocks 44813 and 44814 in lockstep, and the failures were endorsement errors, not concurrency-limit errors.
 

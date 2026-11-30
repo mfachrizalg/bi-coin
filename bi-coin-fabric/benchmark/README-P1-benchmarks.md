@@ -28,7 +28,7 @@ npm run benchmark:compliance -- new
 npm run benchmark:compliance -- performance
 ```
 
-`new` captures the source, resets the disposable study network, deploys the three chaincodes, runs the correctness checks, and runs one readiness transaction for the workload. `performance` runs the fixed ladder. After an interruption, run `resume` with the same stamp. A stamp is 1 to 64 letters, digits, `_`, or `-`, and starts with a letter or digit.
+`new` captures the source, resets the disposable bi-coin network, deploys the three chaincodes, runs the correctness checks, and runs one readiness transaction for the workload. `performance` runs the fixed ladder. After an interruption, run `resume` with the same stamp. A stamp is 1 to 64 letters, digits, `_`, or `-`, and starts with a letter or digit.
 
 The manifest records the source revision only when `BENCHMARK_SOURCE_COMMIT` is set. Also set `BENCHMARK_SOURCE_DIRTY=true` when the source copy has uncommitted changes.
 
@@ -44,9 +44,9 @@ Each run writes `benchmark/results/compliance-<stamp>/` inside the disposable wo
 | `preflight.json`, `capacity.json` | Readiness checks, and the ladder levels with their labels. `resume` continues from these two files. |
 | `progress.json` | Latest checkpoint: phase, workload, current rate, and elapsed time. |
 | `summary.json`, `REPORT.md` | Written by `benchmark/compliance/write-report.js`. |
-| `manifest.json` | Written by `scripts/write-study-manifest.js`. |
+| `manifest.json` | Written by `scripts/write-evaluation-manifest.js`. |
 
-Before citing a result, check that `study.msps` in `manifest.json` lists the four MSPs and `study.chaincodes` lists the three chaincodes. The evidence checkpoint in [`../AGENTS.md`](../AGENTS.md) describes the existing runs and their limits.
+Before citing a result, check that `evaluation.msps` (`study.msps` in stamps before ADR 0024) in `manifest.json` lists the four MSPs and `evaluation.chaincodes` (`study.chaincodes` likewise) lists the three chaincodes. The evidence checkpoint in [`../AGENTS.md`](../AGENTS.md) describes the existing runs and their limits.
 
 ## Per-run tools
 
@@ -60,4 +60,4 @@ Run these tools only on a directory whose `metadata.json` carries per-run entrie
 
 ## Superseded evidence
 
-The dated Caliper logs, `statistical-*`, `statistical-review-replacements-*`, and `e2e-*` files in `benchmark/results/` were produced before the four-organization network. [ADR 0008](../docs/adr/0008-compliance-study-evaluation-protocol.md) keeps them separate; do not cite them as four-organization results. The `20260909-final-*` files are reproducibility evidence for that earlier run only. The scripts of that pipeline were removed in commit 9769cf2; they remain at `9769cf2^`.
+The dated Caliper logs, `statistical-*`, `statistical-review-replacements-*`, and `e2e-*` files in `benchmark/results/` were produced before the four-organization network. [ADR 0008](../docs/adr/0008-prototype-evaluation-protocol.md) keeps them separate; do not cite them as four-organization results. The `20260909-final-*` files are reproducibility evidence for that earlier run only. The scripts of that pipeline were removed in commit 9769cf2; they remain at `9769cf2^`.

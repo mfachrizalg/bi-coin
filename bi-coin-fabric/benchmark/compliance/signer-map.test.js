@@ -5,7 +5,7 @@ const test = require('node:test');
 
 const { mapSigner } = require('./signer-map');
 
-test('maps each of the four study MSP identities without changing the signer', () => {
+test('maps each of the four bi-coin MSP identities without changing the signer', () => {
     const identities = [
         { username: 'central-admin', msp_id: 'CentralBankMSP' },
         { username: 'distributor-reviewer', msp_id: 'DistributorMSP' },

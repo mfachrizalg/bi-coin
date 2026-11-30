@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-func TestDecodeJSONValidatesStudyRequestFields(t *testing.T) {
+func TestDecodeJSONValidatesRequestFields(t *testing.T) {
 	tests := []struct {
 		name string
 		body string
@@ -42,7 +42,7 @@ func TestDecodeJSONValidatesStudyRequestFields(t *testing.T) {
 	}
 }
 
-func TestStudyRequestValidationTags(t *testing.T) {
+func TestRequestValidationTags(t *testing.T) {
 	tests := []struct {
 		name  string
 		body  string
@@ -99,7 +99,7 @@ func TestNonNegativeInt64Validation(t *testing.T) {
 	}
 }
 
-func TestStudyReasonAndEvidenceValidation(t *testing.T) {
+func TestReasonAndEvidenceValidation(t *testing.T) {
 	tests := []struct {
 		name  string
 		body  string

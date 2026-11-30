@@ -8,7 +8,7 @@ const { startAPI } = require('./api-server');
 const { runAccessMatrix } = require('./http-access-matrix');
 const { prepareAccessMatrixFixtures } = require('./prepare-fixtures');
 const { writeFabricNetworkConfig } = require('./caliper-config');
-const { runCapacityStudy } = require('./capacity-runner');
+const { runCapacityEvaluation } = require('./capacity-runner');
 const { captureHost } = require('./host-info');
 const catalog = require('./case-catalog.json');
 
@@ -45,7 +45,7 @@ function writeMetadata() {
         .digest('hex');
     fs.writeFileSync(metadataPath, `${JSON.stringify({
         schema_version: 2,
-        study: {
+        evaluation: {
             name: 'retail-rupiah-compliance',
             stamp,
             channel: catalog.network.channel,
@@ -62,14 +62,14 @@ function writeMetadata() {
 
 function ensureSourceSnapshot() {
     if (!fs.existsSync(path.join(resultDirectory, 'source'))) {
-        run('bash', ['scripts/vendor-study-chaincodes.sh'], 'vendor-study-chaincodes');
+        run('bash', ['scripts/vendor-chaincodes.sh'], 'vendor-chaincodes');
     }
-    run(process.execPath, ['scripts/write-study-manifest.js', resultDirectory, '--capture-source-only'], 'source-capture');
+    run(process.execPath, ['scripts/write-evaluation-manifest.js', resultDirectory, '--capture-source-only'], 'source-capture');
 }
 
 function finalizeManifest() {
     run(process.execPath, ['benchmark/compliance/write-report.js', resultDirectory], 'report');
-    run(process.execPath, ['scripts/write-study-manifest.js', resultDirectory], 'manifest');
+    run(process.execPath, ['scripts/write-evaluation-manifest.js', resultDirectory], 'manifest');
     fs.writeFileSync(path.join(resultDirectory, 'manifest-path.txt'), `${path.join(resultDirectory, 'manifest.json')}\n`);
 }
 
@@ -78,7 +78,7 @@ function setupFreshNetwork() {
     for (const generatedPath of ['organizations', 'channel-artifacts', 'ca-client', 'packages']) {
         fs.rmSync(path.join(projectRoot, 'network', generatedPath), { recursive: true, force: true });
     }
-    fs.rmSync(path.join(projectRoot, 'network/.env.study'), { force: true });
+    fs.rmSync(path.join(projectRoot, 'network/.env.network'), { force: true });
     run('bash', ['scripts/network-up.sh'], 'network-up');
     run('bash', ['scripts/deploy-chaincodes.sh'], 'deploy-chaincodes');
 }
@@ -96,7 +96,7 @@ function runLedgerSmoke() {
         fs.writeFileSync(path.join(resultDirectory, 'ledger-correctness.json'), `${JSON.stringify(report, null, 2)}\n`);
         return report;
     } catch (error) {
-        throw new Error(`study smoke test did not return its JSON report: ${error.message}`);
+        throw new Error(`smoke test did not return its JSON report: ${error.message}`);
     }
 }
 
@@ -127,7 +127,7 @@ async function runAPIAccessMatrix(subjectID, fixtureIds, initializationReplaySta
 }
 
 async function correctness({ networkReady = false } = {}) {
-    if (!fs.existsSync(resultDirectory)) throw new Error('study directory missing; use mode "new" first');
+    if (!fs.existsSync(resultDirectory)) throw new Error('run directory missing; use mode "new" first');
     const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
     ensureSourceSnapshot();
     if (!networkReady) resumeNetwork();
@@ -245,7 +245,7 @@ async function runCapacity({ preflightOnly = false } = {}) {
             duration_seconds: Number(process.env.BENCHMARK_LADDER_SECONDS || catalog.protocol.ladder.duration_seconds),
         }
         : undefined;
-    const report = await runCapacityStudy({
+    const report = await runCapacityEvaluation({
         ladder,
         projectRoot,
         resultDirectory,
@@ -293,7 +293,7 @@ async function main() {
         ensureSourceSnapshot();
         setupFreshNetwork();
     } else {
-        if (!fs.existsSync(resultDirectory)) throw new Error(`no matching study at ${resultDirectory}; run mode "new" first`);
+        if (!fs.existsSync(resultDirectory)) throw new Error(`no matching run at ${resultDirectory}; run mode "new" first`);
         ensureSourceSnapshot();
         resumeNetwork();
     }

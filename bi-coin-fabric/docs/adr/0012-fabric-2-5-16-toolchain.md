@@ -6,7 +6,7 @@ Accepted (2026-10-20)
 
 ## Decision
 
-- The study network, chaincode, CLI container, and every host tool that touches the network use Hyperledger Fabric 2.5.16. Do not use another Fabric version for peer, orderer, configtxgen, osnadmin, or channel operations.
+- The bi-coin network, chaincode, CLI container, and every host tool that touches the network use Hyperledger Fabric 2.5.16. Do not use another Fabric version for peer, orderer, configtxgen, osnadmin, or channel operations.
 - Host tools are pinned at `~/fabric-tools-2.5.16` (`bin/` and `config/`). They come from the local image `hyperledger/fabric-tools:2.5`, which ships Fabric 2.5.16. `fabric-ca-client` 1.5.9 comes from `hyperledger/fabric-ca:1.5.9`, to match the CA server in `network/docker-compose.yaml`.
 - Each shell sets `FABRIC_SAMPLES=$HOME/fabric-tools-2.5.16` and prepends `$FABRIC_SAMPLES/bin` to `PATH`. The network scripts read tools only through `FABRIC_SAMPLES`.
 - Before any network operation, `peer version` must print `Version: v2.5.16`.

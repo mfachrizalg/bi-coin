@@ -18,7 +18,7 @@ type FabricGateway struct {
 	TLSCertPath  string `json:"tls_cert_path"`
 }
 
-type FabricStudyIdentity struct {
+type FabricIdentity struct {
 	Username     string `json:"username"`
 	MSPID        string `json:"msp_id"`
 	PeerEndpoint string `json:"peer_endpoint"`
@@ -32,14 +32,14 @@ type Config struct {
 	Port        string
 	DatabaseURL string
 
-	AuthJWTSecret             string
-	AuthTokenTTL              time.Duration
-	AuthBootstrapUsersJSON    string
-	FabricStudyIdentitiesJSON string
-	StudyChannelName          string
-	DocumentStoreDir          string
-	ContractSchemaVersion     string
-	MaxBodyBytes              int64
+	AuthJWTSecret          string
+	AuthTokenTTL           time.Duration
+	AuthBootstrapUsersJSON string
+	FabricIdentitiesJSON   string
+	ChannelName            string
+	DocumentStoreDir       string
+	ContractSchemaVersion  string
+	MaxBodyBytes           int64
 
 	// Monitoring thresholds for rules R1 to R3 (alerts for compliance review only). Environment variables and defaults:
 	// MONITOR_UNVERIFIED_ALERT_PERCENT 80, MONITOR_VELOCITY_MAX_TRANSFERS_24H 10,
@@ -60,14 +60,14 @@ func Load() *Config {
 		Port:        getEnv("PORT", "8080"),
 		DatabaseURL: getEnv("DATABASE_URL", ""),
 
-		AuthJWTSecret:             getEnv("AUTH_JWT_SECRET", ""),
-		AuthTokenTTL:              time.Duration(getEnvInt("AUTH_TOKEN_TTL_SECONDS", 3600)) * time.Second,
-		AuthBootstrapUsersJSON:    getEnv("AUTH_BOOTSTRAP_USERS_JSON", ""),
-		FabricStudyIdentitiesJSON: getEnv("FABRIC_IDENTITIES_JSON", ""),
-		StudyChannelName:          getEnv("FABRIC_CHANNEL_NAME", "bi-coin"),
-		DocumentStoreDir:          getEnv("DOCUMENT_STORE_DIR", "backend/data/documents"),
-		ContractSchemaVersion:     getEnv("CONTRACT_SCHEMA_VERSION", ""),
-		MaxBodyBytes:              int64(getEnvInt("HTTP_MAX_BODY_BYTES", 3<<20)),
+		AuthJWTSecret:          getEnv("AUTH_JWT_SECRET", ""),
+		AuthTokenTTL:           time.Duration(getEnvInt("AUTH_TOKEN_TTL_SECONDS", 3600)) * time.Second,
+		AuthBootstrapUsersJSON: getEnv("AUTH_BOOTSTRAP_USERS_JSON", ""),
+		FabricIdentitiesJSON:   getEnv("FABRIC_IDENTITIES_JSON", ""),
+		ChannelName:            getEnv("FABRIC_CHANNEL_NAME", "bi-coin"),
+		DocumentStoreDir:       getEnv("DOCUMENT_STORE_DIR", "backend/data/documents"),
+		ContractSchemaVersion:  getEnv("CONTRACT_SCHEMA_VERSION", ""),
+		MaxBodyBytes:           int64(getEnvInt("HTTP_MAX_BODY_BYTES", 3<<20)),
 
 		MonitorUnverifiedAlertPercent:  getEnvInt("MONITOR_UNVERIFIED_ALERT_PERCENT", 80),
 		MonitorVelocityMaxTransfers:    getEnvInt("MONITOR_VELOCITY_MAX_TRANSFERS_24H", 10),
@@ -94,28 +94,28 @@ func (c *Config) Validate() error {
 	if c.AuthTokenTTL <= 0 {
 		return fmt.Errorf("AUTH_TOKEN_TTL_SECONDS must be positive")
 	}
-	if strings.TrimSpace(c.FabricStudyIdentitiesJSON) != "" {
-		if _, err := c.ParseFabricStudyIdentities(); err != nil {
+	if strings.TrimSpace(c.FabricIdentitiesJSON) != "" {
+		if _, err := c.ParseFabricIdentities(); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func (c *Config) ParseFabricStudyIdentities() (map[string]FabricStudyIdentity, error) {
-	if strings.TrimSpace(c.FabricStudyIdentitiesJSON) == "" {
+func (c *Config) ParseFabricIdentities() (map[string]FabricIdentity, error) {
+	if strings.TrimSpace(c.FabricIdentitiesJSON) == "" {
 		return nil, fmt.Errorf("FABRIC_IDENTITIES_JSON is required")
 	}
-	var identities []FabricStudyIdentity
-	if err := json.Unmarshal([]byte(c.FabricStudyIdentitiesJSON), &identities); err != nil {
+	var identities []FabricIdentity
+	if err := json.Unmarshal([]byte(c.FabricIdentitiesJSON), &identities); err != nil {
 		return nil, fmt.Errorf("FABRIC_IDENTITIES_JSON: %w", err)
 	}
 	if len(identities) == 0 {
 		return nil, fmt.Errorf("FABRIC_IDENTITIES_JSON must contain at least one identity")
 	}
-	byUsername := make(map[string]FabricStudyIdentity, len(identities))
+	byUsername := make(map[string]FabricIdentity, len(identities))
 	for _, identity := range identities {
-		if strings.TrimSpace(identity.Username) == "" || !oneOfStudyMSP(identity.MSPID) {
+		if strings.TrimSpace(identity.Username) == "" || !oneOfMSP(identity.MSPID) {
 			return nil, fmt.Errorf("FABRIC_IDENTITIES_JSON identity username and supported msp_id are required")
 		}
 		if strings.TrimSpace(identity.PeerEndpoint) == "" || strings.TrimSpace(identity.CertPath) == "" || strings.TrimSpace(identity.KeyPath) == "" || strings.TrimSpace(identity.TLSCertPath) == "" {
@@ -148,7 +148,7 @@ func getEnvInt(key string, fallback int) int {
 	return parsed
 }
 
-func oneOfStudyMSP(mspID string) bool {
+func oneOfMSP(mspID string) bool {
 	switch mspID {
 	case "CentralBankMSP", "DistributorMSP", "ValidatorMSP", "EndUserMSP":
 		return true

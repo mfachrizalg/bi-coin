@@ -165,3 +165,20 @@ func TestStoreCDDSederhanaTables(t *testing.T) {
 		}
 	})
 }
+
+func TestStoreMigrateDropsLegacyKYCColumns(t *testing.T) {
+	store, ctx := openScratchStore(t)
+	// A database from before ADR 0020 keeps these columns NOT NULL, which failed every profile insert.
+	for _, column := range []string{"risk_level", "due_diligence_level", "senior_approval"} {
+		if _, err := store.db.ExecContext(ctx, "ALTER TABLE kyc_profiles ADD COLUMN "+column+" TEXT NOT NULL"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := store.migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	profile := KYCProfile{ProfileID: "legacy", SubjectType: "retail", SubjectID: "legacy-s", LegalName: "Test", DocumentType: "ktp", DocumentNumber: "1", DocumentHash: "h", Address: "Jl. A", BirthPlace: "Sleman", BirthDate: "2000-01-31"}
+	if err := store.CreateKYCProfile(ctx, profile); err != nil {
+		t.Fatalf("insert after migration: %v", err)
+	}
+}

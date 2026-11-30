@@ -24,7 +24,7 @@ const (
 	RolePublic        Role = "public"
 	RoleAuthenticated Role = "authenticated"
 	RoleKycVerified   Role = "kyc_verified"
-	RoleRetailBank    Role = "retail_bank"
+	RoleDistributor   Role = "distributor"
 	RoleBankIndonesia Role = "bank_indonesia"
 	RoleMerchant      Role = "merchant"
 	RoleAuditor       Role = "auditor"
@@ -47,7 +47,7 @@ type TokenVerifier interface {
 var (
 	AllRoles = RoleSet{
 		RolePublic: true, RoleAuthenticated: true, RoleKycVerified: true,
-		RoleRetailBank:    true,
+		RoleDistributor:   true,
 		RoleBankIndonesia: true, RoleMerchant: true, RoleAuditor: true,
 	}
 )

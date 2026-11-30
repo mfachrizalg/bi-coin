@@ -24,7 +24,7 @@ test('rejects unknown scenario names instead of silently running fewer workloads
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { runCapacityStudy, summarizeLevel } = require('./capacity-runner');
+const { runCapacityEvaluation, summarizeLevel } = require('./capacity-runner');
 
 function fakeRun({ failedAt = null, calls }) {
     return async ({ rounds }) => {
@@ -53,7 +53,7 @@ test('ladder builds the pool once for the top level, runs levels in ascending or
     const caliper = [];
     const pools = [];
     let barrierClosed = false;
-    const report = await runCapacityStudy({
+    const report = await runCapacityEvaluation({
         projectRoot: directory,
         resultDirectory: directory,
         stamp: 'test',
@@ -89,7 +89,7 @@ test('a resumed ladder skips the levels that already finished', async t => {
         ladder: { rates_ops_per_second: [10, 25], duration_seconds: 2, complete: false, levels: [{ rate_ops_per_second: 10, classification: 'no-loss' }] },
     }] }));
     const caliper = [];
-    const report = await runCapacityStudy({
+    const report = await runCapacityEvaluation({
         projectRoot: directory, resultDirectory: directory, stamp: 'test', fixtureIds: {}, networkConfigPath: 'n', identityMapPath: 'i',
         startAPI: async () => ({ identities: [], close: async () => {} }),
         ladder: { rates_ops_per_second: [10, 25], duration_seconds: 2 },
@@ -100,12 +100,12 @@ test('a resumed ladder skips the levels that already finished', async t => {
 });
 
 test('a ladder must be strictly ascending, and a failed preflight skips the ladder', async t => {
-    await assert.rejects(runCapacityStudy({ resultDirectory: os.tmpdir(), ladder: { rates_ops_per_second: [25, 10], duration_seconds: 2 } }), /strictly ascending/);
+    await assert.rejects(runCapacityEvaluation({ resultDirectory: os.tmpdir(), ladder: { rates_ops_per_second: [25, 10], duration_seconds: 2 } }), /strictly ascending/);
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'ladder-skip-'));
     t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
     fs.writeFileSync(path.join(directory, 'preflight.json'), JSON.stringify({ workloads: [{ id: 'transfer-retail', classification: 'fixture-error' }] }));
     const caliper = [];
-    const report = await runCapacityStudy({
+    const report = await runCapacityEvaluation({
         projectRoot: directory, resultDirectory: directory, stamp: 'test', fixtureIds: {}, networkConfigPath: 'n', identityMapPath: 'i',
         startAPI: async () => ({ identities: [], close: async () => {} }),
         ladder: { rates_ops_per_second: [10], duration_seconds: 2 },

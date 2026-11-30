@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 : "${BENCHMARK_DISPOSABLE_DAEMON_ID:?Set the verified disposable daemon ID}"
 actual_daemon_id="$(docker info --format '{{.ID}}')"
 if [[ "$actual_daemon_id" != "$BENCHMARK_DISPOSABLE_DAEMON_ID" ]]; then
-  echo "Docker daemon differs from the approved disposable daemon; refusing study network resets" >&2
+  echo "Docker daemon differs from the approved disposable daemon; refusing bi-coin network resets" >&2
   exit 1
 fi
 if [[ -f /image-bundle.tar ]]; then

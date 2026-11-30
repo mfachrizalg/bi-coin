@@ -16,7 +16,7 @@ type roleInfo struct {
 
 var roleOrder = []string{
 	"public", "authenticated", "kyc_verified",
-	"retail_bank", "bank_indonesia", "merchant", "auditor",
+	"distributor", "bank_indonesia", "merchant", "auditor",
 }
 
 // DocsSpecs holds the embedded OpenAPI JSON bytes keyed by role name.
@@ -25,7 +25,7 @@ type DocsSpecs struct {
 	Public        []byte
 	Authenticated []byte
 	KycVerified   []byte
-	RetailBank    []byte
+	Distributor   []byte
 	BankIndonesia []byte
 	Merchant      []byte
 	Auditor       []byte
@@ -41,7 +41,7 @@ func NewDocsHandler(specs DocsSpecs) *DocsHandler {
 			"public":         {Label: "Public", Spec: specs.Public, TagLine: "Health and JWT login"},
 			"authenticated":  {Label: "Authenticated", Spec: specs.Authenticated, TagLine: "Health, JWT login, and principal profile"},
 			"kyc_verified":   {Label: "KYC Verified", Spec: specs.KycVerified, TagLine: "Health, JWT login, and principal profile"},
-			"retail_bank":    {Label: "Retail Bank", Spec: specs.RetailBank, TagLine: "Health, JWT login, and principal profile"},
+			"distributor":    {Label: "Distributor", Spec: specs.Distributor, TagLine: "Health, JWT login, and principal profile"},
 			"bank_indonesia": {Label: "Bank Indonesia", Spec: specs.BankIndonesia, TagLine: "Health, JWT login, and principal profile"},
 			"merchant":       {Label: "Merchant", Spec: specs.Merchant, TagLine: "Health, JWT login, and principal profile"},
 			"auditor":        {Label: "Auditor", Spec: specs.Auditor, TagLine: "Health, JWT login, and principal profile"},

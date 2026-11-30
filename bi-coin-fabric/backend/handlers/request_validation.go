@@ -38,13 +38,13 @@ func newRequestValidator() *validator.Validate {
 		return ok
 	})
 	_ = validate.RegisterValidation("restriction_reason", func(field validator.FieldLevel) bool {
-		return models.StudyRestrictionReason(field.Field().String()).Valid()
+		return models.RestrictionReason(field.Field().String()).Valid()
 	})
 	_ = validate.RegisterValidation("dttot_result", func(field validator.FieldLevel) bool {
-		return models.StudyDttotResult(field.Field().String()).Valid()
+		return models.DttotResult(field.Field().String()).Valid()
 	})
 	_ = validate.RegisterValidation("close_reason", func(field validator.FieldLevel) bool {
-		return models.StudyCloseReason(field.Field().String()).Valid()
+		return models.CloseReason(field.Field().String()).Valid()
 	})
 	return validate
 }

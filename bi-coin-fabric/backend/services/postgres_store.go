@@ -132,6 +132,9 @@ ALTER TABLE kyc_profiles ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ;
 ALTER TABLE kyc_profiles ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ;
 ALTER TABLE kyc_profiles ADD COLUMN IF NOT EXISTS closed_at TIMESTAMPTZ;
 ALTER TABLE kyc_profiles ADD COLUMN IF NOT EXISTS close_reason TEXT;
+-- ADR 0020 removed risk level, due-diligence level and senior approval. A database created before
+-- that keeps them NOT NULL, which fails every profile insert. Nothing reads them any more.
+ALTER TABLE kyc_profiles DROP COLUMN IF EXISTS risk_level, DROP COLUMN IF EXISTS due_diligence_level, DROP COLUMN IF EXISTS senior_approval;
 
 CREATE TABLE IF NOT EXISTS monitoring_alerts (
 	alert_id TEXT PRIMARY KEY,

@@ -11,7 +11,7 @@ function readLines(file) {
     return text.split(/\r?\n/).filter(Boolean);
 }
 
-function validateStudy(resultDirectory) {
+function validateEvaluation(resultDirectory) {
     const summaryPath = path.join(resultDirectory, 'summary.json');
     if (!fs.existsSync(summaryPath)) throw new Error(`missing ${summaryPath}`);
     const summary = JSON.parse(fs.readFileSync(summaryPath, 'utf8'));
@@ -84,11 +84,11 @@ function validateStudy(resultDirectory) {
 if (require.main === module) {
     const resultDirectory = process.argv[2];
     if (!resultDirectory) {
-        console.error('usage: node scripts/validate-study-artifacts.js <result-directory>');
+        console.error('usage: node scripts/validate-evaluation-artifacts.js <result-directory>');
         process.exit(2);
     }
-    try { console.log(JSON.stringify(validateStudy(resultDirectory))); }
+    try { console.log(JSON.stringify(validateEvaluation(resultDirectory))); }
     catch (error) { console.error(error.message); process.exit(1); }
 }
 
-module.exports = { validateStudy };
+module.exports = { validateEvaluation };

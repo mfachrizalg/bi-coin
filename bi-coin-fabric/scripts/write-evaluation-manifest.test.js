@@ -21,7 +21,7 @@ test('manifest preserves the executed source and remains valid after its output 
         fs.mkdirSync(path.join(project, 'benchmark/compliance'), { recursive: true });
         fs.mkdirSync(path.join(project, 'network/ca-client'), { recursive: true });
         fs.mkdirSync(path.join(project, 'network/packages'), { recursive: true });
-        const script = path.join(project, 'scripts/write-study-manifest.js');
+        const script = path.join(project, 'scripts/write-evaluation-manifest.js');
         fs.copyFileSync(__filename.replace('.test.js', '.js'), script);
         for (const file of ['package.json', 'package-lock.json']) {
             fs.writeFileSync(path.join(project, file), '{}\n');
@@ -64,7 +64,7 @@ test('manifest preserves the executed source and remains valid after its output 
         fs.writeFileSync(source, 'changed\n');
         const changed = spawnSync(process.execPath, [script, study, '--capture-source-only'], { cwd: project, encoding: 'utf8' });
         assert.notEqual(changed.status, 0);
-        assert.match(changed.stderr, /source changed during study/);
+        assert.match(changed.stderr, /source changed during the run/);
         fs.writeFileSync(source, 'original\n');
         fs.writeFileSync(path.join(project, 'frontend/src/Study.tsx'), 'frontend changed after the run\n');
         fs.writeFileSync(path.join(project, 'docs/adr/0001-example.md'), 'decision changed after the run\n');
@@ -80,7 +80,7 @@ test('manifest records the commit and dirty flag from the clean archive when the
     try {
         fs.mkdirSync(path.join(project, 'scripts'));
         fs.mkdirSync(path.join(project, 'benchmark/compliance'), { recursive: true });
-        const script = path.join(project, 'scripts/write-study-manifest.js');
+        const script = path.join(project, 'scripts/write-evaluation-manifest.js');
         fs.copyFileSync(__filename.replace('.test.js', '.js'), script);
         for (const file of ['package.json', 'package-lock.json']) fs.writeFileSync(path.join(project, file), '{}\n');
         const study = path.join(project, 'results/study');

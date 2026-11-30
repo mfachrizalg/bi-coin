@@ -66,16 +66,16 @@ func ruleR3(sentInWindow []int64, perTransactionLimit int64, bandPercent int, mi
 // the alerts. The monitor never changes ledger state.
 type TransferMonitor struct {
 	store      *PostgresStore
-	ledger     *StudyLedgerService
+	ledger     *LedgerService
 	username   string
 	thresholds MonitorThresholds
 }
 
 // NewTransferMonitor reads subject state through the first configured DistributorMSP identity.
-func NewTransferMonitor(store *PostgresStore, ledger *StudyLedgerService, thresholds MonitorThresholds) (*TransferMonitor, error) {
+func NewTransferMonitor(store *PostgresStore, ledger *LedgerService, thresholds MonitorThresholds) (*TransferMonitor, error) {
 	username, ok := ledger.UsernameForMSP(monitorMSP)
 	if !ok {
-		return nil, errors.New("no DistributorMSP study identity is configured")
+		return nil, errors.New("no DistributorMSP Fabric identity is configured")
 	}
 	return &TransferMonitor{store: store, ledger: ledger, username: username, thresholds: thresholds}, nil
 }
@@ -107,7 +107,7 @@ func (m *TransferMonitor) consume(ctx context.Context) error {
 	if found {
 		options = append(options, client.WithStartBlock(block))
 	}
-	events, err := m.ledger.ChaincodeEvents(ctx, m.username, studyPaymentsChaincode, options...)
+	events, err := m.ledger.ChaincodeEvents(ctx, m.username, paymentsChaincode, options...)
 	if err != nil {
 		return fmt.Errorf("open event stream: %w", err)
 	}
@@ -179,7 +179,7 @@ func (m *TransferMonitor) checkReceiver(ctx context.Context, subjectID string) e
 	if err != nil {
 		return err
 	}
-	result, err := m.ledger.Evaluate(m.username, monitorMSP, studyControlsChaincode, "GetCddCeilings")
+	result, err := m.ledger.Evaluate(m.username, monitorMSP, controlsChaincode, "GetCddCeilings")
 	if err != nil {
 		return err
 	}
@@ -210,7 +210,7 @@ type monitoredSubject struct {
 
 func (m *TransferMonitor) subject(ctx context.Context, subjectID string) (monitoredSubject, error) {
 	var subject monitoredSubject
-	result, err := m.ledger.Evaluate(m.username, monitorMSP, studyControlsChaincode, "GetSubject", subjectID)
+	result, err := m.ledger.Evaluate(m.username, monitorMSP, controlsChaincode, "GetSubject", subjectID)
 	if err != nil {
 		return subject, err
 	}

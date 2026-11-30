@@ -5,7 +5,7 @@ This directory is a standalone Go module that packages the Digital Rupiah Fabric
 ## Integration contract
 
 - controls/controls.go, monetary/monetary.go, and payments/payments.go define the three Fabric contracts and their exported transaction names.
-- backend/services/study_ledger.go submits or evaluates those names and supplies their arguments.
+- backend/services/ledger.go submits or evaluates those names and supplies their arguments.
 - benchmark/workloads/ invokes the same contract through Caliper identities and scenario setup.
 - network/configtx.yaml and network/ configuration define channel membership and endorsement policy. Keep network policy and chaincode authorization aligned.
 - CONTEXT.md defines participant, Custodian, Wallet Owner, Issuance, Conversion, Redemption, and supervision.
@@ -49,8 +49,27 @@ The complete requirement matrix is in the root [AGENTS.md](../AGENTS.md). Chainc
 | FR-04 | Read-only oversight queries over subject, limit, supply, and reserve state | controls/controls_test.go; thesis Chapter 4 oversight result |
 | NFR-01 | MSP policy in code must agree with channel endorsement configuration | ../network/configtx.yaml, and ../scripts/deploy-chaincodes.test.js; thesis Chapter 3 architecture |
 | NFR-02 | Ledger receipts and transaction traceability | payments/payments_test.go; thesis Chapter 4 functional evidence |
-| NFR-03 | Contract remains the ledger boundary behind the backend gateway | Root architecture and ../backend/services/study_ledger.go; thesis Chapter 3 architecture |
+| NFR-03 | Contract remains the ledger boundary behind the backend gateway | Root architecture and ../backend/services/ledger.go; thesis Chapter 3 architecture |
 
 Use go test ./... inside each chaincode module (controls, monetary, payments) for chaincode checks. The contract test files are controls/controls_test.go, monetary/monetary_test.go, and payments/payments_test.go.
+
+## Hyperledger Fabric MCP (always)
+
+Any work that touches Hyperledger Fabric starts with the `fabric-bicoin-*` MCP tools (`fabric-bicoin-monetary`, `fabric-bicoin-controls`, `fabric-bicoin-payments`). Load their schemas with ToolSearch first. This covers:
+
+- chaincode
+- network scripts
+- channel or lifecycle
+- backend Gateway code
+- Fabric errors
+- benchmark Fabric behavior
+
+How to use them:
+
+- Health check: `list_channels`, `get_committed_chaincode`, `get_blockchain_info`.
+- Read state: `query_chaincode`.
+- Diagnose: `get_transaction_history`, `get_block_info`.
+- `invoke_chaincode` needs the user's explicit approval.
+- If the MCP reports "not connected", say that the network is down. Bring it up or state the limit. Never infer ledger state from files.
 
 Terminology lives in [CONTEXT.md](../CONTEXT.md). Architectural decisions live in [docs/adr/](../docs/adr/).

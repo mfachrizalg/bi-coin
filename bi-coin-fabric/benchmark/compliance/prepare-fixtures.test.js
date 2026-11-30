@@ -11,7 +11,7 @@ const { fundingSchedule, operationFixture, prepareAccessMatrixFixtures, prepareF
 
 const userMSPs = {
     kyc_verified: 'EndUserMSP', retail_two: 'EndUserMSP', reviewer: 'DistributorMSP',
-    compliance: 'DistributorMSP', bank_indonesia: 'CentralBankMSP', auditor: 'ValidatorMSP', retail_bank: 'DistributorMSP',
+    compliance: 'DistributorMSP', bank_indonesia: 'CentralBankMSP', auditor: 'ValidatorMSP', distributor: 'DistributorMSP',
 };
 
 function ledgerAPI() {
@@ -107,7 +107,7 @@ test('reserve-backed fixture setup serializes debits to the shared distributor r
 
     const mspByUser = {
         bank_indonesia: 'CentralBankMSP', kyc_verified: 'EndUserMSP', retail_two: 'EndUserMSP',
-        reviewer: 'DistributorMSP', compliance: 'DistributorMSP', retail_bank: 'DistributorMSP',
+        reviewer: 'DistributorMSP', compliance: 'DistributorMSP', distributor: 'DistributorMSP',
     };
     const api = {
         baseURL: 'http://api.test',
@@ -167,7 +167,7 @@ test('API action checks receive fresh subject and staff fixtures per authorized 
     try {
         const api = {
             baseURL: 'http://api.test',
-            namedUsers: Object.fromEntries(['kyc_verified', 'reviewer', 'compliance', 'bank_indonesia', 'retail_bank']
+            namedUsers: Object.fromEntries(['kyc_verified', 'reviewer', 'compliance', 'bank_indonesia', 'distributor']
                 .map(username => [username, { username, password: 'test' }])),
         };
         const fixtures = await prepareAccessMatrixFixtures(api, 'retail-subject', 'test-stamp');
@@ -225,7 +225,7 @@ test('pooled transfer fixtures are created once per run, keep each round distinc
     };
 
     try {
-        const users = ['bank_indonesia', 'reviewer', 'compliance', 'retail_bank', 'retail_two', 'kyc_verified'];
+        const users = ['bank_indonesia', 'reviewer', 'compliance', 'distributor', 'retail_two', 'kyc_verified'];
         const api = {
             baseURL: 'http://api.test',
             namedUsers: Object.fromEntries(users.map(username => [username, { username, password: 'test' }])),
@@ -267,7 +267,7 @@ test('every pool setup write waits on the commit barrier, and the fixture record
     };
 
     try {
-        const users = ['bank_indonesia', 'reviewer', 'compliance', 'retail_bank', 'retail_two', 'kyc_verified'];
+        const users = ['bank_indonesia', 'reviewer', 'compliance', 'distributor', 'retail_two', 'kyc_verified'];
         const api = {
             baseURL: 'http://api.test',
             namedUsers: Object.fromEntries(users.map(username => [username, { username, password: 'test' }])),

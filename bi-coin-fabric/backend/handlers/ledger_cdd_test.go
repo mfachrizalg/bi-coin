@@ -54,7 +54,7 @@ func (f *fakeLedger) Evaluate(_ string, msp string, chaincode string, transactio
 	return f.record(msp, chaincode, transaction, nil, args)
 }
 
-func (f *fakeLedger) IdentityMSP(string) (string, error) { return studyDistributorMSP, nil }
+func (f *fakeLedger) IdentityMSP(string) (string, error) { return distributorMSP, nil }
 
 // call returns the recorded call of a transaction, or fails the test.
 func (f *fakeLedger) call(t *testing.T, transaction string) ledgerCall {
@@ -143,9 +143,9 @@ func (f *fakeStore) ConfirmMonitoringAlert(_ context.Context, alertID string, co
 
 const lowRiskSubject = `{"status":"active","low_risk":true,"low_risk_reason":"capped product","approved_at":1700000000}`
 
-func newStudyTestRouter(ledger *fakeLedger, store *fakeStore, documentDir string) *mux.Router {
+func newTestRouter(ledger *fakeLedger, store *fakeStore, documentDir string) *mux.Router {
 	router := mux.NewRouter()
-	registerStudyRoutes(router, &StudyHandler{svc: ledger, store: store, documentDir: documentDir})
+	registerLedgerRoutes(router, &LedgerHandler{svc: ledger, store: store, documentDir: documentDir})
 	return router
 }
 
@@ -185,7 +185,7 @@ func multipartRequest(t *testing.T, path string, fields map[string]string, docum
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
-	req := studyRequest(http.MethodPost, path, body.String(), role)
+	req := newTestRequest(http.MethodPost, path, body.String(), role)
 	req.Header.Set("Content-Type", writer.FormDataContentType())
 	return req
 }
@@ -199,7 +199,7 @@ func onboardingFields() map[string]string {
 
 func TestCreateSubjectAcceptsRetailOnlyWithProfileFields(t *testing.T) {
 	ledger, store := &fakeLedger{}, &fakeStore{}
-	router := newStudyTestRouter(ledger, store, t.TempDir())
+	router := newTestRouter(ledger, store, t.TempDir())
 	response := serve(router, multipartRequest(t, "/subjects", onboardingFields(), pngBytes(t), middleware.RoleAuthenticated))
 	if response.Code != http.StatusOK {
 		t.Fatalf("create subject: status %d body %s", response.Code, response.Body.String())
@@ -208,7 +208,7 @@ func TestCreateSubjectAcceptsRetailOnlyWithProfileFields(t *testing.T) {
 		t.Fatalf("profile fields not stored: %+v", store.profile)
 	}
 	call := ledger.call(t, "CreatePending")
-	if call.MSP != studyEndUserMSP || !strings.Contains(call.Payload, `"category":"retail"`) {
+	if call.MSP != endUserMSP || !strings.Contains(call.Payload, `"category":"retail"`) {
 		t.Fatalf("CreatePending call = %+v", call)
 	}
 }
@@ -230,7 +230,7 @@ func TestCreateSubjectRejectsInvalidForms(t *testing.T) {
 			ledger := &fakeLedger{}
 			fields := onboardingFields()
 			test.change(fields)
-			response := serve(newStudyTestRouter(ledger, &fakeStore{}, t.TempDir()), multipartRequest(t, "/subjects", fields, pngBytes(t), middleware.RoleAuthenticated))
+			response := serve(newTestRouter(ledger, &fakeStore{}, t.TempDir()), multipartRequest(t, "/subjects", fields, pngBytes(t), middleware.RoleAuthenticated))
 			if response.Code != http.StatusUnprocessableEntity || len(ledger.calls) != 0 {
 				t.Fatalf("status %d body %s calls %+v", response.Code, response.Body.String(), ledger.calls)
 			}
@@ -251,12 +251,12 @@ func TestRecordReviewSubmitsExplicitFields(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			ledger, store := &fakeLedger{}, &fakeStore{}
-			response := serve(newStudyTestRouter(ledger, store, ""), studyRequest("POST", "/subjects/s1/reviews", test.body, middleware.RoleRetailBank))
+			response := serve(newTestRouter(ledger, store, ""), newTestRequest("POST", "/subjects/s1/reviews", test.body, middleware.RoleDistributor))
 			if response.Code != http.StatusOK {
 				t.Fatalf("status %d body %s", response.Code, response.Body.String())
 			}
 			call := ledger.call(t, "RecordReview")
-			if call.MSP != studyDistributorMSP || call.Payload != test.wantPayload || !reflect.DeepEqual(call.Args, []string{"s1"}) {
+			if call.MSP != distributorMSP || call.Payload != test.wantPayload || !reflect.DeepEqual(call.Args, []string{"s1"}) {
 				t.Fatalf("RecordReview call = %+v, want payload %s", call, test.wantPayload)
 			}
 			if !reflect.DeepEqual(store.review, test.wantStore) {
@@ -277,7 +277,7 @@ func TestRecordReviewRejectsIncompleteReview(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			ledger := &fakeLedger{}
-			response := serve(newStudyTestRouter(ledger, &fakeStore{}, ""), studyRequest("POST", "/subjects/s1/reviews", test.body, middleware.RoleRetailBank))
+			response := serve(newTestRouter(ledger, &fakeStore{}, ""), newTestRequest("POST", "/subjects/s1/reviews", test.body, middleware.RoleDistributor))
 			if response.Code != http.StatusUnprocessableEntity || !strings.Contains(response.Body.String(), test.want) || len(ledger.calls) != 0 {
 				t.Fatalf("status %d body %s calls %+v", response.Code, response.Body.String(), ledger.calls)
 			}
@@ -288,8 +288,8 @@ func TestRecordReviewRejectsIncompleteReview(t *testing.T) {
 func TestVerifySubjectValidatesEvidenceReference(t *testing.T) {
 	evidence := strings.Repeat("ab", 32)
 	ledger, store := &fakeLedger{results: map[string]string{"GetSubject": lowRiskSubject}}, &fakeStore{}
-	router := newStudyTestRouter(ledger, store, "")
-	response := serve(router, studyRequest("POST", "/subjects/s1/verifications", `{"evidence_ref":"`+evidence+`"}`, middleware.RoleRetailBank))
+	router := newTestRouter(ledger, store, "")
+	response := serve(router, newTestRequest("POST", "/subjects/s1/verifications", `{"evidence_ref":"`+evidence+`"}`, middleware.RoleDistributor))
 	if response.Code != http.StatusOK {
 		t.Fatalf("status %d body %s", response.Code, response.Body.String())
 	}
@@ -301,7 +301,7 @@ func TestVerifySubjectValidatesEvidenceReference(t *testing.T) {
 	}
 	for _, body := range []string{`{}`, `{"evidence_ref":"abcd"}`, `{"evidence_ref":"` + strings.Repeat("zz", 32) + `"}`} {
 		bad := &fakeLedger{}
-		response := serve(newStudyTestRouter(bad, &fakeStore{}, ""), studyRequest("POST", "/subjects/s1/verifications", body, middleware.RoleRetailBank))
+		response := serve(newTestRouter(bad, &fakeStore{}, ""), newTestRequest("POST", "/subjects/s1/verifications", body, middleware.RoleDistributor))
 		if response.Code != http.StatusUnprocessableEntity || len(bad.calls) != 0 {
 			t.Fatalf("body %s: status %d calls %+v", body, response.Code, bad.calls)
 		}
@@ -315,7 +315,7 @@ func TestUpdateSubjectStoresDocumentAndCallsLedger(t *testing.T) {
 	ref := hex.EncodeToString(sum[:])
 	ledger, store := &fakeLedger{results: map[string]string{"GetSubject": lowRiskSubject}}, &fakeStore{}
 	fields := map[string]string{"dttot_result": "not_listed", "address": "Jl. Baru 2"}
-	response := serve(newStudyTestRouter(ledger, store, dir), multipartRequest(t, "/subjects/s1/updates", fields, document, middleware.RoleRetailBank))
+	response := serve(newTestRouter(ledger, store, dir), multipartRequest(t, "/subjects/s1/updates", fields, document, middleware.RoleDistributor))
 	if response.Code != http.StatusOK {
 		t.Fatalf("status %d body %s", response.Code, response.Body.String())
 	}
@@ -341,7 +341,7 @@ func TestUpdateSubjectRejectsInvalidForms(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			ledger := &fakeLedger{}
-			response := serve(newStudyTestRouter(ledger, &fakeStore{}, t.TempDir()), multipartRequest(t, "/subjects/s1/updates", test.fields, test.document, middleware.RoleRetailBank))
+			response := serve(newTestRouter(ledger, &fakeStore{}, t.TempDir()), multipartRequest(t, "/subjects/s1/updates", test.fields, test.document, middleware.RoleDistributor))
 			if response.Code != http.StatusUnprocessableEntity || len(ledger.calls) != 0 {
 				t.Fatalf("status %d body %s calls %+v", response.Code, response.Body.String(), ledger.calls)
 			}
@@ -351,7 +351,7 @@ func TestUpdateSubjectRejectsInvalidForms(t *testing.T) {
 
 func TestCloseSubjectWritesCustomerNotice(t *testing.T) {
 	ledger, store := &fakeLedger{results: map[string]string{"GetSubject": `{"status":"closed","closed_at":1700000100,"close_reason":"fictitious"}`}}, &fakeStore{}
-	response := serve(newStudyTestRouter(ledger, store, ""), studyRequest("POST", "/subjects/s1/closures", `{"reason":"fictitious"}`, middleware.RoleRetailBank))
+	response := serve(newTestRouter(ledger, store, ""), newTestRequest("POST", "/subjects/s1/closures", `{"reason":"fictitious"}`, middleware.RoleDistributor))
 	if response.Code != http.StatusOK {
 		t.Fatalf("status %d body %s", response.Code, response.Body.String())
 	}
@@ -368,12 +368,12 @@ func TestCloseSubjectWritesCustomerNotice(t *testing.T) {
 
 func TestCloseSubjectRejectsUnknownReasonAndWritesNoNoticeOnLedgerFailure(t *testing.T) {
 	ledger, store := &fakeLedger{}, &fakeStore{}
-	response := serve(newStudyTestRouter(ledger, store, ""), studyRequest("POST", "/subjects/s1/closures", `{"reason":"because"}`, middleware.RoleRetailBank))
+	response := serve(newTestRouter(ledger, store, ""), newTestRequest("POST", "/subjects/s1/closures", `{"reason":"because"}`, middleware.RoleDistributor))
 	if response.Code != http.StatusUnprocessableEntity || len(ledger.calls) != 0 {
 		t.Fatalf("unknown reason: status %d calls %+v", response.Code, ledger.calls)
 	}
 	failing := &fakeLedger{errs: map[string]error{"CloseSubject": errors.New("subject is not active")}}
-	response = serve(newStudyTestRouter(failing, store, ""), studyRequest("POST", "/subjects/s1/closures", `{"reason":"data_missing"}`, middleware.RoleRetailBank))
+	response = serve(newTestRouter(failing, store, ""), newTestRequest("POST", "/subjects/s1/closures", `{"reason":"data_missing"}`, middleware.RoleDistributor))
 	if response.Code != http.StatusInternalServerError || len(store.notices) != 0 {
 		t.Fatalf("ledger failure: status %d notices %v", response.Code, store.notices)
 	}
@@ -381,7 +381,7 @@ func TestCloseSubjectRejectsUnknownReasonAndWritesNoNoticeOnLedgerFailure(t *tes
 
 func TestCloseSubjectReportsLostNotice(t *testing.T) {
 	ledger, store := &fakeLedger{}, &fakeStore{noticeErr: errors.New("database down")}
-	response := serve(newStudyTestRouter(ledger, store, ""), studyRequest("POST", "/subjects/s1/closures", `{"reason":"customer_request"}`, middleware.RoleRetailBank))
+	response := serve(newTestRouter(ledger, store, ""), newTestRequest("POST", "/subjects/s1/closures", `{"reason":"customer_request"}`, middleware.RoleDistributor))
 	if response.Code != http.StatusInternalServerError {
 		t.Fatalf("status %d, want 500 so the lost notice is visible", response.Code)
 	}
@@ -389,7 +389,7 @@ func TestCloseSubjectReportsLostNotice(t *testing.T) {
 
 func TestRevokeLowRiskWritesNoCustomerNotice(t *testing.T) {
 	ledger, store := &fakeLedger{results: map[string]string{"GetSubject": `{"status":"active","low_risk":false}`}}, &fakeStore{}
-	response := serve(newStudyTestRouter(ledger, store, ""), studyRequest("POST", "/subjects/s1/low-risk-revocations", ``, middleware.RoleRetailBank))
+	response := serve(newTestRouter(ledger, store, ""), newTestRequest("POST", "/subjects/s1/low-risk-revocations", ``, middleware.RoleDistributor))
 	if response.Code != http.StatusOK {
 		t.Fatalf("status %d body %s", response.Code, response.Body.String())
 	}
@@ -406,7 +406,7 @@ func TestRevokeLowRiskWritesNoCustomerNotice(t *testing.T) {
 
 func TestConfirmAlertRevokesLowRiskAndWritesNoNotice(t *testing.T) {
 	ledger, store := &fakeLedger{results: map[string]string{"GetSubject": lowRiskSubject}}, &fakeStore{alertSubject: "s1"}
-	response := serve(newStudyTestRouter(ledger, store, ""), studyRequest("POST", "/monitoring-alerts/a1/confirmations", ``, middleware.RoleRetailBank))
+	response := serve(newTestRouter(ledger, store, ""), newTestRequest("POST", "/monitoring-alerts/a1/confirmations", ``, middleware.RoleDistributor))
 	if response.Code != http.StatusOK {
 		t.Fatalf("status %d body %s", response.Code, response.Body.String())
 	}
@@ -418,7 +418,7 @@ func TestConfirmAlertRevokesLowRiskAndWritesNoNotice(t *testing.T) {
 
 func TestConfirmAlertSkipsRevocationWhenAlreadyOutsideSederhana(t *testing.T) {
 	ledger, store := &fakeLedger{results: map[string]string{"GetSubject": `{"status":"active","low_risk":false}`}}, &fakeStore{alertSubject: "s1"}
-	response := serve(newStudyTestRouter(ledger, store, ""), studyRequest("POST", "/monitoring-alerts/a2/confirmations", ``, middleware.RoleRetailBank))
+	response := serve(newTestRouter(ledger, store, ""), newTestRequest("POST", "/monitoring-alerts/a2/confirmations", ``, middleware.RoleDistributor))
 	if response.Code != http.StatusOK || ledger.called("RevokeLowRisk") || len(store.confirmed) != 1 {
 		t.Fatalf("status %d revoke called %t confirmed %v", response.Code, ledger.called("RevokeLowRisk"), store.confirmed)
 	}
@@ -427,13 +427,13 @@ func TestConfirmAlertSkipsRevocationWhenAlreadyOutsideSederhana(t *testing.T) {
 func TestConfirmAlertNeedsOpenAlertAndLedgerSuccess(t *testing.T) {
 	store := &fakeStore{alertErr: services.NotFound("open alert not found")}
 	ledger := &fakeLedger{}
-	response := serve(newStudyTestRouter(ledger, store, ""), studyRequest("POST", "/monitoring-alerts/gone/confirmations", ``, middleware.RoleRetailBank))
+	response := serve(newTestRouter(ledger, store, ""), newTestRequest("POST", "/monitoring-alerts/gone/confirmations", ``, middleware.RoleDistributor))
 	if response.Code != http.StatusNotFound || len(ledger.calls) != 0 {
 		t.Fatalf("missing alert: status %d calls %+v", response.Code, ledger.calls)
 	}
 	store = &fakeStore{alertSubject: "s1"}
 	ledger = &fakeLedger{results: map[string]string{"GetSubject": lowRiskSubject}, errs: map[string]error{"RevokeLowRisk": errors.New("caller is not compliance_officer")}}
-	response = serve(newStudyTestRouter(ledger, store, ""), studyRequest("POST", "/monitoring-alerts/a1/confirmations", ``, middleware.RoleRetailBank))
+	response = serve(newTestRouter(ledger, store, ""), newTestRequest("POST", "/monitoring-alerts/a1/confirmations", ``, middleware.RoleDistributor))
 	if response.Code != http.StatusInternalServerError || len(store.confirmed) != 0 {
 		t.Fatalf("ledger refusal: status %d confirmed %v", response.Code, store.confirmed)
 	}
@@ -441,22 +441,22 @@ func TestConfirmAlertNeedsOpenAlertAndLedgerSuccess(t *testing.T) {
 
 func TestCddCeilingsRoutes(t *testing.T) {
 	ledger := &fakeLedger{results: map[string]string{"GetCddCeilings": `{"unverified_holdings":2000000,"verified_holdings":20000000}`}}
-	router := newStudyTestRouter(ledger, &fakeStore{}, "")
-	response := serve(router, studyRequest("PUT", "/cdd-ceilings", `{"unverified_holdings":"2000000","verified_holdings":"20000000"}`, middleware.RoleBankIndonesia))
+	router := newTestRouter(ledger, &fakeStore{}, "")
+	response := serve(router, newTestRequest("PUT", "/cdd-ceilings", `{"unverified_holdings":"2000000","verified_holdings":"20000000"}`, middleware.RoleBankIndonesia))
 	if response.Code != http.StatusOK {
 		t.Fatalf("set ceilings: status %d body %s", response.Code, response.Body.String())
 	}
-	if call := ledger.call(t, "SetCddCeilings"); call.MSP != studyCentralBankMSP || !reflect.DeepEqual(call.Args, []string{"2000000", "20000000"}) {
+	if call := ledger.call(t, "SetCddCeilings"); call.MSP != centralBankMSP || !reflect.DeepEqual(call.Args, []string{"2000000", "20000000"}) {
 		t.Fatalf("SetCddCeilings call = %+v", call)
 	}
 	for _, body := range []string{`{}`, `{"unverified_holdings":"0","verified_holdings":"20000000"}`, `{"unverified_holdings":"2000000","verified_holdings":"-1"}`, `{"unverified_holdings":2000000,"verified_holdings":20000000}`} {
 		bad := &fakeLedger{}
-		response := serve(newStudyTestRouter(bad, &fakeStore{}, ""), studyRequest("PUT", "/cdd-ceilings", body, middleware.RoleBankIndonesia))
+		response := serve(newTestRouter(bad, &fakeStore{}, ""), newTestRequest("PUT", "/cdd-ceilings", body, middleware.RoleBankIndonesia))
 		if response.Code != http.StatusUnprocessableEntity || len(bad.calls) != 0 {
 			t.Fatalf("body %s: status %d calls %+v", body, response.Code, bad.calls)
 		}
 	}
-	response = serve(router, studyRequest("GET", "/cdd-ceilings", ``, middleware.RoleAuditor))
+	response = serve(router, newTestRequest("GET", "/cdd-ceilings", ``, middleware.RoleAuditor))
 	if response.Code != http.StatusOK || strings.TrimSpace(response.Body.String()) != `{"unverified_holdings":"2000000","verified_holdings":"20000000"}` {
 		t.Fatalf("get ceilings: status %d body %s", response.Code, response.Body.String())
 	}
@@ -464,7 +464,7 @@ func TestCddCeilingsRoutes(t *testing.T) {
 
 func TestGetSubjectStringifiesLimitsAndKeepsCddFields(t *testing.T) {
 	ledger := &fakeLedger{results: map[string]string{"GetSubject": `{"subject_id":"s1","status":"active","limits":{"per_transaction":500000,"daily":1000000,"monthly":5000000,"holdings":2000000},"low_risk":true,"low_risk_reason":"capped product","verified":false,"closed_at":0}`}}
-	response := serve(newStudyTestRouter(ledger, &fakeStore{}, ""), studyRequest("GET", "/subjects/s1", ``, middleware.RoleAuditor))
+	response := serve(newTestRouter(ledger, &fakeStore{}, ""), newTestRequest("GET", "/subjects/s1", ``, middleware.RoleAuditor))
 	if response.Code != http.StatusOK {
 		t.Fatalf("status %d body %s", response.Code, response.Body.String())
 	}
@@ -485,9 +485,9 @@ func TestGetSubjectStringifiesLimitsAndKeepsCddFields(t *testing.T) {
 
 func TestFundWalletRecordsFundingForMonitoring(t *testing.T) {
 	ledger, store := &fakeLedger{results: map[string]string{"FundWallet": `{"reference":"k1"}`}}, &fakeStore{}
-	req := studyRequest("POST", "/wallet-fundings", `{"subject_id":"s1","distributor_id":"d1","amount":"150000"}`, middleware.RoleRetailBank)
+	req := newTestRequest("POST", "/wallet-fundings", `{"subject_id":"s1","distributor_id":"d1","amount":"150000"}`, middleware.RoleDistributor)
 	req.Header.Set("Idempotency-Key", "k1")
-	response := serve(newStudyTestRouter(ledger, store, ""), req)
+	response := serve(newTestRouter(ledger, store, ""), req)
 	if response.Code != http.StatusOK {
 		t.Fatalf("status %d body %s", response.Code, response.Body.String())
 	}
@@ -502,18 +502,18 @@ func TestRegisterAndAlertListsReturnJSONArrays(t *testing.T) {
 		register: []models.SederhanaRegisterEntry{{SubjectID: "s1", LowRiskReason: "capped product", ApprovedAt: approved}},
 		alerts:   []models.MonitoringAlert{{AlertID: "a1", SubjectID: "s1", Rule: "R2", Detail: "11 transfers", Status: "open", CreatedAt: approved}},
 	}
-	router := newStudyTestRouter(&fakeLedger{}, store, "")
-	response := serve(router, studyRequest("GET", "/sederhana-register", ``, middleware.RoleBankIndonesia))
+	router := newTestRouter(&fakeLedger{}, store, "")
+	response := serve(router, newTestRequest("GET", "/sederhana-register", ``, middleware.RoleBankIndonesia))
 	if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), `"subject_id":"s1"`) || !strings.Contains(response.Body.String(), `"approved_at":"2026-11-25T08:00:00Z"`) {
 		t.Fatalf("register: status %d body %s", response.Code, response.Body.String())
 	}
-	response = serve(router, studyRequest("GET", "/monitoring-alerts", ``, middleware.RoleRetailBank))
+	response = serve(router, newTestRequest("GET", "/monitoring-alerts", ``, middleware.RoleDistributor))
 	for _, want := range []string{`"alert_id":"a1"`, `"rule":"R2"`, `"status":"open"`, `"created_at"`} {
 		if !strings.Contains(response.Body.String(), want) {
 			t.Fatalf("alerts body %s missing %s", response.Body.String(), want)
 		}
 	}
-	empty := serve(newStudyTestRouter(&fakeLedger{}, &fakeStore{}, ""), studyRequest("GET", "/monitoring-alerts", ``, middleware.RoleAuditor))
+	empty := serve(newTestRouter(&fakeLedger{}, &fakeStore{}, ""), newTestRequest("GET", "/monitoring-alerts", ``, middleware.RoleAuditor))
 	if strings.TrimSpace(empty.Body.String()) != `[]` {
 		t.Fatalf("empty alerts body = %s, want []", empty.Body.String())
 	}

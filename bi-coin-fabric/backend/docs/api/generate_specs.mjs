@@ -173,7 +173,7 @@ const rolePaths = {
     "/auth/login": ["post"],
     "/auth/me": ["get"],
   },
-  retail_bank: {
+  distributor: {
     "/health": ["get"],
     "/auth/login": ["post"],
     "/auth/me": ["get"],
@@ -200,7 +200,7 @@ const descriptions = {
   authenticated: "Health, JWT login, and principal profile.",
   kyc_verified: "Health, JWT login, and principal profile.",
   merchant: "Health, JWT login, and principal profile.",
-  retail_bank: "Health, JWT login, and principal profile.",
+  distributor: "Health, JWT login, and principal profile.",
   wholesale_bank: "Health, JWT login, and principal profile.",
   bank_indonesia: "Health, JWT login, and principal profile.",
   auditor: "Health, JWT login, and principal profile.",

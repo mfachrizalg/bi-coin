@@ -23,7 +23,7 @@ test('Caliper rounds use one worker, fixed-rate control, and no timed warmup rou
     assert.ok(config.test.rounds.every(round => !round.label.startsWith('warmup-')));
 });
 
-test('Fabric network configuration creates one certificate profile for each study MSP', () => {
+test('Fabric network configuration creates one certificate profile for each bi-coin MSP', () => {
     const fs = require('node:fs');
     const os = require('node:os');
     const path = require('node:path');
@@ -33,7 +33,7 @@ test('Fabric network configuration creates one certificate profile for each stud
         username: `user-${index}`,
         msp_id,
         peer_endpoint: `127.0.0.1:${17051 + index * 1000}`,
-        gateway_peer: `peer0.${msp_id}.study:7051`,
+        gateway_peer: `peer0.${msp_id}.bi-coin:7051`,
         cert_path: `/tmp/${msp_id}.crt`,
         key_path: `/tmp/${msp_id}.key`,
         tls_cert_path: `/tmp/${msp_id}-tls.crt`,

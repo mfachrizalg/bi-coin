@@ -23,7 +23,7 @@ if docker compose version >/dev/null 2>&1; then
 else
   COMPOSE=(docker-compose)
 fi
-"${COMPOSE[@]}" --project-name "$PROJECT_NAME" --file "$NETWORK_DIR/docker-compose.yaml" --profile tools up -d study-cli
+"${COMPOSE[@]}" --project-name "$PROJECT_NAME" --file "$NETWORK_DIR/docker-compose.yaml" --profile tools up -d cli
 
 select_peer() {
   case "$1" in

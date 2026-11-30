@@ -7,10 +7,10 @@ const path = require('node:path');
 const test = require('node:test');
 const zlib = require('node:zlib');
 
-const { validateStudy } = require('./validate-study-artifacts');
+const { validateEvaluation } = require('./validate-evaluation-artifacts');
 
-test('study artifact validation rejects unreconciled completion counts', () => {
-    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'bi-coin-study-validation-'));
+test('evaluation artifact validation rejects unreconciled completion counts', () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'bi-coin-evaluation-validation-'));
     try {
         fs.writeFileSync(path.join(directory, 'summary.json'), JSON.stringify({
             runs: [{
@@ -21,14 +21,14 @@ test('study artifact validation rejects unreconciled completion counts', () => {
             scenarios: [],
         }));
         fs.writeFileSync(path.join(directory, 'trace.jsonl'), '');
-        assert.throws(() => validateStudy(directory), /completion counts do not reconcile/);
+        assert.throws(() => validateEvaluation(directory), /completion counts do not reconcile/);
     } finally {
         fs.rmSync(directory, { recursive: true, force: true });
     }
 });
 
-test('study artifact validation accepts a compressed Prometheus trace', () => {
-    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'bi-coin-study-gzip-'));
+test('evaluation artifact validation accepts a compressed Prometheus trace', () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'bi-coin-evaluation-gzip-'));
     try {
         fs.writeFileSync(path.join(directory, 'summary.json'), JSON.stringify({
             runs: [{
@@ -50,7 +50,7 @@ test('study artifact validation accepts a compressed Prometheus trace', () => {
         const metrics = JSON.stringify({ httpStatus: 200, response: { status: 'success', data: { result: [{ value: [1, '2'] }] } } });
         fs.writeFileSync(path.join(directory, 'metrics.jsonl.gz'), zlib.gzipSync(`${metrics}\n`));
 
-        assert.deepEqual(validateStudy(directory), { runs: 1, scenarios: 0, valid: true });
+        assert.deepEqual(validateEvaluation(directory), { runs: 1, scenarios: 0, valid: true });
     } finally {
         fs.rmSync(directory, { recursive: true, force: true });
     }

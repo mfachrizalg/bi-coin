@@ -91,7 +91,7 @@ func TestAuthServiceRejectsTokenAfterRoleChange(t *testing.T) {
 		t.Fatalf("hash password: %v", err)
 	}
 	users := memoryUserStore{users: map[string]AuthUser{
-		"operator": {Username: "operator", PasswordHash: hash, Role: middleware.RoleRetailBank, Active: true},
+		"operator": {Username: "operator", PasswordHash: hash, Role: middleware.RoleDistributor, Active: true},
 	}}
 	auth := NewAuthService(users, "test-secret-32-bytes-long", time.Hour)
 	token, err := auth.Login(models.LoginRequest{Username: "operator", Password: "secret"})
@@ -111,7 +111,7 @@ func TestAuthServiceRejectsTokenAfterIdentityReassignment(t *testing.T) {
 	}
 	for _, field := range []string{"subject", "participant", "custodian"} {
 		t.Run(field, func(t *testing.T) {
-			user := AuthUser{Username: "operator", PasswordHash: hash, Role: middleware.RoleRetailBank, SubjectID: "subject-1", ParticipantID: "participant-1", CustodianMSPID: "DistributorMSP", Active: true}
+			user := AuthUser{Username: "operator", PasswordHash: hash, Role: middleware.RoleDistributor, SubjectID: "subject-1", ParticipantID: "participant-1", CustodianMSPID: "DistributorMSP", Active: true}
 			users := memoryUserStore{users: map[string]AuthUser{"operator": user}}
 			auth := NewAuthService(users, "test-secret-32-bytes-long", time.Hour)
 			token, err := auth.Login(models.LoginRequest{Username: "operator", Password: "secret"})

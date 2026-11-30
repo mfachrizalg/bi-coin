@@ -257,7 +257,7 @@ function main() {
     const validatorClient = getClientID('validator', 'Admin');
     if (reviewer === compliance) fail('synthetic staff certificates must be distinct');
     if ([reviewer, compliance].includes(centralBankClient) || [reviewer, compliance, centralBankClient].includes(validatorClient)) {
-        fail('study MSP client identities must be distinct');
+        fail('bi-coin MSP client identities must be distinct');
     }
     setupStaff(reviewer, 'kyc_reviewer');
     setupStaff(compliance, 'compliance_officer');

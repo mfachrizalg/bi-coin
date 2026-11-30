@@ -15,9 +15,9 @@ fi
 args=(--profile ca --profile network --profile tools --project-name "$PROJECT_NAME" --file "$NETWORK_DIR/docker-compose.yaml" down --remove-orphans)
 if [[ "${REMOVE_VOLUMES:-false}" == "true" ]]; then
   args+=(-v)
-  echo "Stopping the study network and removing its ledger, CouchDB, CA, and PostgreSQL volumes."
+  echo "Stopping the bi-coin network and removing its ledger, CouchDB, CA, and PostgreSQL volumes."
 else
-  echo "Stopping the study network. Persistent ledger, CouchDB, and CA volumes will remain."
+  echo "Stopping the bi-coin network. Persistent ledger, CouchDB, and CA volumes will remain."
 fi
 "${COMPOSE[@]}" "${args[@]}"
 

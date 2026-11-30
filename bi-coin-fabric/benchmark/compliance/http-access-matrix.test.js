@@ -18,9 +18,9 @@ test('API matrix separates route authorization from JSON validation and selects 
         .map(role => [role, { username: role, password: 'test-password' }]));
     const requests = [];
     const apiFixtures = {
-        protectSubjectByRole: { retail_bank: 'protect-bank' },
-        releaseDecisionByRole: { retail_bank: 'release-bank' },
-        revokeLowRiskByRole: { retail_bank: 'revoke-bank' },
+        protectSubjectByRole: { distributor: 'protect-bank' },
+        releaseDecisionByRole: { distributor: 'release-bank' },
+        revokeLowRiskByRole: { distributor: 'revoke-bank' },
         pendingStaffClientID: 'pending-staff-client',
         initializationReplayStateUnchanged: true,
     };
@@ -62,8 +62,8 @@ test('API matrix separates route authorization from JSON validation and selects 
         const allowed = route.roles.includes(role);
         const subjectID = decodeURIComponent(url.pathname.split('/')[2] || '');
         let status = allowed ? route.json ? 422 : 204 : role === 'public' ? 401 : 403;
-        if (allowed && route.path === '/subjects/{subject_id}/restriction-release-decisions' && role === 'retail_bank') status = 500;
-        if (allowed && route.path === '/subjects/{subject_id}/low-risk-revocations' && role === 'retail_bank') status = 500;
+        if (allowed && route.path === '/subjects/{subject_id}/restriction-release-decisions' && role === 'distributor') status = 500;
+        if (allowed && route.path === '/subjects/{subject_id}/low-risk-revocations' && role === 'distributor') status = 422;
         if (allowed && route.path === '/monitoring-alerts/{alert_id}/confirmations') status = 404;
         if (allowed && route.path === '/monetary-initializations' && role === 'bank_indonesia') status = 500;
         if (allowed && route.path === '/subjects/{subject_id}/endorsement-policies' && status < 400) {
@@ -96,7 +96,7 @@ test('API matrix separates route authorization from JSON validation and selects 
         assert.ok(requests.filter(request => !request.route.json).every(request => request.init.body === undefined));
         assert.ok(requests.filter(request => request.route.json).every(request => request.init.body === '{}'));
 
-        const revocation = requests.find(request => request.role === 'retail_bank'
+        const revocation = requests.find(request => request.role === 'distributor'
             && request.route.path === '/subjects/{subject_id}/low-risk-revocations');
         assert.equal(revocation.url.pathname, '/subjects/revoke-bank/low-risk-revocations');
     } finally {

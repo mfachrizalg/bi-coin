@@ -29,7 +29,7 @@ func TestCreateSubjectRejectsNonImageDocument(t *testing.T) {
 	if err := writer.Close(); err != nil {
 		t.Fatal(err)
 	}
-	h := &StudyHandler{svc: &services.StudyLedgerService{}, documentDir: t.TempDir()}
+	h := &LedgerHandler{svc: &services.LedgerService{}, documentDir: t.TempDir()}
 	req := httptest.NewRequest(http.MethodPost, "/subjects", &body)
 	req.Header.Set("Content-Type", writer.FormDataContentType())
 	response := httptest.NewRecorder()

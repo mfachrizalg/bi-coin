@@ -1,6 +1,6 @@
-# Retail Rupiah study network
+# Retail Rupiah bi-coin network
 
-This is a fresh four-peer study network with its own PostgreSQL database. Its channel is `bi-coin`; generated identities, channel blocks, ledger volumes, and database volume stay local to this network.
+This is a fresh four-peer bi-coin network with its own PostgreSQL database. Its channel is `bi-coin`; generated identities, channel blocks, ledger volumes, and database volume stay local to this network.
 
 Peer MSPs:
 
@@ -11,7 +11,7 @@ Peer MSPs:
 
 The Distributor identities `Admin`, `User1`, `User2`, and `User3` act for the Distributor. The second-bank identities were removed with the interbank features (ADR 0017). Each enrollment certificate carries a `distributor_id=<id>:ecert` attribute that chaincode checks. `User1` and `User3` are separate synthetic staff identities. Register their hashed client identities in `rupiah-controls` as `kyc_reviewer` and `compliance_officer` before running KYC flows. The `kyc_reviewer` records the review (DTTOT result and low-risk flag), sets limits, approves or rejects, verifies, updates, and closes a Subject. The `compliance_officer` revokes the low-risk flag and approves a restriction release. A reviewer and a compliance officer must be different people. CentralBank identities also include three orderer identities (`orderer0`, `orderer1`, `orderer2`), a peer, an administrator, and two client identities, all under `CentralBankMSP`.
 
-The first start creates a private, ignored `.env.study` file with random local CA, CouchDB, and PostgreSQL credentials. Keep that file for later restarts.
+The first start creates a private, ignored `.env.network` file with random local CA, CouchDB, and PostgreSQL credentials. Keep that file for later restarts.
 
 ```bash
 bash scripts/network-up.sh
@@ -22,9 +22,9 @@ After deployment, Bank Indonesia sets the CDD ceilings once with `PUT /cdd-ceili
 
 Monetary requires `AND('CentralBankMSP.peer','DistributorMSP.peer')`. Controls and payments require `AND('DistributorMSP.peer','CentralBankMSP.peer')` (ADR 0017). The subject collection `cddCollection` has members DistributorMSP, CentralBankMSP, and ValidatorMSP, and its definition is `network/collections/rupiah-controls.json` (ADR 0018). The subject record's state-based policy, set by `ProtectSubject`, uses the same AND policy.
 
-`ConvertToRetail` is the only route to the monetary conversion debit (`DebitReserveForConversion`). It invokes that debit and credits the same Distributor's retail float in one same-channel transaction. A failure in either chaincode aborts the complete transaction. `REMOVE_VOLUMES=true bash scripts/network-down.sh` removes only this study network's ledger, CouchDB, CA, and PostgreSQL volumes. It also moves the generated `organizations` and `ca-client` folders out of the repo into `~/bi-coin-backups/wipe-<timestamp>/`, with a `REASON.md` that says why. The bootstrap skips any org whose material already exists, so those folders must not survive a wipe. Decision and history: `docs/adr/0011-network-reset-archive-and-orphan-volumes.md`. Moving from one orderer to three requires this reset, because the three-orderer genesis block cannot be applied to an existing ledger (ADR 0017).
+`ConvertToRetail` is the only route to the monetary conversion debit (`DebitReserveForConversion`). It invokes that debit and credits the same Distributor's retail float in one same-channel transaction. A failure in either chaincode aborts the complete transaction. `REMOVE_VOLUMES=true bash scripts/network-down.sh` removes only this bi-coin network's ledger, CouchDB, CA, and PostgreSQL volumes. It also moves the generated `organizations` and `ca-client` folders out of the repo into `~/bi-coin-backups/wipe-<timestamp>/`, with a `REASON.md` that says why. The bootstrap skips any org whose material already exists, so those folders must not survive a wipe. Decision and history: `docs/adr/0011-network-reset-archive-and-orphan-volumes.md`. Moving from one orderer to three requires this reset, because the three-orderer genesis block cannot be applied to an existing ledger (ADR 0017).
 
-PostgreSQL is exposed only on `127.0.0.1:15432` and stores backend study data in `bi_coin_study`. To use its generated credentials from the repository root:
+PostgreSQL is exposed only on `127.0.0.1:15432` and stores backend data in `bi_coin`. To use its generated credentials from the repository root:
 
 ```bash
 source bi-coin-fabric/network/network-env.sh
@@ -35,7 +35,7 @@ Each organization's CA endpoint is bound to localhost and uses generated enrollm
 
 ## Backend signer map
 
-The backend study routes use `FABRIC_IDENTITIES_JSON` to map each auth username to one server-managed X.509 client identity. User identity MSP and wallet custodian remain separate fields.
+The backend ledger routes use `FABRIC_IDENTITIES_JSON` to map each auth username to one server-managed X.509 client identity. User identity MSP and wallet custodian remain separate fields.
 
 Each entry has this shape:
 

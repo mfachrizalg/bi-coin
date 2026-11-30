@@ -17,7 +17,7 @@ The main request path is:
 1. A screen calls the shared client in frontend/src/lib/api.ts.
 2. Vite forwards /api/... to the backend and removes the /api prefix.
 3. The backend authenticates the request, checks its role, and resolves the request principal to its configured Fabric gateway.
-4. backend/services/study_ledger.go translates the service operation into a named chaincode transaction and argument list.
+4. backend/services/ledger.go translates the service operation into a named chaincode transaction and argument list.
 5. Chaincode validates the Fabric caller and ledger rules, then reads or updates world state.
 6. PostgreSQL stores application data that belongs off the shared ledger, including authentication and KYC records.
 
@@ -52,16 +52,16 @@ Requirement IDs and descriptions come from the thesis Chapter 3 SRS table. Chapt
 
 | Thesis item | Repository implementation | Verification or evidence |
 |---|---|---|
-| FR-01 participant lifecycle | chaincode/controls/controls.go; backend/handlers/handlers.go; backend/services/study_ledger.go | chaincode/controls/controls_test.go, backend/handlers/routes_test.go; thesis Chapter 4 functional results |
+| FR-01 participant lifecycle | chaincode/controls/controls.go; backend/handlers/handlers.go; backend/services/ledger.go | chaincode/controls/controls_test.go, backend/handlers/routes_test.go; thesis Chapter 4 functional results |
 | FR-02 Issuance and interbank transfer | Chaincode Issue (monetary) and ConvertToRetail (payments); backend issuance and conversion routes/services | chaincode/monetary/monetary_test.go; thesis Chapter 4 issuance/conversion result |
 | FR-03 authorized, valid, atomic transfer | Chaincode Transfer (payments); backend transfer handler and service; authenticated wallet ownership checks | chaincode/payments/payments_test.go; thesis Chapter 4 transfer result |
 | FR-04 audit and oversight reports | Chaincode read-only oversight queries (controls GetSubject and GetLimits; monetary GetReserve, GetWholesaleSupply, GetRetailSupply, and GetTotalSupply); backend read routes | chaincode/controls/controls_test.go, backend/handlers/routes_test.go; thesis Chapter 4 oversight result |
 | FR-05 API role separation | backend/middleware/, backend/handlers/handlers.go route groups, frontend/src/App.tsx | backend/handlers/routes_test.go, frontend/tests/contracts.test.mjs; thesis Chapter 4 access-control result |
 | NFR-01 permissioned network and endorsement | network/configtx.yaml, network/docker-compose.yaml, scripts/network-up.sh, scripts/deploy-chaincodes.sh | Network/config inspection and scripts/deploy-chaincodes.test.js; thesis Chapter 3 architecture and Chapter 4 network result |
 | NFR-02 auditability and traceability | Chaincode receipts and subject records (payments GetReceipt, controls GetSubject); PostgreSQL KYC audit events (kyc_audit_events) | chaincode/controls/controls_test.go, chaincode/payments/payments_test.go; thesis Chapter 4 functional evidence |
-| NFR-03 separated system layers | frontend/, backend/, chaincode/, docker-compose.postgres.yaml, backend stores and Fabric gateway | Architecture and backend/services/study_ledger.go; thesis Chapter 3 architecture |
+| NFR-03 separated system layers | frontend/, backend/, chaincode/, docker-compose.postgres.yaml, backend stores and Fabric gateway | Architecture and backend/services/ledger.go; thesis Chapter 3 architecture |
 | NFR-04 quantitative performance evaluation | benchmark/compliance/, benchmark/workloads/, benchmark/observers/, scripts/run-compliance-benchmark.sh, network/, chaincode/ | benchmark/results/compliance-*/correctness.json, capacity.json, summary.json, REPORT.md, and manifest.json; thesis Chapter 4 performance section |
-| NFR-05 repeatable experiment evidence | Protocol hash, source capture, and manifest (benchmark/compliance/runner.js, scripts/write-study-manifest.js) | scripts/write-study-manifest.test.js; captured result manifests; thesis Chapter 4 limits this item to the configuration manifest |
+| NFR-05 repeatable experiment evidence | Protocol hash, source capture, and manifest (benchmark/compliance/runner.js, scripts/write-evaluation-manifest.js) | scripts/write-evaluation-manifest.test.js; captured result manifests; thesis Chapter 4 limits this item to the configuration manifest |
 
 The thesis source files are ../thesis/contents/chapter-1/chapter-1.tex, ../thesis/contents/chapter-3/chapter-3.tex, ../thesis/contents/chapter-4/chapter-4.tex, and ../thesis/contents/chapter-5/chapter-5.tex. Treat their current working-tree contents as the thesis claims for this checkout.
 
@@ -94,6 +94,25 @@ Restriction periods are set in `chaincode/controls` (`restrictionPeriods`): 5 da
 ## Benchmark integrity
 
 Before any compliance benchmark run, and before changing benchmarked code, follow [ADR 0013](docs/adr/0013-benchmark-integrity-and-change-impact.md) and [the benchmark runbook](docs/benchmark-runbook.md). Only a clean, committed tree produces valid results. After a run, any edit to `scripts/`, `chaincode/`, `backend/`, `network/`, or `benchmark/{workloads,observers,isolated,compliance}/` requires a new stamp. Edits elsewhere do not.
+
+## Hyperledger Fabric MCP (always)
+
+Any work that touches Hyperledger Fabric starts with the `fabric-bicoin-*` MCP tools (`fabric-bicoin-monetary`, `fabric-bicoin-controls`, `fabric-bicoin-payments`). Load their schemas with ToolSearch first. This covers:
+
+- chaincode
+- network scripts
+- channel or lifecycle
+- backend Gateway code
+- Fabric errors
+- benchmark Fabric behavior
+
+How to use them:
+
+- Health check: `list_channels`, `get_committed_chaincode`, `get_blockchain_info`.
+- Read state: `query_chaincode`.
+- Diagnose: `get_transaction_history`, `get_block_info`.
+- `invoke_chaincode` needs the user's explicit approval.
+- If the MCP reports "not connected", say that the network is down. Bring it up or state the limit. Never infer ledger state from files.
 
 ## Checks
 

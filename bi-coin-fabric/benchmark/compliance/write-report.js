@@ -80,7 +80,7 @@ function makeReport(directory) {
     const failures = failureRows(levels);
     const summary = {
         schema_version: 3,
-        study: path.basename(directory),
+        evaluation: path.basename(directory),
         generated_at: new Date().toISOString(),
         worker_count: 1,
         workload_count: capacity?.performance_workload_count ?? null,
@@ -132,7 +132,8 @@ function makeReport(directory) {
         : 'Setup commit barrier statistics were not recorded.';
     const top = summary.headline.highest_no_loss_rate_ops_per_second;
     const report = [
-        `# ${summary.study} compliance benchmark`,
+        // shortcut: archived stamps keep "study"; drop when no cited stamp predates this commit
+        `# ${summary.evaluation ?? summary.study} compliance benchmark`,
         '',
         `Generated: ${summary.generated_at}`,
         '',
@@ -180,7 +181,7 @@ function makeReport(directory) {
 
 if (require.main === module) {
     const directory = process.argv[2];
-    if (!directory) throw new Error('usage: node benchmark/compliance/write-report.js <study-directory>');
+    if (!directory) throw new Error('usage: node benchmark/compliance/write-report.js <run-directory>');
     makeReport(path.resolve(directory));
     console.log(path.join(path.resolve(directory), 'REPORT.md'));
 }

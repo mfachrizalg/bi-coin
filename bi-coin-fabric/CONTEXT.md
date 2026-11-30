@@ -13,7 +13,7 @@ An institution admitted by Bank Indonesia in exactly one of two roles: Distribut
 _Avoid_: Member, Network Member, Node Operator
 
 **Distributor**:
-A PJSP, bank or non-bank, that Bank Indonesia admits as a Participant. It receives Issuance, holds a Distributor reserve, performs Conversion, and acts as Custodian. The prototype runs one non-bank Distributor. The Auditor of the compliance study is not a Distributor.
+A PJSP, bank or non-bank, that Bank Indonesia admits as a Participant. It receives Issuance, holds a Distributor reserve, performs Conversion, and acts as Custodian. The prototype runs one non-bank Distributor. The Auditor of the prototype evaluation is not a Distributor.
 _Avoid_: Distributor Bank, Retail Bank, Wholesale Bank, Bank Participant
 
 **Observer**:
@@ -23,6 +23,10 @@ _Avoid_: Regulator
 **Auditor**:
 A human role of an Observer institution (OJK, PPATK) that performs Supervision. It is read-only: it can inspect controls records but cannot submit mutations.
 _Avoid_: Supervisor, Observer, OJK
+
+**Prototype evaluation**:
+The correctness checks and the fixed-ladder transfer benchmark that evaluate the bi-coin prototype on the bi-coin network. The client application is a demo aid, not evaluation evidence.
+_Avoid_: study, compliance study
 
 **Retail Customer**:
 An individual end user who holds and uses retail digital rupiah through a Custodian. A Retail Customer is not a Participant.
@@ -88,7 +92,7 @@ A private shortcut owned by a Retail Customer that stores a label, a Wallet ID, 
 _Avoid_: Account, Directory Entry, User Profile
 
 **Restriction reason**:
-One of the study's three manually selected codes: DTTOT, authority order, or internal review. The code records why a subject was restricted; it does not perform screening or verify the authority evidence.
+One of three manually selected codes: DTTOT, authority order, or internal review. The code records why a subject was restricted; it does not perform screening or verify the authority evidence.
 _Avoid_: Sanctions match, Screening result
 
 **Release evidence reference**:
@@ -151,4 +155,4 @@ The test a transfer applies to the receiving Subject. It passes only if the Subj
 _Avoid_: Payee record check, Recipient check
 
 **Staff role**:
-A maker-checker role in the compliance study: KYC reviewer or compliance officer. A KYC reviewer and a compliance officer must be different people.
+A maker-checker role in the prototype evaluation: KYC reviewer or compliance officer. A KYC reviewer and a compliance officer must be different people.

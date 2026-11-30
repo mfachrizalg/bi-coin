@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, '..');
 const deploy = fs.readFileSync(path.join(__dirname, 'deploy-chaincodes.sh'), 'utf8');
 const compose = fs.readFileSync(path.join(root, 'network/docker-compose.yaml'), 'utf8');
 
-test('study chaincode package path is shared with the nested Docker daemon', () => {
+test('chaincode package path is shared with the nested Docker daemon', () => {
     assert.match(deploy, /PACKAGE_DIR="\$NETWORK_DIR\/packages"/);
     assert.match(compose, /\.\/packages:\/network\/packages/);
     assert.doesNotMatch(deploy, /PACKAGE_DIR="\/tmp\//);

@@ -17,21 +17,21 @@ import (
 )
 
 const (
-	studyCentralBankMSP = "CentralBankMSP"
-	studyDistributorMSP = "DistributorMSP"
-	studyValidatorMSP   = "ValidatorMSP"
-	studyEndUserMSP     = "EndUserMSP"
+	centralBankMSP = "CentralBankMSP"
+	distributorMSP = "DistributorMSP"
+	validatorMSP   = "ValidatorMSP"
+	endUserMSP     = "EndUserMSP"
 )
 
-// studyLedger and studyStore are the parts of the ledger and PostgreSQL services the handlers use, so tests can fake them.
-type studyLedger interface {
+// ledgerAPI and storeAPI are the parts of the ledger and PostgreSQL services the handlers use, so tests can fake them.
+type ledgerAPI interface {
 	Submit(username string, expectedMSP string, chaincode string, transaction string, args ...string) ([]byte, error)
 	SubmitWithTransient(username string, expectedMSP string, chaincode string, transaction string, transient map[string][]byte, args ...string) ([]byte, error)
 	Evaluate(username string, expectedMSP string, chaincode string, transaction string, args ...string) ([]byte, error)
 	IdentityMSP(username string) (string, error)
 }
 
-type studyStore interface {
+type storeAPI interface {
 	CreateKYCProfile(ctx context.Context, profile services.KYCProfile) error
 	MarkKYCLedgerAnchored(ctx context.Context, subjectID string) error
 	RecordKYCReview(ctx context.Context, subjectID string, dttotResult string, lowRiskReason string) error
@@ -45,20 +45,20 @@ type studyStore interface {
 	ConfirmMonitoringAlert(ctx context.Context, alertID string, confirmedBy string) error
 }
 
-type StudyHandler struct {
-	svc         studyLedger
-	store       studyStore
+type LedgerHandler struct {
+	svc         ledgerAPI
+	store       storeAPI
 	documentDir string
 }
 
-func RegisterStudyRoutes(r *mux.Router, svc *services.StudyLedgerService, store *services.PostgresStore, documentDir string) {
+func RegisterLedgerRoutes(r *mux.Router, svc *services.LedgerService, store *services.PostgresStore, documentDir string) {
 	if svc == nil {
 		return
 	}
-	registerStudyRoutes(r, &StudyHandler{svc: svc, store: store, documentDir: documentDir})
+	registerLedgerRoutes(r, &LedgerHandler{svc: svc, store: store, documentDir: documentDir})
 }
 
-func registerStudyRoutes(r *mux.Router, h *StudyHandler) {
+func registerLedgerRoutes(r *mux.Router, h *LedgerHandler) {
 	compliance := r.NewRoute().Subrouter()
 
 	user := compliance.NewRoute().Subrouter()
@@ -73,7 +73,7 @@ func registerStudyRoutes(r *mux.Router, h *StudyHandler) {
 	customer.HandleFunc("/customer-wallets/{subject_id}/balance", h.GetBalance).Methods("GET").Name("compliance.customer-wallets.balance")
 
 	distributor := compliance.NewRoute().Subrouter()
-	distributor.Use(middleware.RequireRole(middleware.RoleRetailBank))
+	distributor.Use(middleware.RequireRole(middleware.RoleDistributor))
 	distributor.HandleFunc("/conversions", h.ConvertToRetail).Methods("POST").Name("compliance.conversions.create")
 	distributor.HandleFunc("/wallet-fundings", h.FundWallet).Methods("POST").Name("compliance.wallet-fundings.create")
 	distributor.HandleFunc("/subjects/{subject_id}/endorsement-policies", h.ProtectSubject).Methods("POST").Name("compliance.subjects.endorsement-policies.create")
@@ -105,7 +105,7 @@ func registerStudyRoutes(r *mux.Router, h *StudyHandler) {
 	register.HandleFunc("/sederhana-register", h.GetSederhanaRegister).Methods("GET").Name("compliance.sederhana-register.read")
 
 	controlRead := compliance.NewRoute().Subrouter()
-	controlRead.Use(middleware.RequireRole(middleware.RoleRetailBank, middleware.RoleBankIndonesia, middleware.RoleAuditor))
+	controlRead.Use(middleware.RequireRole(middleware.RoleDistributor, middleware.RoleBankIndonesia, middleware.RoleAuditor))
 	controlRead.HandleFunc("/subjects/{subject_id}", h.GetSubject).Methods("GET").Name("compliance.subjects.read")
 	controlRead.HandleFunc("/cdd-ceilings", h.GetCddCeilings).Methods("GET").Name("compliance.cdd-ceilings.read")
 	controlRead.HandleFunc("/monitoring-alerts", h.ListMonitoringAlerts).Methods("GET").Name("compliance.monitoring-alerts.read")
@@ -117,7 +117,7 @@ func registerStudyRoutes(r *mux.Router, h *StudyHandler) {
 	controlRead.HandleFunc("/distributors/{distributor_id}", h.GetParticipant).Methods("GET").Name("compliance.distributors.read")
 }
 
-func (h *StudyHandler) Identity(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) Identity(w http.ResponseWriter, r *http.Request) {
 	mspID, err := h.svc.IdentityMSP(middleware.GetUsername(r))
 	if err != nil {
 		writeServiceError(w, err)
@@ -128,24 +128,24 @@ func (h *StudyHandler) Identity(w http.ResponseWriter, r *http.Request) {
 		writeServiceError(w, err)
 		return
 	}
-	writeStudyResult(w, result)
+	writeResult(w, result)
 }
 
-func (h *StudyHandler) OpenWallet(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) OpenWallet(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		SubjectID string `json:"subject_id" validate:"required,notblank"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return
 	}
-	if err := h.submit(r, studyEndUserMSP, "rupiah-payments", "OpenWallet", req.SubjectID); err != nil {
+	if err := h.submit(r, endUserMSP, "rupiah-payments", "OpenWallet", req.SubjectID); err != nil {
 		writeServiceError(w, err)
 		return
 	}
 	writeStatus(w, "opened")
 }
 
-func (h *StudyHandler) Transfer(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) Transfer(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		From   string `json:"from" validate:"required,notblank"`
 		To     string `json:"to" validate:"required,notblank"`
@@ -154,18 +154,18 @@ func (h *StudyHandler) Transfer(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &req) {
 		return
 	}
-	if !requireStudyIdempotencyKey(w, r) {
+	if !requireIdempotencyKey(w, r) {
 		return
 	}
-	result, err := h.svc.Submit(middleware.GetUsername(r), studyEndUserMSP, "rupiah-payments", "Transfer", req.From, req.To, req.Amount, r.Header.Get("Idempotency-Key"))
+	result, err := h.svc.Submit(middleware.GetUsername(r), endUserMSP, "rupiah-payments", "Transfer", req.From, req.To, req.Amount, r.Header.Get("Idempotency-Key"))
 	if err != nil {
 		writeServiceError(w, err)
 		return
 	}
-	writeStudyResult(w, result)
+	writeResult(w, result)
 }
 
-func (h *StudyHandler) ConvertToRetail(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) ConvertToRetail(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		DistributorID string `json:"distributor_id" validate:"required,notblank"`
 		Amount        string `json:"amount" validate:"required,positive_int64"`
@@ -173,18 +173,18 @@ func (h *StudyHandler) ConvertToRetail(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &req) {
 		return
 	}
-	if !requireStudyIdempotencyKey(w, r) {
+	if !requireIdempotencyKey(w, r) {
 		return
 	}
-	result, err := h.submitResult(r, studyDistributorMSP, "rupiah-payments", "ConvertToRetail", req.DistributorID, req.Amount, r.Header.Get("Idempotency-Key"))
+	result, err := h.submitResult(r, distributorMSP, "rupiah-payments", "ConvertToRetail", req.DistributorID, req.Amount, r.Header.Get("Idempotency-Key"))
 	if err != nil {
 		writeServiceError(w, err)
 		return
 	}
-	writeStudyResult(w, result)
+	writeResult(w, result)
 }
 
-func (h *StudyHandler) FundWallet(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) FundWallet(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		SubjectID     string `json:"subject_id" validate:"required,notblank"`
 		DistributorID string `json:"distributor_id" validate:"required,notblank"`
@@ -193,10 +193,10 @@ func (h *StudyHandler) FundWallet(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &req) {
 		return
 	}
-	if !requireStudyIdempotencyKey(w, r) {
+	if !requireIdempotencyKey(w, r) {
 		return
 	}
-	result, err := h.submitResult(r, studyDistributorMSP, "rupiah-payments", "FundWallet", req.SubjectID, req.DistributorID, req.Amount, r.Header.Get("Idempotency-Key"))
+	result, err := h.submitResult(r, distributorMSP, "rupiah-payments", "FundWallet", req.SubjectID, req.DistributorID, req.Amount, r.Header.Get("Idempotency-Key"))
 	if err != nil {
 		writeServiceError(w, err)
 		return
@@ -207,76 +207,76 @@ func (h *StudyHandler) FundWallet(w http.ResponseWriter, r *http.Request) {
 			log.Printf("record funding for monitoring: %v", err)
 		}
 	}
-	writeStudyResult(w, result)
+	writeResult(w, result)
 }
 
-func (h *StudyHandler) GetBalance(w http.ResponseWriter, r *http.Request) {
-	result, err := h.evaluate(r, studyEndUserMSP, "rupiah-payments", "GetBalance", mux.Vars(r)["subject_id"])
+func (h *LedgerHandler) GetBalance(w http.ResponseWriter, r *http.Request) {
+	result, err := h.evaluate(r, endUserMSP, "rupiah-payments", "GetBalance", mux.Vars(r)["subject_id"])
 	if err != nil {
 		writeServiceError(w, err)
 		return
 	}
 	balance, err := strconv.ParseInt(strings.TrimSpace(string(result)), 10, 64)
 	if err != nil {
-		writeServiceError(w, services.Internal("invalid study balance result", err))
+		writeServiceError(w, services.Internal("invalid balance result", err))
 		return
 	}
-	writeStudyResult(w, []byte(strconv.Quote(strconv.FormatInt(balance, 10))))
+	writeResult(w, []byte(strconv.Quote(strconv.FormatInt(balance, 10))))
 }
 
-func (h *StudyHandler) ProtectSubject(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) ProtectSubject(w http.ResponseWriter, r *http.Request) {
 	h.subjectMutation(w, r, "ProtectSubject")
 }
 
-func (h *StudyHandler) ApproveUnfreeze(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) ApproveUnfreeze(w http.ResponseWriter, r *http.Request) {
 	h.subjectMutation(w, r, "ApproveUnfreeze")
 }
 
-func (h *StudyHandler) CreateStaff(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) CreateStaff(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		ClientID string `json:"client_id" validate:"required,notblank"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return
 	}
-	if err := h.submit(r, studyCentralBankMSP, "rupiah-controls", "CreateStaffPending", req.ClientID); err != nil {
+	if err := h.submit(r, centralBankMSP, "rupiah-controls", "CreateStaffPending", req.ClientID); err != nil {
 		writeServiceError(w, err)
 		return
 	}
 	writeStatus(w, "staff_pending")
 }
 
-func (h *StudyHandler) ProtectStaff(w http.ResponseWriter, r *http.Request) {
-	if err := h.submit(r, studyCentralBankMSP, "rupiah-controls", "ProtectStaff", mux.Vars(r)["client_id"]); err != nil {
+func (h *LedgerHandler) ProtectStaff(w http.ResponseWriter, r *http.Request) {
+	if err := h.submit(r, centralBankMSP, "rupiah-controls", "ProtectStaff", mux.Vars(r)["client_id"]); err != nil {
 		writeServiceError(w, err)
 		return
 	}
 	writeStatus(w, "staff_protected")
 }
 
-func (h *StudyHandler) SetStaffRole(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) SetStaffRole(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Role string `json:"role" validate:"required,oneof=kyc_reviewer compliance_officer"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return
 	}
-	if err := h.submit(r, studyCentralBankMSP, "rupiah-controls", "SetStaffRole", mux.Vars(r)["client_id"], req.Role); err != nil {
+	if err := h.submit(r, centralBankMSP, "rupiah-controls", "SetStaffRole", mux.Vars(r)["client_id"], req.Role); err != nil {
 		writeServiceError(w, err)
 		return
 	}
 	writeStatus(w, "role_set")
 }
 
-func (h *StudyHandler) InitializeMonetary(w http.ResponseWriter, r *http.Request) {
-	if err := h.submit(r, studyCentralBankMSP, "rupiah-monetary", "Initialize"); err != nil {
+func (h *LedgerHandler) InitializeMonetary(w http.ResponseWriter, r *http.Request) {
+	if err := h.submit(r, centralBankMSP, "rupiah-monetary", "Initialize"); err != nil {
 		writeServiceError(w, err)
 		return
 	}
 	writeStatus(w, "initialized")
 }
 
-func (h *StudyHandler) Issue(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) Issue(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		DistributorID string `json:"distributor_id" validate:"required,notblank"`
 		Amount        string `json:"amount" validate:"required,positive_int64"`
@@ -284,17 +284,17 @@ func (h *StudyHandler) Issue(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &req) {
 		return
 	}
-	if !requireStudyIdempotencyKey(w, r) {
+	if !requireIdempotencyKey(w, r) {
 		return
 	}
-	if err := h.submit(r, studyCentralBankMSP, "rupiah-monetary", "Issue", req.DistributorID, req.Amount, r.Header.Get("Idempotency-Key")); err != nil {
+	if err := h.submit(r, centralBankMSP, "rupiah-monetary", "Issue", req.DistributorID, req.Amount, r.Header.Get("Idempotency-Key")); err != nil {
 		writeServiceError(w, err)
 		return
 	}
 	writeStatus(w, "issued")
 }
 
-func (h *StudyHandler) RedeemReserve(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) RedeemReserve(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		DistributorID string `json:"distributor_id" validate:"required,notblank"`
 		Amount        string `json:"amount" validate:"required,positive_int64"`
@@ -302,20 +302,20 @@ func (h *StudyHandler) RedeemReserve(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &req) {
 		return
 	}
-	if !requireStudyIdempotencyKey(w, r) {
+	if !requireIdempotencyKey(w, r) {
 		return
 	}
-	if err := h.submit(r, studyCentralBankMSP, "rupiah-monetary", "RedeemReserve", req.DistributorID, req.Amount, r.Header.Get("Idempotency-Key")); err != nil {
+	if err := h.submit(r, centralBankMSP, "rupiah-monetary", "RedeemReserve", req.DistributorID, req.Amount, r.Header.Get("Idempotency-Key")); err != nil {
 		writeServiceError(w, err)
 		return
 	}
 	writeStatus(w, "reserve_redeemed")
 }
 
-func (h *StudyHandler) GetSubject(w http.ResponseWriter, r *http.Request) {
-	expectedMSP := studyMSPForRole(middleware.GetRole(r))
-	if expectedMSP == "" || expectedMSP == studyEndUserMSP {
-		writeError(w, http.StatusForbidden, "role cannot read study controls")
+func (h *LedgerHandler) GetSubject(w http.ResponseWriter, r *http.Request) {
+	expectedMSP := mspForRole(middleware.GetRole(r))
+	if expectedMSP == "" || expectedMSP == endUserMSP {
+		writeError(w, http.StatusForbidden, "role cannot read controls records")
 		return
 	}
 	result, err := h.evaluate(r, expectedMSP, "rupiah-controls", "GetSubject", mux.Vars(r)["subject_id"])
@@ -327,7 +327,7 @@ func (h *StudyHandler) GetSubject(w http.ResponseWriter, r *http.Request) {
 	decoder.UseNumber()
 	var subject map[string]any
 	if err := decoder.Decode(&subject); err != nil {
-		writeServiceError(w, services.Internal("invalid study subject result", err))
+		writeServiceError(w, services.Internal("invalid subject result", err))
 		return
 	}
 	if limits, ok := subject["limits"].(map[string]any); ok {
@@ -340,28 +340,28 @@ func (h *StudyHandler) GetSubject(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, subject)
 }
 
-func (h *StudyHandler) GetWholesaleSupply(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) GetWholesaleSupply(w http.ResponseWriter, r *http.Request) {
 	h.readAmount(w, r, "rupiah-monetary", "GetWholesaleSupply")
 }
 
-func (h *StudyHandler) GetRetailSupply(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) GetRetailSupply(w http.ResponseWriter, r *http.Request) {
 	h.readAmount(w, r, "rupiah-monetary", "GetRetailSupply")
 }
 
-func (h *StudyHandler) GetTotalSupply(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) GetTotalSupply(w http.ResponseWriter, r *http.Request) {
 	h.readAmount(w, r, "rupiah-monetary", "GetTotalSupply")
 }
 
-func (h *StudyHandler) GetReserve(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) GetReserve(w http.ResponseWriter, r *http.Request) {
 	h.readAmount(w, r, "rupiah-monetary", "GetReserve", mux.Vars(r)["distributor_id"])
 }
 
-func (h *StudyHandler) GetRetailFloat(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) GetRetailFloat(w http.ResponseWriter, r *http.Request) {
 	h.readAmount(w, r, "rupiah-payments", "GetRetailFloat", mux.Vars(r)["distributor_id"])
 }
 
-func (h *StudyHandler) GetParticipant(w http.ResponseWriter, r *http.Request) {
-	result, err := h.evaluate(r, studyMSPForRole(middleware.GetRole(r)), "rupiah-monetary", "GetParticipant", mux.Vars(r)["distributor_id"])
+func (h *LedgerHandler) GetParticipant(w http.ResponseWriter, r *http.Request) {
+	result, err := h.evaluate(r, mspForRole(middleware.GetRole(r)), "rupiah-monetary", "GetParticipant", mux.Vars(r)["distributor_id"])
 	if err != nil {
 		writeServiceError(w, err)
 		return
@@ -370,7 +370,7 @@ func (h *StudyHandler) GetParticipant(w http.ResponseWriter, r *http.Request) {
 	decoder.UseNumber()
 	var participant map[string]any
 	if err := decoder.Decode(&participant); err != nil {
-		writeServiceError(w, services.Internal("invalid study participant result", err))
+		writeServiceError(w, services.Internal("invalid participant result", err))
 		return
 	}
 	for _, key := range []string{"reserve"} {
@@ -381,58 +381,58 @@ func (h *StudyHandler) GetParticipant(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, participant)
 }
 
-func (h *StudyHandler) readAmount(w http.ResponseWriter, r *http.Request, chaincode string, transaction string, args ...string) {
-	result, err := h.evaluate(r, studyMSPForRole(middleware.GetRole(r)), chaincode, transaction, args...)
+func (h *LedgerHandler) readAmount(w http.ResponseWriter, r *http.Request, chaincode string, transaction string, args ...string) {
+	result, err := h.evaluate(r, mspForRole(middleware.GetRole(r)), chaincode, transaction, args...)
 	if err != nil {
 		writeServiceError(w, err)
 		return
 	}
 	amount, err := strconv.ParseInt(strings.TrimSpace(string(result)), 10, 64)
 	if err != nil {
-		writeServiceError(w, services.Internal("invalid study amount result", err))
+		writeServiceError(w, services.Internal("invalid amount result", err))
 		return
 	}
-	writeStudyResult(w, []byte(strconv.Quote(strconv.FormatInt(amount, 10))))
+	writeResult(w, []byte(strconv.Quote(strconv.FormatInt(amount, 10))))
 }
 
-func studyMSPForRole(role middleware.Role) string {
+func mspForRole(role middleware.Role) string {
 	switch role {
-	case middleware.RoleRetailBank:
-		return studyDistributorMSP
+	case middleware.RoleDistributor:
+		return distributorMSP
 	case middleware.RoleBankIndonesia:
-		return studyCentralBankMSP
+		return centralBankMSP
 	case middleware.RoleAuditor:
-		return studyValidatorMSP
+		return validatorMSP
 	case middleware.RoleAuthenticated, middleware.RoleKycVerified:
-		return studyEndUserMSP
+		return endUserMSP
 	default:
 		return ""
 	}
 }
 
-func (h *StudyHandler) subjectMutation(w http.ResponseWriter, r *http.Request, transaction string, args ...string) {
+func (h *LedgerHandler) subjectMutation(w http.ResponseWriter, r *http.Request, transaction string, args ...string) {
 	args = append([]string{mux.Vars(r)["subject_id"]}, args...)
-	if err := h.submit(r, studyDistributorMSP, "rupiah-controls", transaction, args...); err != nil {
+	if err := h.submit(r, distributorMSP, "rupiah-controls", transaction, args...); err != nil {
 		writeServiceError(w, err)
 		return
 	}
 	writeStatus(w, "updated")
 }
 
-func (h *StudyHandler) submit(r *http.Request, expectedMSP string, chaincode string, transaction string, args ...string) error {
+func (h *LedgerHandler) submit(r *http.Request, expectedMSP string, chaincode string, transaction string, args ...string) error {
 	_, err := h.submitResult(r, expectedMSP, chaincode, transaction, args...)
 	return err
 }
 
-func (h *StudyHandler) submitResult(r *http.Request, expectedMSP string, chaincode string, transaction string, args ...string) ([]byte, error) {
+func (h *LedgerHandler) submitResult(r *http.Request, expectedMSP string, chaincode string, transaction string, args ...string) ([]byte, error) {
 	return h.svc.Submit(middleware.GetUsername(r), expectedMSP, chaincode, transaction, args...)
 }
 
-func (h *StudyHandler) evaluate(r *http.Request, expectedMSP string, chaincode string, transaction string, args ...string) ([]byte, error) {
+func (h *LedgerHandler) evaluate(r *http.Request, expectedMSP string, chaincode string, transaction string, args ...string) ([]byte, error) {
 	return h.svc.Evaluate(middleware.GetUsername(r), expectedMSP, chaincode, transaction, args...)
 }
 
-func requireStudyIdempotencyKey(w http.ResponseWriter, r *http.Request) bool {
+func requireIdempotencyKey(w http.ResponseWriter, r *http.Request) bool {
 	if strings.TrimSpace(r.Header.Get("Idempotency-Key")) == "" {
 		writeValidationError(w, "Idempotency-Key is required")
 		return false
@@ -440,7 +440,7 @@ func requireStudyIdempotencyKey(w http.ResponseWriter, r *http.Request) bool {
 	return true
 }
 
-func writeStudyResult(w http.ResponseWriter, result []byte) {
+func writeResult(w http.ResponseWriter, result []byte) {
 	if len(result) == 0 || string(result) == "null" {
 		writeStatus(w, "submitted")
 		return
@@ -454,11 +454,11 @@ func writeStatus(w http.ResponseWriter, status string) {
 	writeJSON(w, http.StatusOK, map[string]string{"status": status})
 }
 
-const studyFormOverheadBytes = 64 << 10
+const formOverheadBytes = 64 << 10
 
 // parseDocumentForm reads a multipart form that carries an identity document. It writes the error response itself.
 func parseDocumentForm(w http.ResponseWriter, r *http.Request) bool {
-	r.Body = http.MaxBytesReader(w, r.Body, services.MaxDocumentBytes+studyFormOverheadBytes)
+	r.Body = http.MaxBytesReader(w, r.Body, services.MaxDocumentBytes+formOverheadBytes)
 	if err := r.ParseMultipartForm(services.MaxDocumentBytes); err != nil {
 		writeValidationError(w, "multipart form with a document of at most 2 MB is required")
 		return false
@@ -467,7 +467,7 @@ func parseDocumentForm(w http.ResponseWriter, r *http.Request) bool {
 }
 
 // storeIdentityDocument checks the uploaded PNG or JPEG and stores it by SHA-256. It writes the error response itself.
-func (h *StudyHandler) storeIdentityDocument(w http.ResponseWriter, r *http.Request) (string, bool) {
+func (h *LedgerHandler) storeIdentityDocument(w http.ResponseWriter, r *http.Request) (string, bool) {
 	file, _, err := r.FormFile("document")
 	if err != nil {
 		writeValidationError(w, "document is required")
@@ -499,7 +499,7 @@ func validBirthDate(value string) bool {
 // CreateSubject takes the onboarding form and a PNG or JPEG identity document. The server generates the
 // subject ID and salt, stores the document by SHA-256, and writes the profile before CreatePending.
 // Only the retail category exists under CDD Sederhana.
-func (h *StudyHandler) CreateSubject(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) CreateSubject(w http.ResponseWriter, r *http.Request) {
 	if !parseDocumentForm(w, r) {
 		return
 	}
@@ -551,7 +551,7 @@ func (h *StudyHandler) CreateSubject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// A failed ledger call leaves the profile pending. PostgreSQL never authorizes a ledger effect (ADR 0007).
-	if _, err := h.svc.SubmitWithTransient(middleware.GetUsername(r), studyEndUserMSP, "rupiah-controls", "CreatePending", map[string][]byte{"payload": payload}, subjectID); err != nil {
+	if _, err := h.svc.SubmitWithTransient(middleware.GetUsername(r), endUserMSP, "rupiah-controls", "CreatePending", map[string][]byte{"payload": payload}, subjectID); err != nil {
 		writeServiceError(w, err)
 		return
 	}
@@ -562,16 +562,16 @@ func (h *StudyHandler) CreateSubject(w http.ResponseWriter, r *http.Request) {
 }
 
 // submitSubjectPayload sends CDD contents in the transient map, so they stay out of the proposal arguments (D8).
-func (h *StudyHandler) submitSubjectPayload(r *http.Request, transaction string, subjectID string, contents any) error {
+func (h *LedgerHandler) submitSubjectPayload(r *http.Request, transaction string, subjectID string, contents any) error {
 	payload, err := json.Marshal(contents)
 	if err != nil {
 		return services.Internal("encode CDD payload", err)
 	}
-	_, err = h.svc.SubmitWithTransient(middleware.GetUsername(r), studyDistributorMSP, "rupiah-controls", transaction, map[string][]byte{"payload": payload}, subjectID)
+	_, err = h.svc.SubmitWithTransient(middleware.GetUsername(r), distributorMSP, "rupiah-controls", transaction, map[string][]byte{"payload": payload}, subjectID)
 	return err
 }
 
-func (h *StudyHandler) SetLimits(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) SetLimits(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		PerTransaction string `json:"per_transaction" validate:"required,positive_int64"`
 		Daily          string `json:"daily" validate:"required,positive_int64"`
@@ -597,7 +597,7 @@ func (h *StudyHandler) SetLimits(w http.ResponseWriter, r *http.Request) {
 	writeStatus(w, "updated")
 }
 
-func (h *StudyHandler) DecideSubject(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) DecideSubject(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Approved *bool `json:"approved" validate:"required"`
 	}
@@ -614,7 +614,7 @@ func (h *StudyHandler) DecideSubject(w http.ResponseWriter, r *http.Request) {
 
 // RecordReview stores the reviewer's manual DTTOT result and low-risk decision. The reviewer states both explicitly,
 // and a low-risk decision carries its reason (guideline Bab 7). Nothing is defaulted.
-func (h *StudyHandler) RecordReview(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) RecordReview(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		DttotResult   string `json:"dttot_result" validate:"required,dttot_result"`
 		LowRisk       *bool  `json:"low_risk" validate:"required"`
@@ -642,7 +642,7 @@ func (h *StudyHandler) RecordReview(w http.ResponseWriter, r *http.Request) {
 }
 
 // VerifySubject records the reviewer's manual identity verification, which lifts the subject to the verified ceiling.
-func (h *StudyHandler) VerifySubject(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) VerifySubject(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		EvidenceRef string `json:"evidence_ref" validate:"required,len=64,hexadecimal"`
 	}
@@ -659,7 +659,7 @@ func (h *StudyHandler) VerifySubject(w http.ResponseWriter, r *http.Request) {
 }
 
 // UpdateSubject replaces the identity document after a data update. The ledger returns the subject to unverified.
-func (h *StudyHandler) UpdateSubject(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) UpdateSubject(w http.ResponseWriter, r *http.Request) {
 	if !parseDocumentForm(w, r) {
 		return
 	}
@@ -672,7 +672,7 @@ func (h *StudyHandler) UpdateSubject(w http.ResponseWriter, r *http.Request) {
 		BirthPlace:     strings.TrimSpace(r.FormValue("birth_place")),
 		BirthDate:      strings.TrimSpace(r.FormValue("birth_date")),
 	}
-	if !models.StudyDttotResult(update.DttotResult).Valid() {
+	if !models.DttotResult(update.DttotResult).Valid() {
 		writeValidationError(w, "dttot_result must be not_listed or listed")
 		return
 	}
@@ -699,9 +699,9 @@ func (h *StudyHandler) UpdateSubject(w http.ResponseWriter, r *http.Request) {
 }
 
 // CloseSubject ends the relationship and records the written notice owed to the customer (guideline Bab 8).
-func (h *StudyHandler) CloseSubject(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) CloseSubject(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		Reason models.StudyCloseReason `json:"reason" validate:"required,close_reason"`
+		Reason models.CloseReason `json:"reason" validate:"required,close_reason"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return
@@ -720,9 +720,9 @@ func (h *StudyHandler) CloseSubject(w http.ResponseWriter, r *http.Request) {
 }
 
 // RevokeLowRisk takes the subject out of CDD Sederhana. It writes no customer notice (anti-tipping-off).
-func (h *StudyHandler) RevokeLowRisk(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) RevokeLowRisk(w http.ResponseWriter, r *http.Request) {
 	subjectID := mux.Vars(r)["subject_id"]
-	if err := h.submit(r, studyDistributorMSP, "rupiah-controls", "RevokeLowRisk", subjectID); err != nil {
+	if err := h.submit(r, distributorMSP, "rupiah-controls", "RevokeLowRisk", subjectID); err != nil {
 		writeServiceError(w, err)
 		return
 	}
@@ -732,7 +732,7 @@ func (h *StudyHandler) RevokeLowRisk(w http.ResponseWriter, r *http.Request) {
 
 // ConfirmAlert records the compliance officer's suspicion: it revokes low risk on the ledger, then writes the LTKM
 // draft and marks the alert confirmed. The draft is not sent to PPATK and the customer gets no notice.
-func (h *StudyHandler) ConfirmAlert(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) ConfirmAlert(w http.ResponseWriter, r *http.Request) {
 	alertID := mux.Vars(r)["alert_id"]
 	subjectID, err := h.store.OpenAlertSubject(r.Context(), alertID)
 	if err != nil {
@@ -746,7 +746,7 @@ func (h *StudyHandler) ConfirmAlert(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if state.LowRisk {
-		if err := h.submit(r, studyDistributorMSP, "rupiah-controls", "RevokeLowRisk", subjectID); err != nil {
+		if err := h.submit(r, distributorMSP, "rupiah-controls", "RevokeLowRisk", subjectID); err != nil {
 			writeServiceError(w, err)
 			return
 		}
@@ -760,21 +760,21 @@ func (h *StudyHandler) ConfirmAlert(w http.ResponseWriter, r *http.Request) {
 }
 
 // subjectState reads the subject from the ledger as the Distributor.
-func (h *StudyHandler) subjectState(r *http.Request, subjectID string) (services.LedgerSubjectState, error) {
+func (h *LedgerHandler) subjectState(r *http.Request, subjectID string) (services.LedgerSubjectState, error) {
 	var state services.LedgerSubjectState
-	result, err := h.evaluate(r, studyDistributorMSP, "rupiah-controls", "GetSubject", subjectID)
+	result, err := h.evaluate(r, distributorMSP, "rupiah-controls", "GetSubject", subjectID)
 	if err != nil {
 		return state, err
 	}
 	if err := json.Unmarshal(result, &state); err != nil {
-		return state, services.Internal("invalid study subject result", err)
+		return state, services.Internal("invalid subject result", err)
 	}
 	return state, nil
 }
 
 // syncProfile mirrors the ledger subject state into PostgreSQL after a mutation. The ledger stays authoritative,
 // so a failure is logged and does not fail the request.
-func (h *StudyHandler) syncProfile(r *http.Request, subjectID string) {
+func (h *LedgerHandler) syncProfile(r *http.Request, subjectID string) {
 	state, err := h.subjectState(r, subjectID)
 	if err == nil {
 		err = h.store.SyncKYCStatus(r.Context(), subjectID, state)
@@ -784,7 +784,7 @@ func (h *StudyHandler) syncProfile(r *http.Request, subjectID string) {
 	}
 }
 
-func (h *StudyHandler) SetCddCeilings(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) SetCddCeilings(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		UnverifiedHoldings string `json:"unverified_holdings" validate:"required,positive_int64"`
 		VerifiedHoldings   string `json:"verified_holdings" validate:"required,positive_int64"`
@@ -792,15 +792,15 @@ func (h *StudyHandler) SetCddCeilings(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &req) {
 		return
 	}
-	if err := h.submit(r, studyCentralBankMSP, "rupiah-controls", "SetCddCeilings", req.UnverifiedHoldings, req.VerifiedHoldings); err != nil {
+	if err := h.submit(r, centralBankMSP, "rupiah-controls", "SetCddCeilings", req.UnverifiedHoldings, req.VerifiedHoldings); err != nil {
 		writeServiceError(w, err)
 		return
 	}
 	writeStatus(w, "ceilings_set")
 }
 
-func (h *StudyHandler) GetCddCeilings(w http.ResponseWriter, r *http.Request) {
-	result, err := h.evaluate(r, studyMSPForRole(middleware.GetRole(r)), "rupiah-controls", "GetCddCeilings")
+func (h *LedgerHandler) GetCddCeilings(w http.ResponseWriter, r *http.Request) {
+	result, err := h.evaluate(r, mspForRole(middleware.GetRole(r)), "rupiah-controls", "GetCddCeilings")
 	if err != nil {
 		writeServiceError(w, err)
 		return
@@ -809,7 +809,7 @@ func (h *StudyHandler) GetCddCeilings(w http.ResponseWriter, r *http.Request) {
 	decoder.UseNumber()
 	var ceilings map[string]any
 	if err := decoder.Decode(&ceilings); err != nil {
-		writeServiceError(w, services.Internal("invalid study ceilings result", err))
+		writeServiceError(w, services.Internal("invalid ceilings result", err))
 		return
 	}
 	for _, key := range []string{"unverified_holdings", "verified_holdings"} {
@@ -820,7 +820,7 @@ func (h *StudyHandler) GetCddCeilings(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, ceilings)
 }
 
-func (h *StudyHandler) GetSederhanaRegister(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) GetSederhanaRegister(w http.ResponseWriter, r *http.Request) {
 	entries, err := h.store.ListSederhanaRegister(r.Context())
 	if err != nil {
 		writeServiceError(w, services.Internal("list Sederhana register", err))
@@ -829,7 +829,7 @@ func (h *StudyHandler) GetSederhanaRegister(w http.ResponseWriter, r *http.Reque
 	writeJSON(w, http.StatusOK, entries)
 }
 
-func (h *StudyHandler) ListMonitoringAlerts(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) ListMonitoringAlerts(w http.ResponseWriter, r *http.Request) {
 	alerts, err := h.store.ListMonitoringAlerts(r.Context())
 	if err != nil {
 		writeServiceError(w, services.Internal("list monitoring alerts", err))
@@ -838,9 +838,9 @@ func (h *StudyHandler) ListMonitoringAlerts(w http.ResponseWriter, r *http.Reque
 	writeJSON(w, http.StatusOK, alerts)
 }
 
-func (h *StudyHandler) FreezeSubject(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) FreezeSubject(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		Reason models.StudyRestrictionReason `json:"reason_code" validate:"required,restriction_reason"`
+		Reason models.RestrictionReason `json:"reason_code" validate:"required,restriction_reason"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return
@@ -852,7 +852,7 @@ func (h *StudyHandler) FreezeSubject(w http.ResponseWriter, r *http.Request) {
 	writeStatus(w, "updated")
 }
 
-func (h *StudyHandler) RequestUnfreeze(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) RequestUnfreeze(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		AuthorityEvidenceRef string `json:"authority_evidence_ref" validate:"required,len=64,hexadecimal"`
 	}
@@ -866,14 +866,14 @@ func (h *StudyHandler) RequestUnfreeze(w http.ResponseWriter, r *http.Request) {
 	writeStatus(w, "updated")
 }
 
-func (h *StudyHandler) RegisterDistributor(w http.ResponseWriter, r *http.Request) {
+func (h *LedgerHandler) RegisterDistributor(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		DistributorID string `json:"distributor_id" validate:"required,notblank"`
 	}
 	if !decodeJSON(w, r, &req) {
 		return
 	}
-	if err := h.submit(r, studyCentralBankMSP, "rupiah-monetary", "RegisterDistributor", req.DistributorID); err != nil {
+	if err := h.submit(r, centralBankMSP, "rupiah-monetary", "RegisterDistributor", req.DistributorID); err != nil {
 		writeServiceError(w, err)
 		return
 	}

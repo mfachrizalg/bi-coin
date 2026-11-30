@@ -5,10 +5,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
-const studyDirectory = process.argv[2];
-if (!studyDirectory) throw new Error('usage: node scripts/write-study-manifest.js <study-directory>');
+const runDirectory = process.argv[2];
+if (!runDirectory) throw new Error('usage: node scripts/write-evaluation-manifest.js <run-directory>');
 
-const root = path.resolve(studyDirectory);
+const root = path.resolve(runDirectory);
 const output = path.join(root, 'manifest.json');
 
 function command(program, args) {
@@ -34,7 +34,7 @@ const sourceRoot = path.join(root, 'source');
 const existingSnapshot = fs.existsSync(sourceRoot);
 const recordedRuns = JSON.parse(fs.readFileSync(path.join(root, 'metadata.json'), 'utf8')).runs || [];
 if (!existingSnapshot && recordedRuns.length) {
-    throw new Error('existing runs have no captured source; preserve the old study and use a new BENCHMARK_STAMP');
+    throw new Error('existing runs have no captured source; preserve the old run and use a new BENCHMARK_STAMP');
 }
 const sourceFiles = ['scripts', 'chaincode', 'backend', 'benchmark/workloads', 'benchmark/observers', 'benchmark/isolated', 'benchmark/compliance', 'network']
     .flatMap(directory => filesUnder(path.join(projectRoot, directory)))
@@ -48,13 +48,13 @@ const sourceFiles = ['scripts', 'chaincode', 'backend', 'benchmark/workloads', '
         || path.relative(projectRoot, file).split(path.sep).slice(0, 3).join(path.sep) === ['chaincode', 'monetary', 'vendor'].join(path.sep)
         || path.relative(projectRoot, file).split(path.sep).slice(0, 3).join(path.sep) === ['chaincode', 'payments', 'vendor'].join(path.sep));
 if (existingSnapshot && filesUnder(sourceRoot).length !== sourceFiles.length) {
-    throw new Error('source file set changed during study; use a new BENCHMARK_STAMP');
+    throw new Error('source file set changed during the run; use a new BENCHMARK_STAMP');
 }
 for (const file of sourceFiles) {
     const destination = path.join(sourceRoot, path.relative(projectRoot, file));
     if (existingSnapshot) {
         if (!fs.existsSync(destination) || hash(destination) !== hash(file)) {
-            throw new Error(`source changed during study: ${path.relative(projectRoot, file)}; use a new BENCHMARK_STAMP`);
+            throw new Error(`source changed during the run: ${path.relative(projectRoot, file)}; use a new BENCHMARK_STAMP`);
         }
     } else {
         fs.mkdirSync(path.dirname(destination), { recursive: true });
@@ -86,7 +86,8 @@ const artifacts = filesUnder(root)
 const manifest = {
     schemaVersion: 1,
     createdAt: new Date().toISOString(),
-    study: metadata.study || null,
+    // shortcut: archived stamps keep "study"; drop when no cited stamp predates this commit
+    evaluation: metadata.evaluation ?? metadata.study ?? null,
     runtime: {
         node: command('node', ['--version']),
         npm: command('npm', ['--version']),

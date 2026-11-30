@@ -1,7 +1,7 @@
 name: bi-coin
 
 networks:
-  study:
+  fabric:
     name: bi-coin
 
 volumes:
@@ -35,7 +35,7 @@ volumes:
     name: bi-coin-validator-ca
   enduser-ca-data:
     name: bi-coin-enduser-ca
-  study-postgres-data:
+  postgres-data:
     name: bi-coin-postgres
 
 x-couchdb-environment: &couchdb-environment
@@ -77,7 +77,7 @@ services:
       - centralbank-ca-data:/etc/hyperledger/fabric-ca-server
     ports:
       - "127.0.0.1:17054:7054"
-    networks: [study]
+    networks: [fabric]
 
   ca.distributor:
     image: hyperledger/fabric-ca:1.5.9
@@ -97,7 +97,7 @@ services:
       - distributor-ca-data:/etc/hyperledger/fabric-ca-server
     ports:
       - "127.0.0.1:18054:7054"
-    networks: [study]
+    networks: [fabric]
 
   ca.validator:
     image: hyperledger/fabric-ca:1.5.9
@@ -117,7 +117,7 @@ services:
       - validator-ca-data:/etc/hyperledger/fabric-ca-server
     ports:
       - "127.0.0.1:19054:7054"
-    networks: [study]
+    networks: [fabric]
 
   ca.enduser:
     image: hyperledger/fabric-ca:1.5.9
@@ -137,9 +137,9 @@ services:
       - enduser-ca-data:/etc/hyperledger/fabric-ca-server
     ports:
       - "127.0.0.1:20054:7054"
-    networks: [study]
+    networks: [fabric]
 
-  study-cli:
+  cli:
     image: hyperledger/fabric-tools:2.5
     container_name: bi-coin-cli
     profiles: [tools]
@@ -155,9 +155,9 @@ services:
       - ../chaincode:/chaincode:ro
       - ./packages:/network/packages
       - ./collections:/network/collections:ro
-    networks: [study]
+    networks: [fabric]
 
-  study-postgres:
+  postgres:
     image: postgres:16-alpine
     container_name: bi-coin-postgres
     profiles: [network]
@@ -166,10 +166,10 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
-      - study-postgres-data:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql/data
     ports:
       - "127.0.0.1:15432:5432"
-    networks: [study]
+    networks: [fabric]
 
   orderer0.centralbank.bi-coin:
     image: hyperledger/fabric-orderer:2.5
@@ -204,7 +204,7 @@ services:
     ports:
       - "17050:7050"
       - "17053:7053"
-    networks: [study]
+    networks: [fabric]
 
   orderer1.centralbank.bi-coin:
     image: hyperledger/fabric-orderer:2.5
@@ -239,7 +239,7 @@ services:
     ports:
       - "17060:7050"
       - "17063:7053"
-    networks: [study]
+    networks: [fabric]
 
   orderer2.centralbank.bi-coin:
     image: hyperledger/fabric-orderer:2.5
@@ -274,7 +274,7 @@ services:
     ports:
       - "17070:7050"
       - "17073:7053"
-    networks: [study]
+    networks: [fabric]
 
   couchdb.centralbank.bi-coin:
     image: couchdb:3.3
@@ -284,7 +284,7 @@ services:
     volumes:
       - centralbank-couch-data:/opt/couchdb/data
     ports: ["127.0.0.1:17584:5984"]
-    networks: [study]
+    networks: [fabric]
 
   peer0.centralbank.bi-coin:
     image: hyperledger/fabric-peer:2.5
@@ -309,7 +309,7 @@ services:
       - centralbank-peer-data:/var/hyperledger/production
     depends_on: [orderer0.centralbank.bi-coin, couchdb.centralbank.bi-coin]
     ports: ["17051:7051"]
-    networks: [study]
+    networks: [fabric]
 
   couchdb.distributor.bi-coin:
     image: couchdb:3.3
@@ -319,7 +319,7 @@ services:
     volumes:
       - distributor-couch-data:/opt/couchdb/data
     ports: ["127.0.0.1:18584:5984"]
-    networks: [study]
+    networks: [fabric]
 
   peer0.distributor.bi-coin:
     image: hyperledger/fabric-peer:2.5
@@ -344,7 +344,7 @@ services:
       - distributor-peer-data:/var/hyperledger/production
     depends_on: [orderer0.centralbank.bi-coin, couchdb.distributor.bi-coin]
     ports: ["18051:7051"]
-    networks: [study]
+    networks: [fabric]
 
   couchdb.validator.bi-coin:
     image: couchdb:3.3
@@ -354,7 +354,7 @@ services:
     volumes:
       - validator-couch-data:/opt/couchdb/data
     ports: ["127.0.0.1:19584:5984"]
-    networks: [study]
+    networks: [fabric]
 
   peer0.validator.bi-coin:
     image: hyperledger/fabric-peer:2.5
@@ -379,7 +379,7 @@ services:
       - validator-peer-data:/var/hyperledger/production
     depends_on: [orderer0.centralbank.bi-coin, couchdb.validator.bi-coin]
     ports: ["19051:7051"]
-    networks: [study]
+    networks: [fabric]
 
   couchdb.enduser.bi-coin:
     image: couchdb:3.3
@@ -389,7 +389,7 @@ services:
     volumes:
       - enduser-couch-data:/opt/couchdb/data
     ports: ["127.0.0.1:20584:5984"]
-    networks: [study]
+    networks: [fabric]
 
   peer0.enduser.bi-coin:
     image: hyperledger/fabric-peer:2.5
@@ -414,4 +414,4 @@ services:
       - enduser-peer-data:/var/hyperledger/production
     depends_on: [orderer0.centralbank.bi-coin, couchdb.enduser.bi-coin]
     ports: ["20051:7051"]
-    networks: [study]
+    networks: [fabric]

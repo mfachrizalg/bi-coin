@@ -16,7 +16,7 @@ function writeFabricNetworkConfig({ outputDirectory, identities, channel, chainc
         list.push(identity);
         byMsp.set(identity.msp_id, list);
     }
-    if (byMsp.size !== 4) throw new Error(`expected four study MSPs, got ${byMsp.size}`);
+    if (byMsp.size !== 4) throw new Error(`expected four bi-coin MSPs, got ${byMsp.size}`);
 
     const profileDirectory = path.join(outputDirectory, 'connection-profiles');
     fs.mkdirSync(profileDirectory, { recursive: true });
@@ -39,7 +39,7 @@ function writeFabricNetworkConfig({ outputDirectory, identities, channel, chainc
     for (const [mspid, members] of byMsp) {
         const profilePath = path.join(profileDirectory, `${mspid}.json`);
         const profile = {
-            name: `study-${mspid}`,
+            name: `bi-coin-${mspid}`,
             version: '1.0.0',
             client: { organization: mspid },
             organizations: profileOrganizations,
@@ -61,7 +61,7 @@ function writeFabricNetworkConfig({ outputDirectory, identities, channel, chainc
 
     const networkPath = path.join(outputDirectory, 'caliper-network.json');
     const network = {
-        name: 'Retail Rupiah Compliance Study',
+        name: 'Retail Rupiah Compliance Evaluation',
         version: '2.0.0',
         caliper: { blockchain: 'fabric' },
         channels: [{ channelName: channel, contracts: chaincodes.map(id => ({ id })) }],

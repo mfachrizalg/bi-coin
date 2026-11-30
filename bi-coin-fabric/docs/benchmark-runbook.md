@@ -51,8 +51,8 @@ Host load. Record `uptime`, `free -h`, and `docker ps --format '{{.Names}}'` int
 ## 2. Run inputs (once per stamp)
 
 - Tools: `~/bi-coin-runs/tools-2.5.16/{bin,config}`. This is the official Fabric 2.5.16 release (checksum verified against GitHub's digest) plus `fabric-ca-client` 1.5.9.
-- Image bundle: `~/bi-coin-runs/images.tar`. It is a `docker save` of the images listed in `scripts/write-study-manifest.js`, stored read-only. Its SHA-256 and the image IDs are recorded in `~/bi-coin-runs/images.json`.
-- Workspace: a `git archive` of `$COMMIT`, with results and graph output excluded. The workspace must have no `.git`, no `.env`, and no `network/.env.study`.
+- Image bundle: `~/bi-coin-runs/images.tar`. It is a `docker save` of the images listed in `scripts/write-evaluation-manifest.js`, stored read-only. Its SHA-256 and the image IDs are recorded in `~/bi-coin-runs/images.json`.
+- Workspace: a `git archive` of `$COMMIT`, with results and graph output excluded. The workspace must have no `.git`, no `.env`, and no `network/.env.network`.
 
 ```sh
 REPO=$HOME/2026/Skripsi/bi-coin
@@ -61,7 +61,7 @@ W=$HOME/bi-coin-runs/$STAMP/workspace
 mkdir -p "$W"
 git -C "$REPO" archive "$COMMIT" -- bi-coin-fabric ':(exclude)bi-coin-fabric/benchmark/results' ':(exclude)bi-coin-fabric/graphify-out' | tar -x -C "$W"
 cd "$W/bi-coin-fabric"
-test ! -e .git && test ! -e backend/.env && test ! -e network/.env.study && echo "workspace clean"
+test ! -e .git && test ! -e backend/.env && test ! -e network/.env.network && echo "workspace clean"
 ```
 
 ## 3. Disposable daemon
@@ -153,7 +153,7 @@ Edits outside those paths (frontend, docs, ADRs, thesis, paper, wiki, graph outp
 7. **Stale identity material.** Bootstrap skips any org whose MSP material already exists, so old certificates survived three rebuilds. A wipe now archives `network/organizations` and `network/ca-client`. Check the admin issuer after bring-up.
 8. **Chaincode sequence on a fresh channel.** A new channel needs sequence 1. Sequence 2 is rejected.
 9. **Shared identities.** Two API principals used one Fabric identity, so subject ownership was ambiguous. The API now refuses to start in that case.
-10. **Wipe scope.** `network-down.sh` with `REMOVE_VOLUMES=true` also removes the study PostgreSQL volume. Its own message used to omit that. The message is corrected.
+10. **Wipe scope.** `network-down.sh` with `REMOVE_VOLUMES=true` also removes the PostgreSQL volume. Its own message used to omit that. The message is corrected.
 11. **zsh word splitting.** An unquoted `$(...)` list is one word in zsh. Use `while read` loops, and count items before any deletion.
 12. **Volume deletion.** Filter by exact name, check the count, check each container's state, and only then delete. A guard that matches nothing must not default to deleting.
 13. **Hook-generated graph output.** The graphify hook rewrites `graphify-out/graph.json` after commits. Do not hand-edit it. Check `git status` after each commit.

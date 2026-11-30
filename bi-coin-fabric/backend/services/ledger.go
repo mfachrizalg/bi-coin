@@ -19,9 +19,9 @@ import (
 )
 
 const (
-	studyMonetaryChaincode = "rupiah-monetary"
-	studyControlsChaincode = "rupiah-controls"
-	studyPaymentsChaincode = "rupiah-payments"
+	monetaryChaincode = "rupiah-monetary"
+	controlsChaincode = "rupiah-controls"
+	paymentsChaincode = "rupiah-payments"
 )
 
 type FabricContract interface {
@@ -29,31 +29,31 @@ type FabricContract interface {
 	EvaluateTransaction(name string, args ...string) ([]byte, error)
 }
 
-type StudyLedgerService struct {
-	identities map[string]config.FabricStudyIdentity
+type LedgerService struct {
+	identities map[string]config.FabricIdentity
 	contracts  map[string]map[string]FabricContract
 	networks   map[string]*client.Network
 	closers    []func() error
 }
 
-func NewStudyLedgerService(cfg *config.Config) (*StudyLedgerService, error) {
-	if strings.TrimSpace(cfg.FabricStudyIdentitiesJSON) == "" {
+func NewLedgerService(cfg *config.Config) (*LedgerService, error) {
+	if strings.TrimSpace(cfg.FabricIdentitiesJSON) == "" {
 		return nil, nil
 	}
-	identities, err := cfg.ParseFabricStudyIdentities()
+	identities, err := cfg.ParseFabricIdentities()
 	if err != nil {
 		return nil, err
 	}
-	service := &StudyLedgerService{
+	service := &LedgerService{
 		identities: identities,
 		contracts:  make(map[string]map[string]FabricContract, len(identities)),
 		networks:   make(map[string]*client.Network, len(identities)),
 	}
-	for username, studyIdentity := range identities {
-		network, contracts, closeFn, err := connectStudyContracts(studyIdentity, cfg.StudyChannelName)
+	for username, fabricIdentity := range identities {
+		network, contracts, closeFn, err := connectContracts(fabricIdentity, cfg.ChannelName)
 		if err != nil {
 			_ = service.Close()
-			return nil, fmt.Errorf("study identity %s: %w", username, err)
+			return nil, fmt.Errorf("Fabric identity %s: %w", username, err)
 		}
 		service.contracts[username] = contracts
 		service.networks[username] = network
@@ -62,14 +62,14 @@ func NewStudyLedgerService(cfg *config.Config) (*StudyLedgerService, error) {
 	return service, nil
 }
 
-func connectStudyContracts(studyIdentity config.FabricStudyIdentity, channelName string) (*client.Network, map[string]FabricContract, func() error, error) {
+func connectContracts(fabricIdentity config.FabricIdentity, channelName string) (*client.Network, map[string]FabricContract, func() error, error) {
 	gatewayConfig := config.FabricGateway{
-		MSPID:        studyIdentity.MSPID,
-		PeerEndpoint: studyIdentity.PeerEndpoint,
-		GatewayPeer:  studyIdentity.GatewayPeer,
-		CertPath:     studyIdentity.CertPath,
-		KeyPath:      studyIdentity.KeyPath,
-		TLSCertPath:  studyIdentity.TLSCertPath,
+		MSPID:        fabricIdentity.MSPID,
+		PeerEndpoint: fabricIdentity.PeerEndpoint,
+		GatewayPeer:  fabricIdentity.GatewayPeer,
+		CertPath:     fabricIdentity.CertPath,
+		KeyPath:      fabricIdentity.KeyPath,
+		TLSCertPath:  fabricIdentity.TLSCertPath,
 	}
 	creds, err := credentials.NewClientTLSFromFile(gatewayConfig.TLSCertPath, gatewayTLSServerName(gatewayConfig.GatewayPeer))
 	if err != nil {
@@ -84,7 +84,7 @@ func connectStudyContracts(studyIdentity config.FabricStudyIdentity, channelName
 		_ = clientConn.Close()
 		return nil, nil, nil, fmt.Errorf("identity: %w", err)
 	}
-	sign, err := loadStudySigner(gatewayConfig.KeyPath)
+	sign, err := loadSigner(gatewayConfig.KeyPath)
 	if err != nil {
 		_ = clientConn.Close()
 		return nil, nil, nil, fmt.Errorf("signer: %w", err)
@@ -96,9 +96,9 @@ func connectStudyContracts(studyIdentity config.FabricStudyIdentity, channelName
 	}
 	network := gw.GetNetwork(channelName)
 	contracts := map[string]FabricContract{
-		studyMonetaryChaincode: network.GetContract(studyMonetaryChaincode),
-		studyControlsChaincode: network.GetContract(studyControlsChaincode),
-		studyPaymentsChaincode: network.GetContract(studyPaymentsChaincode),
+		monetaryChaincode: network.GetContract(monetaryChaincode),
+		controlsChaincode: network.GetContract(controlsChaincode),
+		paymentsChaincode: network.GetContract(paymentsChaincode),
 	}
 	return network, contracts, func() error {
 		gw.Close()
@@ -106,7 +106,7 @@ func connectStudyContracts(studyIdentity config.FabricStudyIdentity, channelName
 	}, nil
 }
 
-func loadStudySigner(keyPath string) (identity.Sign, error) {
+func loadSigner(keyPath string) (identity.Sign, error) {
 	keyPEM, err := os.ReadFile(keyPath)
 	if err != nil {
 		return nil, fmt.Errorf("read key: %w", err)
@@ -136,20 +136,20 @@ func loadStudySigner(keyPath string) (identity.Sign, error) {
 	return identity.NewPrivateKeySign(signer)
 }
 
-func (s *StudyLedgerService) IdentityMSP(username string) (string, error) {
+func (s *LedgerService) IdentityMSP(username string) (string, error) {
 	identity, ok := s.identities[username]
 	if !ok {
-		return "", Forbidden("study Fabric identity is not configured")
+		return "", Forbidden("Fabric identity is not configured")
 	}
 	return identity.MSPID, nil
 }
 
-func (s *StudyLedgerService) Submit(username string, expectedMSP string, chaincode string, transaction string, args ...string) ([]byte, error) {
+func (s *LedgerService) Submit(username string, expectedMSP string, chaincode string, transaction string, args ...string) ([]byte, error) {
 	return s.SubmitWithTransient(username, expectedMSP, chaincode, transaction, nil, args...)
 }
 
 // SubmitWithTransient sends CDD contents in the transient map, so they stay out of the proposal arguments (D8).
-func (s *StudyLedgerService) SubmitWithTransient(username string, expectedMSP string, chaincode string, transaction string, transient map[string][]byte, args ...string) ([]byte, error) {
+func (s *LedgerService) SubmitWithTransient(username string, expectedMSP string, chaincode string, transaction string, transient map[string][]byte, args ...string) ([]byte, error) {
 	contract, err := s.resolveContract(username, expectedMSP, chaincode)
 	if err != nil {
 		return nil, err
@@ -160,13 +160,13 @@ func (s *StudyLedgerService) SubmitWithTransient(username string, expectedMSP st
 	}
 	result, err := contract.Submit(transaction, options...)
 	if err != nil {
-		return nil, Internal("study ledger transaction failed", err)
+		return nil, ledgerError("ledger transaction failed", err)
 	}
 	return result, nil
 }
 
 // UsernameForMSP returns the first configured identity of an organization by username, so the choice is stable.
-func (s *StudyLedgerService) UsernameForMSP(mspID string) (string, bool) {
+func (s *LedgerService) UsernameForMSP(mspID string) (string, bool) {
 	var usernames []string
 	for username, identity := range s.identities {
 		if identity.MSPID == mspID {
@@ -182,46 +182,46 @@ func (s *StudyLedgerService) UsernameForMSP(mspID string) (string, bool) {
 
 // ChaincodeEvents streams the committed events of one chaincode through the identity's gateway connection.
 // The channel closes when the stream ends or ctx is cancelled.
-func (s *StudyLedgerService) ChaincodeEvents(ctx context.Context, username string, chaincode string, options ...client.ChaincodeEventsOption) (<-chan *client.ChaincodeEvent, error) {
+func (s *LedgerService) ChaincodeEvents(ctx context.Context, username string, chaincode string, options ...client.ChaincodeEventsOption) (<-chan *client.ChaincodeEvent, error) {
 	network := s.networks[username]
 	if network == nil {
-		return nil, Forbidden("study Fabric identity is not configured")
+		return nil, Forbidden("Fabric identity is not configured")
 	}
 	return network.ChaincodeEvents(ctx, chaincode, options...)
 }
 
-func (s *StudyLedgerService) Evaluate(username string, expectedMSP string, chaincode string, transaction string, args ...string) ([]byte, error) {
+func (s *LedgerService) Evaluate(username string, expectedMSP string, chaincode string, transaction string, args ...string) ([]byte, error) {
 	contract, err := s.resolveContract(username, expectedMSP, chaincode)
 	if err != nil {
 		return nil, err
 	}
 	result, err := contract.EvaluateTransaction(transaction, args...)
 	if err != nil {
-		return nil, Internal("study ledger query failed", err)
+		return nil, ledgerError("ledger query failed", err)
 	}
 	return result, nil
 }
 
-func (s *StudyLedgerService) resolveContract(username string, expectedMSP string, chaincode string) (FabricContract, error) {
+func (s *LedgerService) resolveContract(username string, expectedMSP string, chaincode string) (FabricContract, error) {
 	if s == nil {
-		return nil, Internal("study ledger is not configured", nil)
+		return nil, Internal("ledger is not configured", nil)
 	}
 	identity, ok := s.identities[username]
 	if !ok {
-		return nil, Forbidden("study Fabric identity is not configured")
+		return nil, Forbidden("Fabric identity is not configured")
 	}
 	if identity.MSPID != expectedMSP {
-		return nil, Forbidden("study Fabric identity does not match the required organization")
+		return nil, Forbidden("Fabric identity does not match the required organization")
 	}
 	byChaincode := s.contracts[username]
 	contract := byChaincode[chaincode]
 	if contract == nil {
-		return nil, Internal("study chaincode is not configured", nil)
+		return nil, Internal("chaincode is not configured", nil)
 	}
 	return contract, nil
 }
 
-func (s *StudyLedgerService) Close() error {
+func (s *LedgerService) Close() error {
 	if s == nil {
 		return nil
 	}

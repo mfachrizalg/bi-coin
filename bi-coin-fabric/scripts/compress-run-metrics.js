@@ -4,10 +4,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
 
-const studyDirectory = process.argv[2];
-if (!studyDirectory) throw new Error('usage: node scripts/compress-study-metrics.js <study-directory>');
+const runDirectory = process.argv[2];
+if (!runDirectory) throw new Error('usage: node scripts/compress-run-metrics.js <run-directory>');
 
-const root = path.resolve(studyDirectory);
+const root = path.resolve(runDirectory);
 const metadataPath = path.join(root, 'metadata.json');
 const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
 let compressed = 0;

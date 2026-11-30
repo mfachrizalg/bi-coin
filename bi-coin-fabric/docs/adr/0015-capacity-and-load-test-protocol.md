@@ -8,7 +8,7 @@ Accepted (2026-10-26). Supersedes the pass rule of the 2026-10-15 compliance pro
 
 ## Context
 
-RQ2 asks for the behaviour of the study network under increasing load. The protocol of 2026-10-15 found only a capacity boundary, and its pass rule failed correct rounds:
+RQ2 asks for the behaviour of the bi-coin network under increasing load. The protocol of 2026-10-15 found only a capacity boundary, and its pass rule failed correct rounds:
 
 - Its drain test required the last commit to land within D/9 of the window end. With a 2 s orderer `BatchTimeout` and 10 s probes, a fully verified round at 64 TPS (641 of 641 verified, drain 2.08 s) was rejected. In the 14 Oct run all 238 fully verified write rounds were classified by drain alone, so the reported write ceilings (0.18–4.75 TPS) describe the rule, not the ledger.
 - It produced one point per workload and no load curve, so the knee and breakdown were not measured.

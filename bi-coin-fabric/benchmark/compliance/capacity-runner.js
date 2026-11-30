@@ -21,7 +21,7 @@ function selectScenarios(scenarios, filter) {
 }
 
 // The fixed ladder: every level is one Caliper launch at an absolute rate, in ascending order, with no search or retry.
-async function runCapacityStudy({ projectRoot, resultDirectory, stamp, fixtureIds, startAPI, networkConfigPath, identityMapPath, preflightOnly = false, scenarioFilter, ladder = catalog.protocol.ladder, deps = {} }) {
+async function runCapacityEvaluation({ projectRoot, resultDirectory, stamp, fixtureIds, startAPI, networkConfigPath, identityMapPath, preflightOnly = false, scenarioFilter, ladder = catalog.protocol.ladder, deps = {} }) {
     const { openCommitBarrier = defaultOpenCommitBarrier, prepareFixturePool = defaultPrepareFixturePool, runCaliperRounds = defaultRunCaliperRounds } = deps;
     const rates = ladder.rates_ops_per_second;
     const durationSeconds = ladder.duration_seconds;
@@ -324,4 +324,4 @@ function readJSON(file, fallback) {
     }
 }
 
-module.exports = { runCapacityStudy, classifyRound, selectScenarios, summarizeLevel };
+module.exports = { runCapacityEvaluation, classifyRound, selectScenarios, summarizeLevel };

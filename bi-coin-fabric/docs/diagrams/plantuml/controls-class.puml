@@ -1,4 +1,4 @@
-@startuml controls-study-class
+@startuml controls-class
 title Diagram Kelas Studi Kontrol Rupiah Digital
 left to right direction
 skinparam monochrome true
@@ -11,8 +11,8 @@ skinparam classAttributeIconSize 0
 skinparam linetype ortho
 hide empty members
 
-class StudyHandler <<backend handler>> {
-  -svc: StudyLedgerService
+class LedgerHandler <<backend handler>> {
+  -svc: LedgerService
   +Identity()
   +CreateSubject()
   +Transfer()
@@ -30,7 +30,7 @@ class TransferMonitor <<backend service>> {
   -checkReceiver()
 }
 
-class StudyLedgerService <<backend service>> {
+class LedgerService <<backend service>> {
   -identities
   -contracts
   +IdentityMSP()
@@ -43,7 +43,7 @@ interface FabricContract {
   +EvaluateTransaction()
 }
 
-class FabricStudyIdentity <<per-user configuration>> {
+class FabricIdentity <<per-user configuration>> {
   +Username
   +MSPID
   +PeerEndpoint
@@ -83,10 +83,10 @@ class MonetaryContract <<rupiah-monetary>> {
   +RedeemReserve()
 }
 
-StudyHandler --> StudyLedgerService
-TransferMonitor --> StudyLedgerService
-StudyLedgerService o-- FabricStudyIdentity
-StudyLedgerService --> FabricContract
+LedgerHandler --> LedgerService
+TransferMonitor --> LedgerService
+LedgerService o-- FabricIdentity
+LedgerService --> FabricContract
 FabricContract ..> ControlsContract
 FabricContract ..> PaymentsContract
 FabricContract ..> MonetaryContract

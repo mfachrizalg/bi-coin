@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 
-function readStudyEnv(file) {
+function readNetworkEnv(file) {
     return Object.fromEntries(fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean).map(line => {
         const index = line.indexOf('=');
         return [line.slice(0, index), line.slice(index + 1)];
@@ -48,17 +48,17 @@ function identityFiles(projectRoot, organization, username) {
 }
 
 function createApiConfig(projectRoot, stamp) {
-    const studyEnv = readStudyEnv(path.join(projectRoot, 'network/.env.study'));
+    const networkEnv = readNetworkEnv(path.join(projectRoot, 'network/.env.network'));
     const suffix = crypto.createHash('sha256').update(stamp).digest('hex').slice(0, 10);
     const password = crypto.createHash('sha256').update(`compliance:${stamp}`).digest('hex');
     const principals = [
         { key: 'authenticated', role: 'authenticated', msp: 'EndUserMSP', cert: 'User3' },
         { key: 'kyc_verified', role: 'kyc_verified', msp: 'EndUserMSP', cert: 'User1' },
-        { key: 'retail_bank', role: 'retail_bank', msp: 'DistributorMSP', cert: 'Admin' },
+        { key: 'distributor', role: 'distributor', msp: 'DistributorMSP', cert: 'Admin' },
         { key: 'bank_indonesia', role: 'bank_indonesia', msp: 'CentralBankMSP', cert: 'Admin' },
         { key: 'auditor', role: 'auditor', msp: 'ValidatorMSP', cert: 'Admin' },
-        { key: 'reviewer', role: 'retail_bank', msp: 'DistributorMSP', cert: 'User1' },
-        { key: 'compliance', role: 'retail_bank', msp: 'DistributorMSP', cert: 'User3' },
+        { key: 'reviewer', role: 'distributor', msp: 'DistributorMSP', cert: 'User1' },
+        { key: 'compliance', role: 'distributor', msp: 'DistributorMSP', cert: 'User3' },
         { key: 'retail_two', role: 'kyc_verified', msp: 'EndUserMSP', cert: 'User5' },
     ];
     const sharedIdentities = new Set();
@@ -87,7 +87,7 @@ function createApiConfig(projectRoot, stamp) {
             roleUsers[principal.role] ||= { username, password };
         }
     }
-    const databaseURL = `postgresql://${studyEnv.POSTGRES_USER}:${studyEnv.POSTGRES_PASSWORD}@127.0.0.1:15432/${studyEnv.POSTGRES_DB}?sslmode=disable`;
+    const databaseURL = `postgresql://${networkEnv.POSTGRES_USER}:${networkEnv.POSTGRES_PASSWORD}@127.0.0.1:15432/${networkEnv.POSTGRES_DB}?sslmode=disable`;
     const env = {
         ...process.env,
         PORT: process.env.COMPLIANCE_API_PORT || '18080',

@@ -10,7 +10,7 @@ ADR 0016 limited the prototype to CDD and removed the risk level. After that dec
 
 The prototype's Distributor is a non-bank PJSP. The governing text is Bank Indonesia's "Pedoman Prinsip Mengenal Pengguna Jasa (CDD) bagi PJSP Selain Bank dan KUPVA BB" (2023), kept in `.raw/papers/pedoman-prinsip-mengenal-pengguna-jasa-cdd-pjsp-selain-bank-dan-kupvabb.md`. Line numbers below refer to that markdown copy. The Pedoman allows simplified CDD for a low-risk product with a limited balance (lines 2672–2674).
 
-The study is research work. It does not implement AML/CFT detection. Evidence gathering therefore cannot be automated, and the question is which part of CDD the ledger can still enforce.
+The prototype is research work. It does not implement AML/CFT detection. Evidence gathering therefore cannot be automated, and the question is which part of CDD the ledger can still enforce.
 
 ## Decision
 
@@ -56,7 +56,7 @@ The tier-level citations above cover the new controls. They are not assigned art
 
 ## Consequences
 
-- Records written before this decision lack the new fields. The study network is reset with a backup (ADR 0011) and not migrated. Earlier compliance results are not comparable with runs under this ADR.
+- Records written before this decision lack the new fields. The bi-coin network is reset with a backup (ADR 0011) and not migrated. Earlier compliance results are not comparable with runs under this ADR.
 - Controls is redeployed with a higher sequence. Payments needs no code change for this decision. Bank Indonesia must set the ceilings before any Subject can be approved.
 - The refusal text stays `transfer not permitted` (ADR 0019). A payer learns only that the transfer is not permitted.
 - Not modelled, and listed as Batasan: Dukcapil verification, automated DTTOT matching, signature, beneficial-owner identification, a risk model, Standard CDD and EDD, sending LTKM to PPATK, leftover funds after closure, handover to BHP, the 5-year purge (ADR 0018), and the monthly incoming cap.

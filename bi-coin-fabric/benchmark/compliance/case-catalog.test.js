@@ -9,7 +9,7 @@ const { LEDGER_SCENARIO_IDS } = require('../../scripts/smoke-test');
 const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, 'case-catalog.json'), 'utf8'));
 const roles = catalog.application_roles;
 
-test('catalog covers every public study transaction and route role cell', () => {
+test('catalog covers every public ledger transaction and route role cell', () => {
     const methods = catalog.contract_methods;
     const methodKeys = methods.map(item => `${item.chaincode}.${item.method}`);
     assert.equal(methods.length, 40);
@@ -36,11 +36,11 @@ test('catalog covers every public study transaction and route role cell', () => 
         assert.deepEqual(expected, actual, `${chaincode} catalog must match exported contract methods`);
     }
 
-    const handlerSource = fs.readFileSync(path.resolve(__dirname, '../../backend/handlers/study_handlers.go'), 'utf8');
+    const handlerSource = fs.readFileSync(path.resolve(__dirname, '../../backend/handlers/ledger_handlers.go'), 'utf8');
     const actualRoutes = [...handlerSource.matchAll(/HandleFunc\("([^"]+)",\s*h\.\w+\)\.Methods\("(GET|POST|PUT|DELETE)"\)/g)]
         .map(match => `${match[2]} ${match[1]}`).sort();
     const expectedRoutes = catalog.api_routes.map(route => `${route.method} ${route.path}`).sort();
-    assert.deepEqual(expectedRoutes, actualRoutes, 'API catalog must match registered study routes');
+    assert.deepEqual(expectedRoutes, actualRoutes, 'API catalog must match registered ledger routes');
 });
 
 test('performance catalog is the one CDD-gated transfer workload (ADR 0022)', () => {

@@ -10,7 +10,7 @@ web
 
 Primary and only design audience: thesis examiners (penguji) at the DTETI FT UGM undergraduate defense. They watch a guided, projected demonstration of the frontend. Their job in a short session: confirm that each thesis requirement either works on screen or is backed by a captured measurement, and see clearly what the prototype does not cover.
 
-The five in-product roles (Central Bank, Wholesale Bank, Retail Bank, Auditor, End User) follow the organization architecture. Both bank roles sit in the Distributor organization. They are demonstration roles, not real users. Each role is entered by explicit sign-in and sign-out. The examiner must never read a role switch as a change of real user.
+The in-product roles (Bank Indonesia, Distributor, Auditor, Retail Customer) follow the organization architecture. The KYC reviewer and the compliance officer both sign in as the Distributor role. They are demonstration roles, not real users. Each role is entered by explicit sign-in and sign-out. The examiner must never read a role switch as a change of real user.
 
 ## Product Purpose
 
@@ -25,15 +25,15 @@ A working prototype on a permissioned four-organization Hyperledger Fabric netwo
 ## Operating Context
 
 - Local stack: `./start.sh` starts the Fabric network and chaincode, PostgreSQL, the Go API on port 8080, and the Vite frontend on port 5173, which proxies `/api`.
-- One bundle, two shells: institutional (Central Bank, Wholesale Bank, Retail Bank, Auditor) and retail (End User). Hash routes, no router dependency (`docs/adr/0004-frontend-experience-boundaries.md`).
-- The guided demonstration lives in `frontend/src/pages/StudyConsole.tsx`. Role handoffs are real: each change of role requires sign-out and sign-in.
+- One bundle, two shells: institutional (Bank Indonesia, Distributor, Auditor) and retail (Retail Customer). Hash routes, no router dependency (`docs/adr/0004-frontend-experience-boundaries.md`).
+- The guided demonstration lives in `frontend/src/pages/Workspace.tsx`. Role handoffs are real: each change of role requires sign-out and sign-in.
 - Desktop-first, projected during the defense. Mobile reflow is secondary.
 
 ## Capabilities and Constraints
 
 - Thesis flows are primary: participant lifecycle, Issuance, subject onboarding and approval, Conversion, Wallet funding, retail transfer, Restriction and release, and Supervision.
 - Subject onboarding and subject approval are KYC. KYC is implementation-only and not a thesis acceptance criterion (`docs/adr/0003-thesis-and-prototype-feature-boundaries.md`). These screens stay demonstrable and carry a visible "outside thesis acceptance" label.
-- Monetary flow: Central Bank Issuance of w-Rupiah Digital into a Distributor reserve, then Conversion into the Retail Bank's Retail float as r-Rupiah Digital, then Wallet funding into an End User Wallet, then retail transfer.
+- Monetary flow: Bank Indonesia Issuance of w-Rupiah Digital into a Distributor reserve, then Conversion into the Distributor's Retail float as r-Rupiah Digital, then Wallet funding into a Retail Customer Wallet, then retail transfer.
 - Vocabulary is binding (see Vocabulary below).
 - Frontend role gates control navigation only. Backend middleware and chaincode are the authorization boundaries. The UI must not imply otherwise.
 - Money is an integer rupiah string across the API. Sensitive operations follow review, submit, receipt, with duplicate-submit protection and stable idempotency keys.
@@ -42,11 +42,11 @@ A working prototype on a permissioned four-organization Hyperledger Fabric netwo
 
 Every heading, label, and button uses `CONTEXT.md` terms. Known gaps in the current UI:
 
-- Role labels: Central Bank, Wholesale Bank, Retail Bank, Auditor, End User. Replace the current labels "Bank Indonesia", "Participant", "Retail Customer", and "Merchant" as role labels.
+- Role labels: Bank Indonesia, Distributor, Auditor, Retail Customer.
 - "Mint" becomes Issuance.
 - "Redeem reserve" becomes Redemption.
 - Restriction, not Freeze. "Freeze" is a legacy term and must not appear.
-- A tab's navigation label and its heading use one name. Today "Pay" and "Transfer" differ.
+- A tab's navigation label and its heading use one name, for example "Pay".
 - "DTTOT" is expanded on screen and shown as a Restriction reason. It is not a screening result.
 
 Thesis requirement codes (FR-01 to NFR-05) never appear on screen. Requirements are named by their title.
@@ -60,8 +60,8 @@ The thesis defines ten requirements. The table is for maintainers. The UI shows 
 | Participant lifecycle | FR-01 | Registration, approval, restriction, lifting, and termination of participants by role | Partial: termination not tested |
 | Issuance and interbank transfer | FR-02 | Issuance by the Central Bank directly into Distributor reserves; Interbank transfer between reserves; Conversion and Wallet funding to retail | Limited: issue and convert-to-retail workloads in performance run |
 | Transfer authorization | FR-03 | Reject unauthorized, restricted, invalid, or over-balance transfers; atomic balance update | Integration test, run-20261014-01 |
-| Reconciliation and monitoring | FR-04 | Reconciliation reports, metrics, transaction history, and supervision events for authorized roles | Partial: not tested on study network |
-| API role separation | FR-05 | Access separation on the backend API for public, authenticated, Wholesale Bank, Retail Bank, End User, and Auditor | Role-route matrix, run-20261014-01 |
+| Reconciliation and monitoring | FR-04 | Reconciliation reports, metrics, transaction history, and supervision events for authorized roles | Partial: not tested on the bi-coin network |
+| API role separation | FR-05 | Access separation on the backend API for public, authenticated, Distributor, Retail Customer, and Auditor | Role-route matrix, run-20261014-01 |
 | Permissioned Fabric network | NFR-01 | Permissioned network with organization endorsement policies on the channel | Architecture and network inspection |
 | Audit traceability | NFR-02 | Audit records, supervision events, and transaction history traceable to participants | Partial: unit tests not in run artifact |
 | Layer separation | NFR-03 | Client, API, off-chain database, and chaincode separated for modular access control | Architecture and config inspection |

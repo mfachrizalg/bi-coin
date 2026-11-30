@@ -14,25 +14,25 @@ The frontend development server proxies /api to port 8080 and removes that prefi
 
 ## Route ownership
 
-The route groups below are registered in handlers/handlers.go and handlers/study_handlers.go; confirm exact methods and middleware there before changing access.
+The route groups below are registered in handlers/handlers.go and handlers/ledger_handlers.go; confirm exact methods and middleware there before changing access.
 
 | Capability | Route family | Main role boundary |
 |---|---|---|
 | Health and session | /health, /auth/login, /auth/me | Health and login are entry points; /auth/me returns the authenticated principal |
 | Identity and subject intake | GET /identities/me, POST /subjects (multipart: form fields including `address`, `birth_place`, and `birth_date`, and a PNG or JPEG `document`; category `retail` only; returns the server-generated `subject_id`) | Authenticated and KYC-verified roles |
 | Retail wallets and transfers | POST /customer-wallets, GET /customer-wallets/{subject_id}/balance, POST /retail-transfers | KYC-verified role |
-| Retail bank operations | POST /conversions, POST /wallet-fundings; POST /subjects/{subject_id}/endorsement-policies, /reviews, /decisions, /verifications, /updates (multipart), /closures, /low-risk-revocations, /restrictions, /restriction-release-requests, /restriction-release-decisions; PUT /subjects/{subject_id}/limits; POST /monitoring-alerts/{alert_id}/confirmations | Retail Bank role (`retail_bank`) |
+| Distributor operations | POST /conversions, POST /wallet-fundings; POST /subjects/{subject_id}/endorsement-policies, /reviews, /decisions, /verifications, /updates (multipart), /closures, /low-risk-revocations, /restrictions, /restriction-release-requests, /restriction-release-decisions; PUT /subjects/{subject_id}/limits; POST /monitoring-alerts/{alert_id}/confirmations | Distributor role (`distributor`) |
 | Staff, distributor, and issuance operations | POST /staff, POST /staff/{client_id}/endorsement-policies, PUT /staff/{client_id}/role, POST /monetary-initializations, POST /distributors, POST /issuances, POST /reserve-redemptions, PUT /cdd-ceilings | Bank Indonesia (`bank_indonesia`) |
-| Supply, reserve, and float reads | GET /supply/wholesale, GET /supply/retail, GET /supply/total, GET /distributors/{distributor_id}/reserve, GET /distributors/{distributor_id}/float, GET /distributors/{distributor_id} | Retail Bank role, Bank Indonesia, and Auditor (`auditor`) |
-| Subject read | GET /subjects/{subject_id} | Retail Bank role, Bank Indonesia, and Auditor (`auditor`) |
-| CDD Sederhana reads | GET /cdd-ceilings, GET /monitoring-alerts, GET /sederhana-register | Retail Bank role, Bank Indonesia, and Auditor (`auditor`) for ceilings and alerts; Bank Indonesia and Auditor for the register |
+| Supply, reserve, and float reads | GET /supply/wholesale, GET /supply/retail, GET /supply/total, GET /distributors/{distributor_id}/reserve, GET /distributors/{distributor_id}/float, GET /distributors/{distributor_id} | Distributor role, Bank Indonesia, and Auditor (`auditor`) |
+| Subject read | GET /subjects/{subject_id} | Distributor role, Bank Indonesia, and Auditor (`auditor`) |
+| CDD Sederhana reads | GET /cdd-ceilings, GET /monitoring-alerts, GET /sederhana-register | Distributor role, Bank Indonesia, and Auditor (`auditor`) for ceilings and alerts; Bank Indonesia and Auditor for the register |
 
 The role gate belongs on the server. Frontend role selection controls presentation only. Retail wallet ownership is checked against the authenticated subject on protected actions.
 
 ## Data and API contracts
 
 - config/ owns environment parsing and Fabric gateway configuration. Gateways are selected by the principal's custodian MSP; do not add a shared default signer.
-- services/study_ledger.go owns chaincode calls and business orchestration. Keep transaction names and argument order aligned with ../chaincode/controls, ../chaincode/monetary, and ../chaincode/payments.
+- services/ledger.go owns chaincode calls and business orchestration. Keep transaction names and argument order aligned with ../chaincode/controls, ../chaincode/monetary, and ../chaincode/payments.
 - services/ and models/ own PostgreSQL-backed application data, including authentication, off-chain KYC, and operation receipts.
 - handlers/ owns HTTP routing, request parsing, role grouping, and response writing. middleware/ owns authenticated role and subject context.
 - Keep public JSON models stable and follow the money parser/serializer used by existing models. Do not introduce JavaScript floating-point amounts or expose database records directly.
@@ -46,7 +46,7 @@ The root [AGENTS.md](../AGENTS.md) contains the full FR/NFR matrix and performan
 
 | Thesis item | Backend responsibility | Evidence |
 |---|---|---|
-| FR-01 | Route Bank Indonesia distributor registration, and distributor subject review and decision requests, to matching study ledger methods | handlers/request_validation_test.go; thesis Chapter 4 functional results |
+| FR-01 | Route Bank Indonesia distributor registration, and distributor subject review and decision requests, to matching ledger methods | handlers/request_validation_test.go; thesis Chapter 4 functional results |
 | FR-02 | Enforce Bank Indonesia route access and call monetary issuance methods | handlers/request_validation_test.go; thesis Chapter 4 issuance result |
 | FR-03 | Authenticate transfer requests, check retail ownership, and map transfer to chaincode | handlers/request_validation_test.go; thesis Chapter 4 transfer result |
 | FR-04 | Expose the permitted subject read (`GET /subjects/{subject_id}`) to institutional and Auditor roles | thesis Chapter 4 oversight result |
@@ -54,8 +54,27 @@ The root [AGENTS.md](../AGENTS.md) contains the full FR/NFR matrix and performan
 | NFR-02 | Persist off-chain KYC checks and audit events while linking ledger anchors | thesis Chapter 4 functional evidence; no backend test covers KYC storage |
 | NFR-03 | Keep REST, services, PostgreSQL, and Fabric Gateway as separate integration layers | main_test.go; thesis Chapter 3 architecture |
 
+## Hyperledger Fabric MCP (always)
+
+Any work that touches Hyperledger Fabric starts with the `fabric-bicoin-*` MCP tools (`fabric-bicoin-monetary`, `fabric-bicoin-controls`, `fabric-bicoin-payments`). Load their schemas with ToolSearch first. This covers:
+
+- chaincode
+- network scripts
+- channel or lifecycle
+- backend Gateway code
+- Fabric errors
+- benchmark Fabric behavior
+
+How to use them:
+
+- Health check: `list_channels`, `get_committed_chaincode`, `get_blockchain_info`.
+- Read state: `query_chaincode`.
+- Diagnose: `get_transaction_history`, `get_block_info`.
+- `invoke_chaincode` needs the user's explicit approval.
+- If the MCP reports "not connected", say that the network is down. Bring it up or state the limit. Never infer ledger state from files.
+
 ## Checks
 
-Run go test ./... from this directory. Relevant tests include handlers/routes_test.go, handlers/request_validation_test.go, services/auth_test.go, config/study_config_test.go, and main_test.go.
+Run go test ./... from this directory. Relevant tests include handlers/routes_test.go, handlers/request_validation_test.go, services/auth_test.go, config/ledger_config_test.go, and main_test.go.
 
 For cross-layer changes, also run the matching frontend and chaincode checks from the root guide. Consult [CONTEXT.md](../CONTEXT.md) for canonical domain terms and [docs/adr/](../docs/adr/) for public API, money, and trust boundaries.

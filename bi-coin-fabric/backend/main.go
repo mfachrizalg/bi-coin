@@ -49,19 +49,19 @@ func newHTTPServer(cfg *config.Config, authSvc *services.AuthService, store *ser
 	r.Use(limitRequestBody(cfg.MaxBodyBytes))
 
 	h.RegisterRoutes(r)
-	studySvc, err := services.NewStudyLedgerService(cfg)
+	ledgerSvc, err := services.NewLedgerService(cfg)
 	if err != nil {
-		log.Fatalf("study ledger service: %v", err)
+		log.Fatalf("ledger service: %v", err)
 	}
-	if studySvc != nil {
-		handlers.RegisterStudyRoutes(r, studySvc, store, cfg.DocumentStoreDir)
+	if ledgerSvc != nil {
+		handlers.RegisterLedgerRoutes(r, ledgerSvc, store, cfg.DocumentStoreDir)
 	}
 
 	docs := handlers.NewDocsHandler(handlers.DocsSpecs{
 		Public:        specPublic,
 		Authenticated: specAuthenticated,
 		KycVerified:   specKycVerified,
-		RetailBank:    specRetailBank,
+		Distributor:   specDistributor,
 		BankIndonesia: specBankIndonesia,
 		Merchant:      specMerchant,
 		Auditor:       specAuditor,
@@ -83,9 +83,9 @@ func newHTTPServer(cfg *config.Config, authSvc *services.AuthService, store *ser
 		WriteTimeout:      cfg.WriteTimeout,
 		IdleTimeout:       cfg.IdleTimeout,
 	}
-	if studySvc != nil {
+	if ledgerSvc != nil {
 		// The monitor is best effort: a missing identity or an unreachable event stream is logged and never stops the API.
-		if monitor, err := services.NewTransferMonitor(store, studySvc, services.MonitorThresholdsFromConfig(cfg)); err != nil {
+		if monitor, err := services.NewTransferMonitor(store, ledgerSvc, services.MonitorThresholdsFromConfig(cfg)); err != nil {
 			log.Printf("transfer monitor not started: %v", err)
 		} else {
 			monitorCtx, stopMonitor := context.WithCancel(context.Background())
@@ -93,8 +93,8 @@ func newHTTPServer(cfg *config.Config, authSvc *services.AuthService, store *ser
 			server.RegisterOnShutdown(stopMonitor)
 		}
 		server.RegisterOnShutdown(func() {
-			if err := studySvc.Close(); err != nil {
-				log.Printf("close study Fabric gateways: %v", err)
+			if err := ledgerSvc.Close(); err != nil {
+				log.Printf("close Fabric gateways: %v", err)
 			}
 		})
 	}

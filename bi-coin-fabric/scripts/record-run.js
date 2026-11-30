@@ -10,7 +10,7 @@ function option(name, fallback) {
 
 const metadataPath = process.argv[2];
 const action = process.argv[3];
-if (!metadataPath || !action) throw new Error('usage: node scripts/record-study-run.js <metadata.json> <init|append> [options]');
+if (!metadataPath || !action) throw new Error('usage: node scripts/record-run.js <metadata.json> <init|append> [options]');
 
 function writeMetadata(value) {
     const temporary = `${metadataPath}.tmp-${process.pid}`;
@@ -21,7 +21,7 @@ function writeMetadata(value) {
 if (action === 'init') {
     writeMetadata({
         schemaVersion: 1,
-        study: option('study', 'Digital Rupiah statistical benchmark'),
+        evaluation: option('evaluation', 'Digital Rupiah statistical benchmark'),
         durationSeconds: Number(option('duration', 120)),
         operationAmount: Number(option('operation-amount', 1000)),
         runs: [],

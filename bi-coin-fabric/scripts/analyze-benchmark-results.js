@@ -492,7 +492,8 @@ function analyze(resultDirectory) {
     ];
     const result = {
         schemaVersion: 1,
-        study: metadata.study || null,
+        // shortcut: archived stamps keep "study"; drop when no cited stamp predates this commit
+        evaluation: metadata.evaluation ?? metadata.study ?? null,
         definition: {
             durationSeconds: metadata.durationSeconds || 120,
             successThreshold: 0.99,

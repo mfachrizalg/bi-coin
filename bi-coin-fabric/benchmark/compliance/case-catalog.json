@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "study": "retail-rupiah-compliance",
+  "evaluation": "retail-rupiah-compliance",
   "network": {
     "channel": "bi-coin",
     "msps": ["CentralBankMSP", "DistributorMSP", "ValidatorMSP", "EndUserMSP"],
@@ -18,7 +18,7 @@
     "performance_method_count": 1,
     "performance_workload_count": 1
   },
-  "application_roles": ["public", "authenticated", "kyc_verified", "retail_bank", "bank_indonesia", "auditor"],
+  "application_roles": ["public", "authenticated", "kyc_verified", "distributor", "bank_indonesia", "auditor"],
   "contract_methods": [
     {"chaincode": "rupiah-controls", "method": "CreatePending", "cases": ["retail category", "merchant category refused", "business category refused", "duplicate subject", "unknown category", "empty subject identifier"]},
     {"chaincode": "rupiah-controls", "method": "ProtectSubject", "cases": ["protect pending subject", "unknown subject", "wrong MSP", "missing effective-control endorsement"]},
@@ -75,19 +75,19 @@
     {"method": "POST", "path": "/subjects", "roles": ["authenticated", "kyc_verified"], "json": true},
     {"method": "POST", "path": "/customer-wallets", "roles": ["kyc_verified"], "json": true},
     {"method": "POST", "path": "/retail-transfers", "roles": ["kyc_verified"], "json": true},
-    {"method": "POST", "path": "/conversions", "roles": ["retail_bank"], "json": true},
+    {"method": "POST", "path": "/conversions", "roles": ["distributor"], "json": true},
     {"method": "GET", "path": "/customer-wallets/{subject_id}/balance", "roles": ["kyc_verified"]},
-    {"method": "POST", "path": "/subjects/{subject_id}/endorsement-policies", "roles": ["retail_bank"]},
-    {"method": "POST", "path": "/subjects/{subject_id}/reviews", "roles": ["retail_bank"], "json": true},
-    {"method": "PUT", "path": "/subjects/{subject_id}/limits", "roles": ["retail_bank"], "json": true},
-    {"method": "POST", "path": "/subjects/{subject_id}/decisions", "roles": ["retail_bank"], "json": true},
-    {"method": "POST", "path": "/subjects/{subject_id}/verifications", "roles": ["retail_bank"], "json": true},
-    {"method": "POST", "path": "/subjects/{subject_id}/updates", "roles": ["retail_bank"], "json": true},
-    {"method": "POST", "path": "/subjects/{subject_id}/closures", "roles": ["retail_bank"], "json": true},
-    {"method": "POST", "path": "/subjects/{subject_id}/low-risk-revocations", "roles": ["retail_bank"]},
-    {"method": "POST", "path": "/subjects/{subject_id}/restrictions", "roles": ["retail_bank"], "json": true},
-    {"method": "POST", "path": "/subjects/{subject_id}/restriction-release-requests", "roles": ["retail_bank"], "json": true},
-    {"method": "POST", "path": "/subjects/{subject_id}/restriction-release-decisions", "roles": ["retail_bank"]},
+    {"method": "POST", "path": "/subjects/{subject_id}/endorsement-policies", "roles": ["distributor"]},
+    {"method": "POST", "path": "/subjects/{subject_id}/reviews", "roles": ["distributor"], "json": true},
+    {"method": "PUT", "path": "/subjects/{subject_id}/limits", "roles": ["distributor"], "json": true},
+    {"method": "POST", "path": "/subjects/{subject_id}/decisions", "roles": ["distributor"], "json": true},
+    {"method": "POST", "path": "/subjects/{subject_id}/verifications", "roles": ["distributor"], "json": true},
+    {"method": "POST", "path": "/subjects/{subject_id}/updates", "roles": ["distributor"], "json": true},
+    {"method": "POST", "path": "/subjects/{subject_id}/closures", "roles": ["distributor"], "json": true},
+    {"method": "POST", "path": "/subjects/{subject_id}/low-risk-revocations", "roles": ["distributor"]},
+    {"method": "POST", "path": "/subjects/{subject_id}/restrictions", "roles": ["distributor"], "json": true},
+    {"method": "POST", "path": "/subjects/{subject_id}/restriction-release-requests", "roles": ["distributor"], "json": true},
+    {"method": "POST", "path": "/subjects/{subject_id}/restriction-release-decisions", "roles": ["distributor"]},
     {"method": "POST", "path": "/staff", "roles": ["bank_indonesia"], "json": true},
     {"method": "POST", "path": "/staff/{client_id}/endorsement-policies", "roles": ["bank_indonesia"]},
     {"method": "PUT", "path": "/staff/{client_id}/role", "roles": ["bank_indonesia"], "json": true},
@@ -96,10 +96,10 @@
     {"method": "POST", "path": "/issuances", "roles": ["bank_indonesia"], "json": true},
     {"method": "POST", "path": "/reserve-redemptions", "roles": ["bank_indonesia"], "json": true},
     {"method": "PUT", "path": "/cdd-ceilings", "roles": ["bank_indonesia"], "json": true},
-    {"method": "GET", "path": "/cdd-ceilings", "roles": ["retail_bank", "bank_indonesia", "auditor"]},
+    {"method": "GET", "path": "/cdd-ceilings", "roles": ["distributor", "bank_indonesia", "auditor"]},
     {"method": "GET", "path": "/sederhana-register", "roles": ["bank_indonesia", "auditor"]},
-    {"method": "GET", "path": "/monitoring-alerts", "roles": ["retail_bank", "bank_indonesia", "auditor"]},
-    {"method": "POST", "path": "/monitoring-alerts/{alert_id}/confirmations", "roles": ["retail_bank"]},
+    {"method": "GET", "path": "/monitoring-alerts", "roles": ["distributor", "bank_indonesia", "auditor"]},
+    {"method": "POST", "path": "/monitoring-alerts/{alert_id}/confirmations", "roles": ["distributor"]},
 
 
 
@@ -107,15 +107,15 @@
 
 
 
-    {"method": "GET", "path": "/distributors/{distributor_id}", "roles": ["retail_bank", "bank_indonesia", "auditor"]},
+    {"method": "GET", "path": "/distributors/{distributor_id}", "roles": ["distributor", "bank_indonesia", "auditor"]},
 
-    {"method": "POST", "path": "/wallet-fundings", "roles": ["retail_bank"], "json": true},
-    {"method": "GET", "path": "/subjects/{subject_id}", "roles": ["retail_bank", "bank_indonesia", "auditor"]},
-    {"method": "GET", "path": "/supply/wholesale", "roles": ["retail_bank", "bank_indonesia", "auditor"]},
-    {"method": "GET", "path": "/supply/retail", "roles": ["retail_bank", "bank_indonesia", "auditor"]},
-    {"method": "GET", "path": "/supply/total", "roles": ["retail_bank", "bank_indonesia", "auditor"]},
-    {"method": "GET", "path": "/distributors/{distributor_id}/reserve", "roles": ["retail_bank", "bank_indonesia", "auditor"]},
-    {"method": "GET", "path": "/distributors/{distributor_id}/float", "roles": ["retail_bank", "bank_indonesia", "auditor"]}
+    {"method": "POST", "path": "/wallet-fundings", "roles": ["distributor"], "json": true},
+    {"method": "GET", "path": "/subjects/{subject_id}", "roles": ["distributor", "bank_indonesia", "auditor"]},
+    {"method": "GET", "path": "/supply/wholesale", "roles": ["distributor", "bank_indonesia", "auditor"]},
+    {"method": "GET", "path": "/supply/retail", "roles": ["distributor", "bank_indonesia", "auditor"]},
+    {"method": "GET", "path": "/supply/total", "roles": ["distributor", "bank_indonesia", "auditor"]},
+    {"method": "GET", "path": "/distributors/{distributor_id}/reserve", "roles": ["distributor", "bank_indonesia", "auditor"]},
+    {"method": "GET", "path": "/distributors/{distributor_id}/float", "roles": ["distributor", "bank_indonesia", "auditor"]}
   ],
   "performance_scenarios": [
     {"id":"transfer-retail","chaincode":"rupiah-payments","transaction":"Transfer","api":"POST /retail-transfers","family":"payments","actor":"kyc_verified","fixture_profile":"retail-transfer-pair","operation_kind":"write","variant":"retail-to-retail"}

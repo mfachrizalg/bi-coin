@@ -12,7 +12,7 @@ import (
 	"github.com/mfachrizalg/bi-coin-retail-cbdc/backend/services"
 )
 
-func studyRequest(method, path, body string, role middleware.Role) *http.Request {
+func newTestRequest(method, path, body string, role middleware.Role) *http.Request {
 	req := httptest.NewRequest(method, path, strings.NewReader(body))
 	ctx := context.WithValue(req.Context(), middleware.RoleKey, role)
 	ctx = context.WithValue(ctx, middleware.UsernameKey, "user")
@@ -21,15 +21,15 @@ func studyRequest(method, path, body string, role middleware.Role) *http.Request
 }
 
 func TestControlRoutesEnforceRoles(t *testing.T) {
-	router := newStudyTestRouter(&fakeLedger{}, &fakeStore{}, "")
+	router := newTestRouter(&fakeLedger{}, &fakeStore{}, "")
 
 	centralBank := []middleware.Role{middleware.RoleBankIndonesia}
-	retailBank := []middleware.Role{middleware.RoleRetailBank}
+	distributorRoles := []middleware.Role{middleware.RoleDistributor}
 	bankAndAuditor := []middleware.Role{middleware.RoleBankIndonesia, middleware.RoleAuditor}
 	signedIn := []middleware.Role{middleware.RoleAuthenticated, middleware.RoleKycVerified}
-	read := []middleware.Role{middleware.RoleRetailBank, middleware.RoleBankIndonesia, middleware.RoleAuditor}
+	read := []middleware.Role{middleware.RoleDistributor, middleware.RoleBankIndonesia, middleware.RoleAuditor}
 	allRoles := []middleware.Role{
-		middleware.RoleAuthenticated, middleware.RoleKycVerified, middleware.RoleRetailBank,
+		middleware.RoleAuthenticated, middleware.RoleKycVerified, middleware.RoleDistributor,
 		middleware.RoleBankIndonesia, middleware.RoleMerchant, middleware.RoleAuditor,
 	}
 	routes := []struct {
@@ -43,16 +43,16 @@ func TestControlRoutesEnforceRoles(t *testing.T) {
 		{"compliance.distributors.read", "GET", "/distributors/{distributor_id}", "/distributors/distributor-1", read},
 		{"compliance.subjects.create", "POST", "/subjects", "/subjects", signedIn},
 		{"compliance.retail-transfers.create", "POST", "/retail-transfers", "/retail-transfers", []middleware.Role{middleware.RoleKycVerified}},
-		{"compliance.subjects.reviews.create", "POST", "/subjects/{subject_id}/reviews", "/subjects/s1/reviews", retailBank},
-		{"compliance.subjects.verifications.create", "POST", "/subjects/{subject_id}/verifications", "/subjects/s1/verifications", retailBank},
-		{"compliance.subjects.updates.create", "POST", "/subjects/{subject_id}/updates", "/subjects/s1/updates", retailBank},
-		{"compliance.subjects.closures.create", "POST", "/subjects/{subject_id}/closures", "/subjects/s1/closures", retailBank},
-		{"compliance.subjects.low-risk-revocations.create", "POST", "/subjects/{subject_id}/low-risk-revocations", "/subjects/s1/low-risk-revocations", retailBank},
+		{"compliance.subjects.reviews.create", "POST", "/subjects/{subject_id}/reviews", "/subjects/s1/reviews", distributorRoles},
+		{"compliance.subjects.verifications.create", "POST", "/subjects/{subject_id}/verifications", "/subjects/s1/verifications", distributorRoles},
+		{"compliance.subjects.updates.create", "POST", "/subjects/{subject_id}/updates", "/subjects/s1/updates", distributorRoles},
+		{"compliance.subjects.closures.create", "POST", "/subjects/{subject_id}/closures", "/subjects/s1/closures", distributorRoles},
+		{"compliance.subjects.low-risk-revocations.create", "POST", "/subjects/{subject_id}/low-risk-revocations", "/subjects/s1/low-risk-revocations", distributorRoles},
 		{"compliance.cdd-ceilings.update", "PUT", "/cdd-ceilings", "/cdd-ceilings", centralBank},
 		{"compliance.cdd-ceilings.read", "GET", "/cdd-ceilings", "/cdd-ceilings", read},
 		{"compliance.sederhana-register.read", "GET", "/sederhana-register", "/sederhana-register", bankAndAuditor},
 		{"compliance.monitoring-alerts.read", "GET", "/monitoring-alerts", "/monitoring-alerts", read},
-		{"compliance.monitoring-alerts.confirmations.create", "POST", "/monitoring-alerts/{alert_id}/confirmations", "/monitoring-alerts/a1/confirmations", retailBank},
+		{"compliance.monitoring-alerts.confirmations.create", "POST", "/monitoring-alerts/{alert_id}/confirmations", "/monitoring-alerts/a1/confirmations", distributorRoles},
 	}
 	for _, route := range routes {
 		t.Run(route.name, func(t *testing.T) {
@@ -71,7 +71,7 @@ func TestControlRoutesEnforceRoles(t *testing.T) {
 					allowed = allowed || candidate == role
 				}
 				response := httptest.NewRecorder()
-				router.ServeHTTP(response, studyRequest(route.method, route.path, `{}`, role))
+				router.ServeHTTP(response, newTestRequest(route.method, route.path, `{}`, role))
 				denied := response.Code == http.StatusForbidden && strings.Contains(response.Body.String(), "insufficient permissions")
 				if denied == allowed || response.Code == http.StatusNotFound || response.Code == http.StatusMethodNotAllowed {
 					t.Fatalf("%s as %s: status %d body %s, allowed=%t", route.name, role, response.Code, response.Body.String(), allowed)
@@ -95,9 +95,9 @@ func TestControlRoutesEnforceRoles(t *testing.T) {
 
 func TestRegisterDistributorRequiresDistributorID(t *testing.T) {
 	router := mux.NewRouter()
-	RegisterStudyRoutes(router, &services.StudyLedgerService{}, nil, "")
+	RegisterLedgerRoutes(router, &services.LedgerService{}, nil, "")
 	response := httptest.NewRecorder()
-	router.ServeHTTP(response, studyRequest("POST", "/distributors", `{}`, middleware.RoleBankIndonesia))
+	router.ServeHTTP(response, newTestRequest("POST", "/distributors", `{}`, middleware.RoleBankIndonesia))
 	if response.Code != http.StatusUnprocessableEntity || !strings.Contains(response.Body.String(), "distributor_id") {
 		t.Fatalf("missing distributor_id: status %d body %s", response.Code, response.Body.String())
 	}

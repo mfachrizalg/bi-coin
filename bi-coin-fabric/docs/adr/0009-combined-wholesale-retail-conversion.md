@@ -6,7 +6,7 @@ Superseded by 0010
 
 ## Decision
 
-The compliance study models distributor reserves as wholesale holdings and customer wallets as retail holdings of the same Digital Rupiah supply. On-demand conversion and retail distribution happen atomically through `POST /conversions`; the reserve debit equals the wallet credit, so outstanding supply stays unchanged. The study does not model separate wholesale and retail token types or an intermediate retail reserve.
+The prototype models distributor reserves as wholesale holdings and customer wallets as retail holdings of the same Digital Rupiah supply. On-demand conversion and retail distribution happen atomically through `POST /conversions`; the reserve debit equals the wallet credit, so outstanding supply stays unchanged. The study does not model separate wholesale and retail token types or an intermediate retail reserve.
 
 ## Rationale
 

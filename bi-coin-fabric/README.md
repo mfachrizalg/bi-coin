@@ -29,7 +29,7 @@ Issuance credits a Distributor reserve and wholesale supply in one transaction. 
 |-----------|------|-------------|
 | `chaincode/` | Go | Hyperledger Fabric smart contract for Digital Rupiah |
 | `backend/` | Go | REST API gateway with Fabric Go SDK, JWT auth, and off-chain KYC store |
-| `frontend/` | React + TypeScript | Guided thesis demonstration console (`src/pages/StudyConsole.tsx`) for role-selected flows |
+| `frontend/` | React + TypeScript | Guided thesis demonstration console (`src/pages/Workspace.tsx`) for role-selected flows |
 | `scripts/` | Bash | Network setup, chaincode deployment, smoke tests |
 
 ## Quick Start

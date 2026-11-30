@@ -95,9 +95,9 @@ func transferEvent(id string, from string, to string, amount int64) *client.Chai
 // TestMonitorRaisesAlertsFromEvents needs the scratch database of TestStoreCDDSederhanaTables.
 func TestMonitorRaisesAlertsFromEvents(t *testing.T) {
 	store, ctx := openScratchStore(t)
-	ledger := &StudyLedgerService{
-		identities: map[string]config.FabricStudyIdentity{"officer": {MSPID: monitorMSP}},
-		contracts: map[string]map[string]FabricContract{"officer": {studyControlsChaincode: fakeContract{results: map[string]string{
+	ledger := &LedgerService{
+		identities: map[string]config.FabricIdentity{"officer": {MSPID: monitorMSP}},
+		contracts: map[string]map[string]FabricContract{"officer": {controlsChaincode: fakeContract{results: map[string]string{
 			"GetCddCeilings":       `{"unverified_holdings":2000000,"verified_holdings":20000000}`,
 			"GetSubject/payer":     `{"verified":false,"limits":{"per_transaction":1000000}}`,
 			"GetSubject/payee":     `{"verified":false,"limits":{"per_transaction":1000000}}`,
@@ -152,12 +152,12 @@ func TestMonitorRaisesAlertsFromEvents(t *testing.T) {
 }
 
 func TestNewTransferMonitorNeedsADistributorIdentity(t *testing.T) {
-	ledger := &StudyLedgerService{identities: map[string]config.FabricStudyIdentity{"bi": {MSPID: "CentralBankMSP"}}}
+	ledger := &LedgerService{identities: map[string]config.FabricIdentity{"bi": {MSPID: "CentralBankMSP"}}}
 	if _, err := NewTransferMonitor(nil, ledger, MonitorThresholds{}); err == nil {
 		t.Fatal("a ledger without a DistributorMSP identity must not start the monitor")
 	}
-	ledger.identities["zeta"] = config.FabricStudyIdentity{MSPID: monitorMSP}
-	ledger.identities["alpha"] = config.FabricStudyIdentity{MSPID: monitorMSP}
+	ledger.identities["zeta"] = config.FabricIdentity{MSPID: monitorMSP}
+	ledger.identities["alpha"] = config.FabricIdentity{MSPID: monitorMSP}
 	monitor, err := NewTransferMonitor(nil, ledger, MonitorThresholds{})
 	if err != nil || monitor.username != "alpha" {
 		t.Fatalf("monitor identity = %+v, %v; want the first username", monitor, err)

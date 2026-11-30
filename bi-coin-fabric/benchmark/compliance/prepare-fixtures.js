@@ -157,7 +157,7 @@ async function prepareAccessMatrixFixtures(api, subjectID, stamp) {
     const protectSubjectByRole = {};
     const releaseDecisionByRole = {};
     const revokeLowRiskByRole = {};
-    for (const role of ['retail_bank']) {
+    for (const role of ['distributor']) {
         protectSubjectByRole[role] = await onboardSubject(client, 'kyc_verified');
         releaseDecisionByRole[role] = await prepareSubject(client, 'kyc_verified', { active: true, restricted: true, releaseRequested: true });
         revokeLowRiskByRole[role] = await prepareSubject(client, 'kyc_verified', { active: true });

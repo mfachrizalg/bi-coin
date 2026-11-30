@@ -1,6 +1,6 @@
 # Frontend → compliance defense demo
 
-Status: draft. OQ1–OQ4 open. No code changed.
+Status: superseded by `.scratch/frontend-demo/spec.md` (2026-11-30). Kept as history.
 Source: plan `~/.claude/plans/check-if-bi-coin-fabric-frontend-already-squishy-backus.md`, corrected 2026-10-14.
 
 ## Context

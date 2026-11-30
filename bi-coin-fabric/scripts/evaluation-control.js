@@ -34,7 +34,7 @@ function scenarioKnee(operation, contention) {
     const testedRates = rows.map(row => Number(row.targetTps)).filter(Number.isFinite);
     if (!testedRates.length) throw new Error(`scenario pilot found no tested load: ${operation}/${contention}`);
     const fallback = Math.max(...testedRates);
-    console.error(`[study-control] no sustainable pilot load for ${operation}/${contention}; using highest tested pilot rate ${fallback} TPS for primary rates`);
+    console.error(`[evaluation-control] no sustainable pilot load for ${operation}/${contention}; using highest tested pilot rate ${fallback} TPS for primary rates`);
     return fallback;
 }
 
@@ -73,4 +73,4 @@ if (command === 'pilot-knee') console.log(pilotKnee());
 else if (command === 'calibration-rates') calibrationRates();
 else if (command === 'primary-rates') primaryRates();
 else if (command === 'selected-worker') selectedWorker();
-else throw new Error('usage: node scripts/study-control.js <pilot-knee|calibration-rates|primary-rates|selected-worker> <summary.json> [operation] [contention]');
+else throw new Error('usage: node scripts/evaluation-control.js <pilot-knee|calibration-rates|primary-rates|selected-worker> <summary.json> [operation] [contention]');

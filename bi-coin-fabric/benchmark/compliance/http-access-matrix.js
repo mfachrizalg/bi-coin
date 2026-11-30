@@ -118,8 +118,8 @@ async function runAccessMatrix({ baseURL, roleUsers, subjectID, apiFixtures = {}
                     } else if (route.path === '/subjects/{subject_id}/restriction-release-decisions') {
                         const stateAfter = await readSubjectState(baseURL, tokens.get(role), actionSubjectID);
                         const unchanged = JSON.stringify(stateBefore) === JSON.stringify(stateAfter);
-                        if (role === 'retail_bank') {
-                            const deniedWithoutMutation = response.status === 500 && unchanged;
+                        if (role === 'distributor') {
+                            const deniedWithoutMutation = [500, 422].includes(response.status) && unchanged;
                             actionExpected = 'staff-role denial leaves restriction unchanged';
                             actionClassification = deniedWithoutMutation ? 'pass' : 'violation';
                             actionStateEffect = deniedWithoutMutation ? 'expected-denial-state-unchanged' : 'denial-state-unverified';
@@ -133,7 +133,7 @@ async function runAccessMatrix({ baseURL, roleUsers, subjectID, apiFixtures = {}
                     } else if (route.path === '/subjects/{subject_id}/low-risk-revocations') {
                         const stateAfter = await readSubjectState(baseURL, tokens.get(role), actionSubjectID);
                         const unchanged = JSON.stringify(stateBefore) === JSON.stringify(stateAfter);
-                        const deniedWithoutMutation = response.status === 500 && unchanged;
+                        const deniedWithoutMutation = [500, 422].includes(response.status) && unchanged;
                         actionExpected = 'staff-role denial leaves the low-risk flag unchanged';
                         actionClassification = deniedWithoutMutation ? 'pass' : 'violation';
                         actionStateEffect = deniedWithoutMutation ? 'expected-denial-state-unchanged' : 'denial-state-unverified';
@@ -153,7 +153,7 @@ async function runAccessMatrix({ baseURL, roleUsers, subjectID, apiFixtures = {}
                         actionEvidence = { verification_status: verificationStatus };
                     } else if (route.path === '/monetary-initializations') {
                         const unchanged = apiFixtures.initializationReplayStateUnchanged === true;
-                        const duplicateDeniedWithoutMutation = response.status === 500 && unchanged;
+                        const duplicateDeniedWithoutMutation = [500, 422].includes(response.status) && unchanged;
                         actionExpected = 'duplicate initialization is denied without state change';
                         actionClassification = duplicateDeniedWithoutMutation ? 'pass' : 'violation';
                         actionStateEffect = duplicateDeniedWithoutMutation ? 'expected-denial-state-unchanged' : 'initialization-replay-unverified';

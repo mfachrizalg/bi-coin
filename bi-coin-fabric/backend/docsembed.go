@@ -11,8 +11,8 @@ var specAuthenticated []byte
 //go:embed docs/api/openapi-kyc_verified.json
 var specKycVerified []byte
 
-//go:embed docs/api/openapi-retail_bank.json
-var specRetailBank []byte
+//go:embed docs/api/openapi-distributor.json
+var specDistributor []byte
 
 //go:embed docs/api/openapi-bank_indonesia.json
 var specBankIndonesia []byte
