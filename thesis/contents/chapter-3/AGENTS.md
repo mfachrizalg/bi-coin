@@ -25,7 +25,7 @@ Shared rules, Bahasa policy, and the supervisor persona: `../../AGENTS.md`.
    - Pengembangan Sistem Blockchain bi-coin: installation, configuration, chaincode deploy, gateway, backend.
    - Pengujian Sistem Blockchain bi-coin: unit test, Caliper configuration, running Caliper, control experiments (`tab:uji-fungsional`, `tab:skenario`).
 
-Other labels: `tab:ch3-chaincode-fungsi`, `tab:lingkungan-uji`, `lst:routes`, `fig:ch3-study-controls`.
+Other labels: `tab:ch3-chaincode-fungsi`, `tab:lingkungan-uji`, `lst:routes`, `fig:ch3-controls`.
 
 ## Chapter rules
 
@@ -37,7 +37,7 @@ Code facts the chapter must match. Read them from the source, not from older spe
 - Caliper 0.6.0 with one worker. One performance workload (`transfer-retail`, all five CDD gates) in `bi-coin-fabric/benchmark/compliance/case-catalog.json`. Fixed ladder 10, 25, 50, 75, 100 ops/s, 60 s per level, ascending, one Caliper launch per level, pool built once before level 1, one evidence repeat (spread not measured), labels no-loss, client-bound, loss, drain reported and not a gate, commit barrier for test-data preparation. Follows ADR 0022 and ADR 0023, which supersede ADR 0015 and ADR 0021. `tab:lingkungan-uji` is the configuration disclosure table, with TBD for host facts the run records.
 - Metrics need a formula or an explicit start and end point. Ch4 refers back to these definitions.
 - Do not include Caliper results. Ch4 holds them.
-- Never copy `network/.env.study` values into the thesis or appendix. It holds plaintext credentials.
+- Never copy `network/.env.network` values into the thesis or appendix. It holds plaintext credentials.
 
 ## Writing guideline
 
@@ -76,6 +76,6 @@ From `thesis_deren.pdf` (Bab III) and `thesis_grandiv.pdf` (Bab III, §3.2–3.4
 
 - Cite only keys in `references.bib`. Never invent one.
 - Chaincode and API names come from the source. No `CreateWallet`, `QueryWallet`, or `QueryTransactionHistory`; those do not exist.
-- Diagrams: TikZ sources sit in this chapter; `fig:ch3-study-controls` is adapted from `bi-coin-fabric/docs/diagrams/latex/`. Cite the source.
+- Diagrams: TikZ sources sit in this chapter; `fig:ch3-controls` is adapted from `bi-coin-fabric/docs/diagrams/latex/`. Cite the source.
 - Cross-chapter references use the "Bab II" or "Bab IV" style.
 - No Iroha or Garuda implementation detail.

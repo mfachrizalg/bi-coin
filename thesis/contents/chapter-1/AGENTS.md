@@ -60,7 +60,7 @@ Batasan (deren p19 style, compacted 2026-11-10): one lead-in sentence that names
 - **Privasi dan Penyimpanan Data.** One channel. CDD contents sit in the private data collection, readable by the Distributor, Bank Indonesia, and the Auditor. Others see pseudonym, action, and time. Identity data in PostgreSQL. Document files local, synthetic images only. ZKP, IPFS, and purge are not implemented.
 - **Ketersediaan dan Ketahanan Layanan.** Transactions only while connected. Three Raft orderers in one organization on one host. Failover not tested. BFT out of scope.
 - **Kebijakan Moneter dan Sistem Pembayaran Nasional.** Not connected to the national payment system. Limits are prototype parameters, not policy. One nonbank Distributor, reserve simplification.
-- **Keaslian Identitas dan Cakupan CDD.** Format and size checks only, no identity verification and no sanctions screening. Restriction reason entered by hand. Source-of-funds checks and monitoring absent. The study does not prove identity.
+- **Keaslian Identitas dan Cakupan CDD.** Format and size checks only, no identity verification and no sanctions screening. Restriction reason entered by hand. Source-of-funds checks and monitoring absent. The prototype evaluation does not prove identity.
 
 Manfaat, two bold groups with nested lists. Each item opens with a verb and stays within the prototype's scope. No claims of inclusion impact or production readiness:
 - **Manfaat Akademis** (bullets)

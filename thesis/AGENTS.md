@@ -83,7 +83,9 @@ For `paper/` tasks, `paper/AGENTS.md` sets the order.
 
 ### Do not copy the references' slips
 
-The references contain accepted errors. Never copy them: typos, decimal dots, figure numbers that run across chapters, "kita" or dramatic phrasing, repo links in the body, and references to a non-existent Bab VI.
+The references contain accepted errors. Never copy them: typos, decimal dots, "kita" or dramatic phrasing, repo links in the body, and references to a non-existent Bab VI.
+
+Figure numbers keep the template default and may run on across chapters (Gambar 3.12 through 4.40, as in grandiv and deren). This is a user decision (2026-11-30). Do not change the counters and do not flag it as a reference error.
 
 Further slips found on 2026-11-04. Do not copy these either:
 - English labels in tables and charts: the "Ours" column (deren p37, Tabel 2.2), "Proposed System", "Mean Latency (seconds)", and "206.9s" (deren p87, Gambar 4.9). Write `Penelitian ini`, Indonesian axis labels, and decimal commas.
@@ -108,11 +110,24 @@ The domain role is **auditor** in prose (lowercase, user decision 2026-11-10) (M
 - Chat only. Never write suggestions into `.tex` files.
 - One item names the weakest part of the argument and how to fix it (R10).
 
+## Always-on: humanizer-id
+
+Always on for Bahasa Indonesia prose under `thesis/`: chapters, captions, and directly related `.md` drafts. It is the last pass of every write or edit, with no request needed.
+
+1. Load `humanizer-id`, then `humanizer-id-skripsi-kampus` with the `ugm` preset, then `humanizer-id-teknis-it`.
+2. Final pass only. Stabilize claims, evidence, citations, and structure first.
+3. Scope: natural-language prose and caption text. Skip BibTeX keys, LaTeX structure, equations, tables, figures, code, generated files, and admin notes.
+4. Precedence: this file wins over humanizer-id. English technical terms stay English, "ledger" not "buku besar", no `;`, `:`, or dash in prose, and the protected content below stays intact. Ignore "istilah asing" findings for protected English terms.
+5. Run `scripts/audit.py` on a copy in the scratchpad, not in the repo, because it writes `humanizer/` report files.
+6. After the pass, recheck the protected tokens below and compile the thesis.
+7. Excluded: `intisari.tex` and English `abstract.tex`. Bab I was excluded from the 2026-11-30 full pass only. New Bab I edits get the pass.
+8. If a skill is unavailable, report the exact missing skill. Never claim it ran when it did not.
+
 ## On-request skills
 
 Run these only when the user explicitly asks:
 - `academic-research-skills:*`: `academic-paper`, `deep-research`, `academic-paper-reviewer`, `academic-pipeline`.
-- `humanizer:humanizer`.
+- `humanizer:humanizer`, for English prose such as `abstract.tex`.
 
 Never trigger them automatically. Never announce a workflow mode unasked. The supervisor persona still applies to searches and reading; the skills do not run unless asked. When asked:
 
@@ -148,6 +163,8 @@ Primary guides: `contents/appendix/appendix-latex.tex` and `contents/appendix/ap
 - `[htbp]`, or `[p]` for a full-page figure. Keep captions below the figure and within the margins.
 - Labels: lowercase and unique. Existing labels stay as they are. New labels use `fig:chN-...`. Refer as `Gambar \ref{...}`.
 - Every figure states its source: `Sumber: penulis`, or `diadaptasi dari \cite{key}` for adapted or external figures. Place it as the last sentence of the caption, in parentheses: "(Sumber: penulis)" or "(Sumber: diadaptasi dari \cite{key})" (grandiv p30, p32). Bi-coin's current captions (chapter-2.tex l.183 and l.215, chapter-3.tex l.154) use the same position without parentheses. Add the parentheses when those captions are next edited.
+- Every figure uses `\caption[LOF entry]{body caption}`. The LOF entry is a noun phrase in sentence case, at most 8 words, with no trailing period, no source, no `\cite`, and no colon. Keep `\textit{}` on English terms. The reference theses list 2 to 8 word entries.
+- A body caption stays at most 25 words and has no colon. When a caption is longer, cut it to one sentence plus the source, and move the removed detail into the paragraph that introduces the figure if that paragraph does not already say it.
 - Diagrams: TikZ, or draw.io or mermaid rendered to PNG. Vector output is preferred. Deren has no raster image in Bab I–IV. Grandiv has two raster images in each of Bab III and Bab IV.
 - Diagram style for method and phase-flow figures (grandiv p32 Gambar 2.2, p46 Gambar 2.12, p75 Gambar 3.20):
   - Use rounded boxes and one light fill colour per layer or phase, and keep that colour meaning the same in every figure.
@@ -199,6 +216,7 @@ Steps:
 ### Tables
 - `table` + `tabular` for one-page tables. Caption above the table, with `\vspace{0.5em}` before `\centering`.
 - Labels: as for figures, with `tab:chN-...`. Refer as `Tabel \ref{...}`.
+- Every table uses `\caption[LOT entry]{body caption}`. The LOT entry and the 25-word body-caption limit follow the rules in `### Figures`.
 - `longtable` only when a table must span pages, with repeated headers.
 - Never extend beyond the text width.
 - Table numbers are explicit (Tabel 2.1, Tabel 2.2), not generic.

@@ -20,7 +20,7 @@ Success: an examiner can read the paper by itself, see the two-tier model, the a
 
 ## Positioning
 
-A working retail Digital Rupiah research prototype on a permissioned Hyperledger Fabric 2.5 network. It complements the wholesale focus of Bank Indonesia's Project Garuda with two-tier distribution, institutional oversight, and a compliance study with single-host throughput and latency measurements. It is not a production system and not an official Bank Indonesia system.
+A working retail Digital Rupiah research prototype on a permissioned Hyperledger Fabric 2.5 network. It complements the wholesale focus of Bank Indonesia's Project Garuda with two-tier distribution, institutional oversight, and a prototype evaluation with single-host throughput and latency measurements. It is not a production system and not an official Bank Indonesia system.
 
 ## Operating Context
 
@@ -52,7 +52,7 @@ A working retail Digital Rupiah research prototype on a permissioned Hyperledger
 - Manuscript: `main.tex`, `main.pdf`, `references.bib` (`references-unused.bib` is not active).
 - Benchmark artifacts: `../bi-coin-fabric/benchmark/results/` (manifests, `summary.json` as the source of the figures, `derived-tables.json`). Correctness record: the 2026-10-21 correctness run (`correctness.json`). Copy into the repo pending.
 - Reviews: `reviews/*.md`.
-- Absent, never fabricate: production deployment, real users, Bank Indonesia endorsement, cross-machine results, and benchmark numbers outside the recorded studies.
+- Absent, never fabricate: production deployment, real users, Bank Indonesia endorsement, cross-machine results, and benchmark numbers outside the recorded evaluations.
 
 ## Product Principles
 

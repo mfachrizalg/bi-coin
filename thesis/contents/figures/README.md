@@ -4,7 +4,7 @@
 - LaTeX captions provide figure numbering. PlantUML titles remain unnumbered.
 - Activity diagrams are TikZ UML 2 figures in `contents/figures/activity-*.tex`,
   with shared styles in `contents/figures/activity-style.tex`. No PNG is generated.
-- Controls-study class and use-case PNG files are rendered from the
+- Controls class and use-case PNG files are rendered from the
   corresponding `.puml` files in `bi-coin-fabric/docs/diagrams/plantuml/` using
   `plantuml -tpng` and stored under `thesis/contents/chapter-3/`.
 - External reference figures retain the source image and citation. Wide figures

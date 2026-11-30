@@ -8,7 +8,7 @@ melalui skenario fungsional dan kebijakan \textit{endorsement}, serta mengukur
 kapasitas lokal tiga \textit{chaincode} eksperimen pada jaringan empat MSP
 menggunakan Hyperledger Caliper.
 Siklus SDLC metode \textit{prototyping} yang diterapkan ditunjukkan
-pada Gambar~\ref{fig:sdlc-proto}: keempat fase (analisis kebutuhan, perancangan,
+pada Gambar~\ref{fig:sdlc-proto}. Keempat fase (analisis kebutuhan, perancangan,
 implementasi, dan evaluasi) diulang secara iteratif hingga purwarupa memenuhi
 spesifikasi.
 
@@ -36,7 +36,7 @@ Analisis kebutuhan tersebut diformalkan dalam bentuk Spesifikasi Kebutuhan
 Perangkat Lunak (\textit{Software Requirements Specification}/SRS) yang diadaptasi
 ke struktur tesis ini. SRS digunakan untuk menetapkan ruang lingkup purwarupa,
 aktor dan batas wewenangnya, antarmuka utama sistem, kebutuhan fungsional, dan
-kebutuhan nonfungsional sebelum implementasi dilakukan. Pada penelitian ini,
+kebutuhan nonfungsional sebelum implementasi. Pada penelitian ini,
 ruang lingkup perangkat lunak mencakup empat antarmuka utama, yaitu aplikasi
 klien, \textit{backend API}, basis data luring PostgreSQL, dan jaringan
 \textit{blockchain} Hyperledger Fabric beserta \textit{chaincode}-nya. Aplikasi klien hanya berfungsi sebagai alat bantu demonstrasi dan tidak termasuk dalam evaluasi penelitian ini.
@@ -44,14 +44,14 @@ klien, \textit{backend API}, basis data luring PostgreSQL, dan jaringan
 Pemangku kepentingan utama terdiri atas Bank Indonesia sebagai penerbit dan
 pengawas, \textit{distributor} sebagai pemegang cadangan dan kustodian dompet, pelanggan ritel perorangan
 sebagai pengguna transaksi, serta pengamat OJK dan PPATK melalui peran auditor
-sebagai pihak yang membutuhkan fungsi baca dan pelaporan. \textit{Distributor} adalah PJSP, bank atau nonbank, sehingga
+sebagai pihak yang membutuhkan fungsi baca dan pelaporan. \textit{Distributor} adalah PJSP, bank atau nonbank. Oleh karena itu,
 rujukan hukum CDD-nya adalah POJK 8/2023 bagi bank dan pedoman CDD Bank Indonesia bagi nonbank (Bab~II). Purwarupa menjalankan satu \textit{distributor} nonbank. Setiap pemangku
 kepentingan tersebut kemudian diterjemahkan menjadi
 peran akses pada \textit{backend API} dan aturan bisnis pada \textit{chaincode}
 agar kebutuhan operasional dapat ditelusuri secara konsisten.
 
 \begin{table}[H]
-    \caption{Kebutuhan fungsional purwarupa bi-coin}
+    \caption[Kebutuhan fungsional purwarupa bi-coin]{Kebutuhan fungsional purwarupa bi-coin}
     \label{tab:srs-fungsional}
     \centering
     \small
@@ -72,7 +72,7 @@ agar kebutuhan operasional dapat ditelusuri secara konsisten.
 \end{table}
 
 \begin{table}[H]
-    \caption{Kebutuhan nonfungsional purwarupa bi-coin}
+    \caption[Kebutuhan nonfungsional purwarupa bi-coin]{Kebutuhan nonfungsional purwarupa bi-coin}
     \label{tab:srs-nonfungsional}
     \centering
     \small
@@ -90,7 +90,7 @@ agar kebutuhan operasional dapat ditelusuri secara konsisten.
 \end{table}
 
 \begin{table}[H]
-    \caption{Keterlacakan kebutuhan terhadap metode verifikasi}
+    \caption[Keterlacakan kebutuhan terhadap metode verifikasi]{Keterlacakan kebutuhan terhadap metode verifikasi}
     \label{tab:srs-verifikasi}
     \centering
     \small
@@ -111,29 +111,28 @@ agar kebutuhan operasional dapat ditelusuri secara konsisten.
 
 \subsubsection{Perancangan Activity Diagram}
 
-Setiap proses utama dimodelkan dengan \textit{activity diagram} UML 2 yang digambar menggunakan TikZ. Jumlah jalur (\textit{swimlane}) pada setiap diagram mengikuti aktor atau komponen yang terlibat, yaitu tiga hingga lima jalur. Pendaftaran peserta (Gambar~\ref{fig:ch3-ad-01}) melibatkan empat jalur, yaitu pengguna, sistem, distributor, dan KYC Reviewer. Penerbitan \textit{w-Rupiah Digital} (Gambar~\ref{fig:ch3-ad-02}) dan pembacaan status oleh auditor (Gambar~\ref{fig:ch3-ad-06}) masing-masing memiliki tiga jalur. Transfer antarbank dengan mekanisme \textit{maker-checker} dibagi menjadi dua diagram agar setiap diagram tetap terbaca pada satu halaman. Gambar~\ref{fig:ch3-ad-03a} memuat transfer antarbank dengan tiga jalur, sedangkan Gambar~\ref{fig:ch3-ad-03b} memuat konversi ke float ritel dan pendanaan dompet dengan empat jalur. Transfer saldo ritel (Gambar~\ref{fig:ch3-ad-04}) memiliki empat jalur, sedangkan pembekuan serta pembukaan pembatasan (Gambar~\ref{fig:ch3-ad-05}) memiliki tiga jalur. Siklus subjek yang sudah aktif, yaitu verifikasi, pembaruan data, penutupan hubungan usaha, dan pencabutan status risiko rendah (Gambar~\ref{fig:ch3-ad-08}), memiliki tiga jalur, demikian pula konsumen pemantauan pada \textit{backend} (Gambar~\ref{fig:ch3-ad-09}). Alur studi kontrol yang merangkai onboarding, persetujuan, pendanaan, dan transfer ditunjukkan pada Gambar~\ref{fig:ch3-ad-07} dengan empat jalur.
+Setiap proses utama dimodelkan dengan \textit{activity diagram} UML 2 yang digambar menggunakan TikZ. Jumlah jalur (\textit{swimlane}) pada setiap diagram mengikuti aktor atau komponen yang terlibat, yaitu tiga hingga lima jalur. Pendaftaran peserta (Gambar~\ref{fig:ch3-ad-01}) melibatkan empat jalur, yaitu pengguna, sistem, distributor, dan KYC Reviewer. Penerbitan \textit{w-Rupiah Digital} (Gambar~\ref{fig:ch3-ad-02}) dan pembacaan status oleh auditor (Gambar~\ref{fig:ch3-ad-06}) masing-masing memiliki tiga jalur. Transfer antarbank dengan mekanisme \textit{maker-checker} dibagi menjadi dua diagram agar setiap diagram tetap terbaca pada satu halaman. Gambar~\ref{fig:ch3-ad-03a} memuat transfer antarbank dengan tiga jalur, sedangkan Gambar~\ref{fig:ch3-ad-03b} memuat konversi ke float ritel dan pendanaan dompet dengan empat jalur. Transfer saldo ritel (Gambar~\ref{fig:ch3-ad-04}) memiliki empat jalur, sedangkan pembekuan serta pembukaan pembatasan (Gambar~\ref{fig:ch3-ad-05}) memiliki tiga jalur. Siklus subjek yang sudah aktif, yaitu verifikasi, pembaruan data, penutupan hubungan usaha, dan pencabutan status risiko rendah (Gambar~\ref{fig:ch3-ad-08}), memiliki tiga jalur, demikian pula konsumen pemantauan pada \textit{backend} (Gambar~\ref{fig:ch3-ad-09}). Alur evaluasi prototipe yang merangkai onboarding, persetujuan, pendanaan, dan transfer, dengan pembacaan status oleh auditor, ditunjukkan pada Gambar~\ref{fig:ch3-ad-07} dengan empat jalur.
 
 \input{contents/figures/activity-diagrams}
 
-Setiap simpul keputusan (\textit{decision}) memiliki dua alur keluar dengan penjaga (\textit{guard}) berupa [ya] atau [tidak]. Simpul penggabung (\textit{merge}) menyatukan kembali alur yang sebelumnya bercabang. Keputusan berikut menentukan perilaku sistem. Pemeriksaan token dan peran pada gerbang akses menentukan apakah permintaan diteruskan ke \textit{handler}. Pada pendaftaran subjek, persetujuan hanya dapat dilakukan oleh KYC Reviewer yang sama dengan peninjau dan hanya setelah batas ditetapkan. Persetujuan mengaktifkan subjek apabila peninjau menyetujui, hasil DTTOT berupa tidak terdaftar, subjek ditandai berisiko rendah, dan Bank Indonesia telah menetapkan batas kepemilikan CDD. Subjek yang tidak memenuhi salah satu syarat itu berstatus ditolak dan status ini bersifat akhir. Subjek aktif berstatus belum terverifikasi sampai peninjau mencatat verifikasi. Pada transfer antarbank, jumlah transfer dibandingkan dengan ambang persetujuan pengirim. Transfer yang tidak melampaui ambang langsung dieksekusi, sedangkan transfer lainnya menunggu persetujuan checker yang identitasnya berbeda dari maker. Pada transfer saldo ritel, kelayakan subjek, yaitu berstatus aktif, tidak dibatasi, dan berisiko rendah, serta batas transaksi diperiksa lebih dahulu. Saldo pengirim, batas harian dan bulanan, serta batas saldo penerima, yang tidak boleh melampaui batas kepemilikan CDD menurut status verifikasinya, juga harus terpenuhi sebelum debit dan kredit dilakukan. Pada siklus subjek aktif, penutupan bersifat akhir, sehingga subjek yang ditutup tidak dapat diverifikasi, diperbarui, atau ditutup ulang, sedangkan pembaruan data selalu mengembalikan subjek menjadi belum terverifikasi. Pada konsumen pemantauan, aturan yang terpenuhi hanya menghasilkan peringatan dan tidak mengubah \textit{ledger} sebelum petugas kepatuhan mengonfirmasinya.
+Setiap simpul keputusan (\textit{decision}) memiliki dua alur keluar dengan penjaga (\textit{guard}) berupa [ya] atau [tidak]. Simpul penggabung (\textit{merge}) menyatukan kembali alur yang sebelumnya bercabang. Keputusan berikut menentukan perilaku sistem. Pemeriksaan token dan peran pada gerbang akses menentukan apakah permintaan diteruskan ke \textit{handler}. Pada pendaftaran subjek, persetujuan hanya dapat dilakukan oleh KYC Reviewer yang sama dengan peninjau dan hanya setelah batas ditetapkan. Persetujuan mengaktifkan subjek apabila peninjau menyetujui, hasil DTTOT berupa tidak terdaftar, subjek ditandai berisiko rendah, dan Bank Indonesia telah menetapkan batas kepemilikan CDD. Subjek yang tidak memenuhi salah satu syarat itu berstatus ditolak dan status ini bersifat akhir. Subjek aktif berstatus belum terverifikasi sampai peninjau mencatat verifikasi. Pada transfer antarbank, jumlah transfer dibandingkan dengan ambang persetujuan pengirim. Transfer yang tidak melampaui ambang langsung dieksekusi, sedangkan transfer lainnya menunggu persetujuan checker yang identitasnya berbeda dengan maker. Pada transfer saldo ritel, kelayakan subjek, yaitu berstatus aktif, tidak dibatasi, dan berisiko rendah, serta batas transaksi diperiksa lebih dahulu. Saldo pengirim, batas harian dan bulanan, serta batas saldo penerima, yang tidak boleh melampaui batas kepemilikan CDD menurut status verifikasinya, juga harus terpenuhi sebelum debit dan kredit dilakukan. Pada siklus subjek aktif, penutupan bersifat akhir sehingga subjek yang ditutup tidak dapat diverifikasi, diperbarui, atau ditutup ulang, sedangkan pembaruan data selalu mengembalikan subjek menjadi belum terverifikasi. Pada konsumen pemantauan, aturan yang terpenuhi hanya menghasilkan peringatan dan tidak mengubah \textit{ledger} sebelum petugas kepatuhan mengonfirmasinya.
 
 \subsubsection{Perancangan Arsitektur Sistem Blockchain}
 
-Arsitektur pada subbab ini menjelaskan jaringan studi empat organisasi yang
+Arsitektur pada subbab ini menjelaskan jaringan bi-coin empat organisasi yang
 digunakan untuk pengukuran kinerja dan pengujian kontrol, yaitu
 \texttt{CentralBankMSP}, \texttt{DistributorMSP}, \texttt{ValidatorMSP}, dan
-\texttt{EndUserMSP}. Rincian lingkungan studi kontrol dijelaskan pada bagian
+\texttt{EndUserMSP}. Rincian lingkungan evaluasi prototipe dijelaskan pada bagian
 eksperimen kontrol di bawah. Setiap organisasi menjalankan satu \textit{peer}, dan keempat organisasi tersebut memisahkan peran bank sentral, \textit{distributor}, auditor, dan pengguna akhir pada model dua jenjang.
 
 Secara konseptual, sistem menggunakan model dua jenjang Rupiah Digital
 sebagaimana ditunjukkan pada Gambar~\ref{fig:arsitektur-dua-jenjang}.
 Jenjang institusional menerbitkan \textit{w-Rupiah Digital} langsung dari Bank
 Indonesia selaku penerbit (\texttt{CentralBankMSP}) ke cadangan \textit{distributor}
-(\texttt{DistributorMSP}) melalui jaringan Hyperledger Fabric. \textit{Distributor}
-menerima penerbitan serta melakukan penebusan, konversi, dan pendanaan dompet. Jenjang layanan ritel
+(\texttt{DistributorMSP}) melalui jaringan Hyperledger Fabric. \textit{Distributor} berperan sebagai PJSP bank atau nonbank yang menerima penerbitan serta menjalankan penebusan, konversi, dan pendanaan dompet. Jenjang layanan ritel
 menyediakan pembayaran melalui \textit{distributor} sebagai kustodian kepada
 pelanggan ritel perorangan (\texttt{EndUserMSP}), termasuk
-transfer antarpelanggan dan kontrol akses berbasis peran. Instrumen
+transfer antarpelanggan dan kontrol akses berbasis peran. Auditor (\texttt{ValidatorMSP}) dari OJK dan PPATK mengawasi melalui akses baca. Instrumen
 \textit{w-Rupiah Digital} dikelola pada chaincode \texttt{rupiah-monetary}, sedangkan
 \textit{r-Rupiah Digital} dikelola pada chaincode \texttt{rupiah-payments}.
 
@@ -154,7 +153,7 @@ Rupiah Digital.
 \begin{figure}[H]
     \centering
     \rotatebox{90}{\includegraphics[width=0.78\textheight]{contents/figures/reference/bi-whitepaper-technology-architecture.png}}
-    \caption[Arsitektur teknologi Rupiah Digital menurut White Paper CBDC Bank Indonesia.]{Arsitektur teknologi Rupiah Digital menurut White Paper CBDC Bank Indonesia (Sumber: Bank Indonesia \cite{bi_whitepaper2022}).}
+    \caption[Arsitektur teknologi Rupiah Digital menurut Bank Indonesia]{Arsitektur teknologi Rupiah Digital menurut White Paper CBDC Bank Indonesia (Sumber: Bank Indonesia \cite{bi_whitepaper2022}).}
     \label{fig:bi-whitepaper-technology-architecture}
 \end{figure}
 
@@ -163,16 +162,15 @@ Sistem dirancang sebagai arsitektur layanan \textit{backend API} dan jaringan
 Lapisan \textit{backend API} bertindak sebagai \textit{gateway} yang
 menerjemahkan permintaan HTTP menjadi pemanggilan \textit{chaincode} sekaligus
 menegakkan kontrol akses berbasis peran, sedangkan lapisan jaringan
-\textit{blockchain} menjalankan \textit{chaincode} serta menyimpan
-\textit{ledger}.
+\textit{blockchain} menjalankan \textit{chaincode} serta menyimpan \textit{ledger}. Klien memanggil \textit{backend API} berbasis Go dengan REST, JWT, dan RBAC, sedangkan basis data PostgreSQL luring menyimpan data di luar \textit{ledger}. \textit{Fabric Gateway SDK} menghubungkan \textit{backend} dengan jaringan Hyperledger Fabric 2.5.
 
 Kontrol akses memakai dua batas kepercayaan. Backend memvalidasi JWT, membatasi
 rute menurut peran, mencatat subjek dan peserta pemanggil, lalu memilih gateway
 Fabric berdasarkan MSP kustodian pada konteks permintaan. Untuk pengguna ritel,
 backend juga mencocokkan subjek JWT dengan \texttt{owner\_id} dompet pengirim.
-Chaincode memvalidasi MSP pemanggil dan MSP kustodian dompet: mutasi moneter,
+Chaincode memvalidasi MSP pemanggil dan MSP kustodian dompet. Mutasi moneter
 dan siklus hidup peserta hanya menerima MSP yang diizinkan, sedangkan
-MSP Observer (MSP ID: \texttt{ValidatorMSP}) tidak dapat memutasi \textit{ledger}. Kepemilikan nasabah tetap menjadi
+MSP Observer (MSP ID \texttt{ValidatorMSP}) tidak dapat memutasi \textit{ledger}. Kepemilikan nasabah tetap menjadi
 batas kepercayaan backend karena identitas pemilik tidak digantikan oleh
 identitas klien Fabric pada chaincode.
 
@@ -180,8 +178,8 @@ Berdasarkan klasifikasi model pembayaran pada Bab~2, purwarupa
 \textit{bi-coin-fabric} dikategorikan sebagai model dompet ritel berbasis akun
 (\textit{account-based wallet model}) yang diimplementasikan di atas
 \textit{ledger} Hyperledger Fabric. Klasifikasi ini diturunkan dari rancangan
-data \textit{on-chain}: objek \texttt{Wallet} menyimpan \texttt{OwnerID},
-status pembatasan, dan \texttt{Balance}; fungsi \texttt{Transfer} memeriksa
+data \textit{on-chain}. Objek \texttt{Wallet} menyimpan \texttt{OwnerID},
+status pembatasan, dan \texttt{Balance}, sedangkan fungsi \texttt{Transfer} memeriksa
 otorisasi, status pembatasan, dan saldo, kemudian mendebit saldo pengirim
 serta mengkredit saldo penerima. Sistem tidak membentuk objek token pembawa
 (\textit{bearer token}), UTXO, atau nomor seri token yang berpindah antarpemilik.
@@ -191,7 +189,7 @@ dan auditabilitas transaksi.
 
 \input{contents/figures/system-architecture}
 
-Jaringan studi \textit{blockchain} dirancang dengan empat organisasi, yaitu
+Jaringan \textit{blockchain} bi-coin dirancang dengan empat organisasi, yaitu
 \texttt{CentralBankMSP}, \texttt{DistributorMSP}, \texttt{ValidatorMSP}, dan
 \texttt{EndUserMSP}. Setiap organisasi memiliki satu \textit{peer} dan satu basis
 data status CouchDB. Keempat organisasi tersebut merepresentasikan peran Bank
@@ -205,7 +203,7 @@ Tabel~\ref{tab:jaringan}.
 \begingroup
 \renewcommand{\arraystretch}{1.3}
 \begin{table}[H]
-	\caption{Organisasi pada jaringan studi Rupiah Digital}
+	\caption[Organisasi pada jaringan bi-coin]{Organisasi pada jaringan bi-coin}
 	\label{tab:jaringan}
 	\centering
 	\small
@@ -232,12 +230,12 @@ dan kebijakan \texttt{Admins} pada bagian aplikasi mensyaratkan tanda tangan
 administrator ketiga MSP tersebut. \texttt{EndUserMSP} tidak pernah ikut
 memutuskan. Skrip pemasangan masih mengumpulkan persetujuan \texttt{EndUserMSP},
 tetapi kebijakan kanal tidak memerlukannya. Aturan mayoritas atas empat
-organisasi tidak cukup untuk tujuan ini, karena distributor, auditor, dan
+organisasi tidak cukup untuk tujuan ini karena distributor, auditor, dan
 organisasi pengguna akhir sudah membentuk mayoritas. Tanpa bank sentral, ketiganya
 dapat menyetujui definisi baru \texttt{rupiah-payments} yang menghapus kewajiban
 \textit{endorsement} bank sentral, dan menulis ulang aturan siklus hidup itu
 sendiri melalui kebijakan \texttt{Admins}. Organisasi pengguna akhir juga tidak
-memegang koleksi privat dan tidak ikut memutuskan CDD, sehingga tidak ada dasar
+memegang koleksi privat dan tidak ikut memutuskan CDD sehingga tidak ada dasar
 bagi organisasi tersebut untuk mengatur aturan jaringan.
 Kebijakan \textit{endorsement} default pada kanal tetap
 \texttt{MAJORITY Endorsement}, sedangkan tiga \textit{chaincode} eksperimen
@@ -276,7 +274,7 @@ operasi \textit{chaincode}.
 \renewcommand{\arraystretch}{1.3}
 \begin{longtable}{>{\RaggedRight\arraybackslash}p{4.4cm}
                   >{\RaggedRight\arraybackslash}p{8.5cm}}
-	\caption{Objek status utama pada ledger}\label{tab:model-data}                        \\
+	\caption[Objek status utama pada ledger]{Objek status utama pada ledger}\label{tab:model-data}                        \\
 	\toprule
 	\textbf{Objek}             & \textbf{Keterangan}                                      \\
 	\midrule
@@ -298,12 +296,12 @@ operasi \textit{chaincode}.
 
 \subsubsection{Perancangan Keputusan CDD Sederhana}
 
-Perancangan ini menjawab rumusan masalah pertama dengan satu pembagian tugas. \textit{Ledger} menegakkan keputusan CDD, yaitu siapa yang boleh bertransaksi, hingga batas berapa, dan sampai kapan. Pengumpulan bukti tetap dikerjakan peninjau secara manual di luar \textit{ledger}, yaitu pembandingan dokumen identitas dan pencocokan DTTOT. Pembagian ini mengikuti sifat penelitian, yang menguji penegakan dan tidak mengimplementasikan deteksi AML/CFT. Hasil kerja peninjau masuk sebagai masukan transaksi, dan \textit{chaincode} hanya memeriksa apakah masukan itu memenuhi syarat keputusan. Tingkat CDD yang dimodelkan adalah CDD sederhana bagi pelanggan ritel perorangan, karena dompet dengan batas kepemilikan tetap memenuhi ciri produk berisiko rendah pada pedoman (Bab~II).
+Perancangan ini menjawab rumusan masalah pertama dengan satu pembagian tugas. \textit{Ledger} menegakkan keputusan CDD, yaitu siapa yang boleh bertransaksi, hingga batas berapa, dan sampai kapan. Pengumpulan bukti tetap dikerjakan peninjau secara manual di luar \textit{ledger}, yaitu pembandingan dokumen identitas dan pencocokan DTTOT. Pembagian ini mengikuti sifat penelitian, yang menguji penegakan dan tidak mengimplementasikan deteksi AML/CFT. Hasil kerja peninjau masuk sebagai masukan transaksi, dan \textit{chaincode} hanya memeriksa apakah masukan itu memenuhi syarat keputusan. Tingkat CDD yang dimodelkan adalah CDD sederhana bagi pelanggan ritel perorangan karena dompet dengan batas kepemilikan tetap memenuhi ciri produk berisiko rendah pada pedoman (Bab~II).
 
 Tabel~\ref{tab:ch3-cdd-transaksi} merangkum transaksi pada \texttt{rupiah-controls} yang membentuk siklus subjek, beserta pemanggil dan efeknya.
 
 \begin{table}[H]
-    \caption{Transaksi siklus subjek CDD sederhana pada \texttt{rupiah-controls}}
+    \caption[Transaksi siklus subjek CDD sederhana pada \texttt{rupiah-controls}]{Transaksi siklus subjek CDD sederhana pada \texttt{rupiah-controls}}
     \label{tab:ch3-cdd-transaksi}
     \centering
     \small
@@ -325,12 +323,12 @@ Tabel~\ref{tab:ch3-cdd-transaksi} merangkum transaksi pada \texttt{rupiah-contro
     \end{tabular}
 \end{table}
 
-Gerbang persetujuan pada \texttt{ApproveSubject} mensyaratkan lima hal secara bersamaan, yaitu persetujuan peninjau, hasil DTTOT \texttt{not\_listed}, penanda risiko rendah, batas subjek yang telah ditetapkan, dan batas CDD yang telah ditetapkan Bank Indonesia. Jika salah satunya tidak terpenuhi, subjek berstatus \texttt{rejected}. Kelayakan untuk membayar atau menerima adalah status \texttt{active}, tidak dibatasi, dan berisiko rendah. Satu aturan kelayakan dipakai oleh \texttt{CanPay}, \texttt{GetLimits}, dan \texttt{CheckPayee}, sehingga subjek yang ditolak, ditutup, dibatasi, atau dicabut status risiko rendahnya tidak dapat bertransaksi, dan setiap \textit{peer} yang memberikan \textit{endorsement} menjalankan pemeriksaan penerima yang sama.
+Gerbang persetujuan pada \texttt{ApproveSubject} mensyaratkan lima hal secara bersamaan, yaitu persetujuan peninjau, hasil DTTOT \texttt{not\_listed}, penanda risiko rendah, batas subjek yang telah ditetapkan, dan batas CDD yang telah ditetapkan Bank Indonesia. Jika salah satunya tidak terpenuhi, subjek berstatus \texttt{rejected}. Kelayakan untuk membayar atau menerima adalah status \texttt{active}, tidak dibatasi, dan berisiko rendah. Satu aturan kelayakan dipakai oleh \texttt{CanPay}, \texttt{GetLimits}, dan \texttt{CheckPayee} sehingga subjek yang ditolak, ditutup, dibatasi, atau dicabut status risiko rendahnya tidak dapat bertransaksi. Setiap \textit{peer} yang memberikan \textit{endorsement} menjalankan pemeriksaan penerima yang sama.
 
-Batas kepemilikan efektif subjek adalah $\min(H_{s}, C_{v})$, dengan $H_{s}$ batas kepemilikan yang ditetapkan peninjau dan $C_{v}$ batas CDD menurut status verifikasi. Nilai $C_{v}$ ialah Rp2.000.000 bagi subjek yang belum terverifikasi dan Rp20.000.000 bagi subjek yang sudah terverifikasi. Kedua nilai itu dipilih karena Pasal 19 ayat (1) PADG 32/2025 memuat nilai yang sama untuk uang elektronik \textit{unregistered} dan \textit{registered} \cite{bi2025padg32}, dan pemetaan belum terverifikasi ke \textit{unregistered} serta terverifikasi ke \textit{registered} adalah pilihan rancangan. Rupiah Digital bukan uang elektronik, sehingga nilai itu hanya parameter, dan Bank Indonesia dapat mengubahnya melalui \texttt{SetCddCeilings} tanpa mengubah \textit{chaincode}. Rancangan ini memetakan kewajiban pedoman ke representasi pada purwarupa sebagaimana dirangkum pada Tabel~\ref{tab:ch3-cdd-kewajiban}.
+Batas kepemilikan efektif subjek adalah $\min(H_{s}, C_{v})$, dengan $H_{s}$ batas kepemilikan yang ditetapkan peninjau dan $C_{v}$ batas CDD menurut status verifikasi. Nilai $C_{v}$ ialah Rp2.000.000 bagi subjek yang belum terverifikasi dan Rp20.000.000 bagi subjek yang sudah terverifikasi. Kedua nilai itu dipilih karena Pasal 19 ayat (1) PADG 32/2025 memuat nilai yang sama untuk uang elektronik \textit{unregistered} dan \textit{registered} \cite{bi2025padg32}. Pemetaan belum terverifikasi ke \textit{unregistered} serta terverifikasi ke \textit{registered} adalah pilihan rancangan. Rupiah Digital bukan uang elektronik sehingga nilai itu hanya parameter, dan Bank Indonesia dapat mengubahnya melalui \texttt{SetCddCeilings} tanpa mengubah \textit{chaincode}. Rancangan ini memetakan kewajiban pedoman ke representasi pada purwarupa sebagaimana dirangkum pada Tabel~\ref{tab:ch3-cdd-kewajiban}.
 
 \begin{table}[H]
-    \caption[Pemetaan kewajiban pedoman CDD ke representasi pada purwarupa.]{Pemetaan kewajiban pedoman CDD ke representasi pada purwarupa (Sumber: penulis, berdasarkan \cite{bi2023pedoman}).}
+    \caption[Pemetaan kewajiban pedoman CDD ke representasi pada purwarupa]{Pemetaan kewajiban pedoman CDD ke representasi pada purwarupa (Sumber: penulis, berdasarkan \cite{bi2023pedoman}).}
     \label{tab:ch3-cdd-kewajiban}
     \centering
     \small
@@ -349,9 +347,9 @@ Batas kepemilikan efektif subjek adalah $\min(H_{s}, C_{v})$, dengan $H_{s}$ bat
     \end{tabular}
 \end{table}
 
-Pemantauan dijalankan di luar \textit{chaincode} oleh konsumen peristiwa pada \textit{backend}. Konsumen ini mendengarkan peristiwa \texttt{TransferReceived} dari \texttt{rupiah-payments} melalui \textit{Fabric Gateway}, dengan muatan berisi referensi, pengirim, penerima, jumlah, dan jenis. Tiga aturan berupa fungsi murni dengan ambang yang dibaca dari konfigurasi \textit{backend}. Aturan R1 menaikkan peringatan verifikasi ketika saldo subjek belum terverifikasi mencapai 80 persen batas belum terverifikasi. Aturan R2 menaikkan peringatan kecepatan ketika jumlah transfer yang dikirim subjek melebihi N dalam 24 jam. Aturan R3 menaikkan peringatan pemecahan transaksi (\textit{structuring}) ketika sedikitnya tiga transfer dalam 24 jam berada pada rentang 10 persen di bawah batas per transaksi. Peringatan disimpan pada \texttt{monitoring\_alerts} dan tidak mengubah \textit{ledger}. Apabila petugas kepatuhan mengonfirmasi dugaan, \textit{backend} menulis draf LTKM dan memanggil \texttt{RevokeLowRisk}, sehingga subjek keluar dari CDD sederhana sebagaimana disyaratkan pedoman \cite[hlm.~38]{bi2023pedoman}, tanpa pemberitahuan kepada pelanggan \cite[hlm.~53]{bi2023pedoman}.
+Pemantauan dijalankan di luar \textit{chaincode} oleh konsumen peristiwa pada \textit{backend}. Konsumen ini mendengarkan peristiwa \texttt{TransferReceived} dari \texttt{rupiah-payments} melalui \textit{Fabric Gateway}, dengan muatan berisi referensi, pengirim, penerima, jumlah, dan jenis. Tiga aturan berupa fungsi murni dengan ambang yang dibaca dari konfigurasi \textit{backend}. Aturan R1 memicu peringatan verifikasi ketika saldo subjek belum terverifikasi mencapai 80 persen batas belum terverifikasi. Aturan R2 memicu peringatan kecepatan ketika jumlah transfer yang dikirim subjek melebihi N dalam 24 jam. Aturan R3 memicu peringatan pemecahan transaksi (\textit{structuring}) ketika sedikitnya tiga transfer dalam 24 jam berada pada rentang 10 persen di bawah batas per transaksi. Peringatan disimpan pada \texttt{monitoring\_alerts} dan tidak mengubah \textit{ledger}. Apabila petugas kepatuhan mengonfirmasi dugaan, \textit{backend} menulis draf LTKM dan memanggil \texttt{RevokeLowRisk} sehingga subjek keluar dari CDD sederhana sebagaimana disyaratkan pedoman \cite[hlm.~38]{bi2023pedoman}, tanpa pemberitahuan kepada pelanggan \cite[hlm.~53]{bi2023pedoman}.
 
-Dapat dikemukakan bahwa batas Rp2.000.000 tidak memaksa verifikasi, karena subjek yang belum terverifikasi dapat tetap berada di bawah batas tanpa tenggat. Keberatan ini benar. Pedoman mewajibkan verifikasi ketika saldo atau jumlah transaksi mencapai batas tertentu \cite[hlm.~38]{bi2023pedoman}, dan purwarupa menegakkan batas itu sebagai plafon, bukan sebagai tenggat. Aturan R1 hanya menaikkan peringatan agar peninjau memverifikasi. Rancangan ini juga memiliki tiga keterbatasan pada pemantauan dan keterbacaan data. Pertama, R1 membangun ulang saldo dari transfer yang diamati dan pendanaan yang dicatat \textit{backend}, sehingga dompet yang didanai di luar \textit{backend} tidak terhitung. Kedua, tanpa titik pemeriksaan, aliran peristiwa dimulai pada blok berikutnya, sehingga transfer yang dikomit saat \textit{backend} mati tidak teramati pada pemakaian pertama. Ketiga, \texttt{GetSubject} mengembalikan penanda risiko rendah kepada MSP anggota dan kepada pemohon, sehingga pelanggan dapat membaca pencabutan statusnya dan larangan \textit{anti tipping-off} tidak sepenuhnya terpenuhi.
+Dapat dikemukakan bahwa batas Rp2.000.000 tidak memaksa verifikasi karena subjek yang belum terverifikasi dapat tetap berada di bawah batas tanpa tenggat. Keberatan ini benar. Pedoman mewajibkan verifikasi ketika saldo atau jumlah transaksi mencapai batas tertentu \cite[hlm.~38]{bi2023pedoman}, dan purwarupa menegakkan batas itu sebagai plafon, bukan sebagai tenggat. Aturan R1 hanya memicu peringatan agar peninjau memverifikasi. Rancangan ini juga memiliki tiga keterbatasan pada pemantauan dan keterbacaan data. Pertama, R1 membangun ulang saldo dari transfer yang diamati dan pendanaan yang dicatat \textit{backend} sehingga dompet yang didanai di luar \textit{backend} tidak terhitung. Kedua, tanpa titik pemeriksaan, aliran peristiwa dimulai pada blok berikutnya sehingga transfer yang dikomit saat \textit{backend} mati tidak teramati pada pemakaian pertama. Ketiga, \texttt{GetSubject} mengembalikan penanda risiko rendah kepada MSP anggota dan kepada pemohon sehingga pelanggan dapat membaca pencabutan statusnya dan larangan \textit{anti tipping-off} tidak sepenuhnya terpenuhi.
 
 \subsubsection{Perancangan Basis Data Luring}
 
@@ -362,9 +360,9 @@ serta data pemantauan. Nama, nomor dokumen, alamat, serta tempat dan tanggal lah
 tidak ditempatkan pada \textit{ledger}, dan \textit{ledger} hanya memuat referensi
 dokumen berupa \textit{hash}.
 
-Gambar~\ref{fig:ch3-erd-offchain} memperlihatkan lima tabel PostgreSQL untuk identitas dan profil KYC beserta kunci primernya. Relasi dari \texttt{payment\_contacts} ke \texttt{auth\_users} dinyatakan sebagai kendala kunci asing dengan \texttt{ON DELETE CASCADE}, sedangkan \texttt{kyc\_audit\_events} merujuk ke \texttt{kyc\_profiles} tanpa kendala. Tabel \texttt{kyc\_profiles} bertambah kolom untuk CDD sederhana, yaitu alamat serta tempat dan tanggal lahir yang dikumpulkan saat pendaftaran, hasil DTTOT, alasan risiko rendah, serta waktu persetujuan, verifikasi, dan penutupan. Kolom \texttt{status} mengikuti status subjek pada \textit{ledger}, yaitu \texttt{pending}, \texttt{rejected}, \texttt{active}, atau \texttt{closed}, tetapi PostgreSQL tidak pernah menjadi dasar otorisasi suatu efek pada \textit{ledger}. Kolom yang merujuk ke \textit{ledger} tidak memiliki kendala kunci asing karena \textit{ledger} berada di luar PostgreSQL.
+Gambar~\ref{fig:ch3-erd-offchain} memperlihatkan lima tabel PostgreSQL untuk identitas dan profil KYC beserta kunci primernya, sesuai skema yang dibuat \textit{backend}. Relasi dari \texttt{payment\_contacts} ke \texttt{auth\_users} dinyatakan sebagai kendala kunci asing dengan \texttt{ON DELETE CASCADE}, sedangkan \texttt{kyc\_audit\_events} merujuk ke \texttt{kyc\_profiles} tanpa kendala. Tabel \texttt{kyc\_profiles} bertambah kolom untuk CDD sederhana, yaitu alamat serta tempat dan tanggal lahir yang dikumpulkan saat pendaftaran, hasil DTTOT, penanda dan alasan risiko rendah, serta waktu persetujuan, verifikasi, dan penutupan. Kolom \texttt{status} mengikuti status subjek pada \textit{ledger}, yaitu \texttt{pending}, \texttt{rejected}, \texttt{active}, atau \texttt{closed}, tetapi PostgreSQL tidak pernah menjadi dasar otorisasi suatu efek pada \textit{ledger}. Kolom yang merujuk ke \textit{ledger} tidak memiliki kendala kunci asing karena \textit{ledger} berada di luar PostgreSQL. Tabel \texttt{operation\_journal} tidak memiliki kunci asing dan merujuk ke state \textit{ledger}.
 
-Gambar~\ref{fig:ch3-erd-monitoring} memperlihatkan lima tabel untuk pemantauan dan pemberitahuan. Tabel \texttt{ltkm\_drafts} merujuk ke \texttt{monitoring\_alerts} melalui kunci asing, dan draf LTKM tidak dikirim kepada PPATK. Tabel \texttt{customer\_notices} hanya memuat pemberitahuan tertulis penutupan hubungan usaha, karena konfirmasi peringatan dan pencabutan status risiko rendah tidak boleh diberitahukan kepada pelanggan.
+Gambar~\ref{fig:ch3-erd-monitoring} memperlihatkan lima tabel untuk pemantauan dan pemberitahuan. Tabel \texttt{monitoring\_alerts} menyimpan peringatan hasil aturan R1 sampai R3, dan \texttt{ltkm\_drafts} merujuknya melalui kunci asing. Draf LTKM tidak dikirim kepada PPATK. Tabel \texttt{customer\_notices} hanya memuat pemberitahuan tertulis penutupan hubungan usaha karena konfirmasi peringatan dan pencabutan status risiko rendah tidak boleh diberitahukan kepada pelanggan. Tabel \texttt{monitoring\_flows} dan \texttt{monitoring\_checkpoint} menyimpan arus dana yang diamati dan posisi pembaca peristiwa.
 
 \input{contents/figures/erd-offchain}
 
@@ -397,9 +395,9 @@ Konsensus Raft (\textit{etcdraft}) dipilih karena mendukung model \textit{crash
 fault tolerance} (CFT) yang memadai untuk skenario jaringan berizin
 antarpeserta terpercaya \cite{androulaki2018}. Dibanding Kafka, Raft memiliki
 latensi \textit{ordering} lebih rendah dan tidak bergantung pada infrastruktur
-tambahan. Jaringan studi menjalankan tiga \textit{orderer} yang membentuk kuorum
-dua, sehingga pengurutan berlanjut apabila satu \textit{orderer} berhenti.
-Ketiganya diselenggarakan oleh satu organisasi pada satu \textit{host}, sehingga
+tambahan. Jaringan bi-coin menjalankan tiga \textit{orderer} yang membentuk kuorum
+dua sehingga pengurutan berlanjut apabila satu \textit{orderer} berhenti.
+Ketiganya diselenggarakan oleh satu organisasi pada satu \textit{host} sehingga
 susunan ini tidak melindungi dari kegagalan \textit{host} maupun organisasi
 tersebut.
 
@@ -413,7 +411,7 @@ LevelDB yang hanya mendukung kueri berbasis kunci. Perbandingan kedua pilihan
 tersebut dirangkum pada Tabel~\ref{tab:state-database}.
 
 \begin{table}[H]
-    \caption[Perbandingan basis data status Hyperledger Fabric berdasarkan dokumentasi resmi.]{Perbandingan basis data status Hyperledger Fabric berdasarkan dokumentasi resmi \cite{hyperledger_fabric_couchdb}.}
+    \caption[Perbandingan basis data status Hyperledger Fabric]{Perbandingan basis data status Hyperledger Fabric berdasarkan dokumentasi resmi \cite{hyperledger_fabric_couchdb}.}
     \label{tab:state-database}
     \centering
     \small
@@ -450,8 +448,8 @@ bersifat \textit{append-only}, penjaminan bahwa suatu peristiwa benar-benar
 tersimpan sebelum komit (MVCC tanpa \textit{read skew}) merupakan kebutuhan
 mutlak, bukan opsional.
 
-\textbf{PostgreSQL versus MySQL dan SQL Server.} Antara Alternatif relasional,
-PostgreSQL dipilih berdasarkan pertimbangan teknis berikut:
+\textbf{PostgreSQL versus MySQL dan SQL Server.} Di antara alternatif relasional,
+PostgreSQL dipilih berdasarkan pertimbangan teknis berikut.
 
 \begin{enumerate}
     \item \textit{JSON/JSONB dengan indeks GIN.} Metadata autentikasi dan struktur
@@ -461,13 +459,13 @@ PostgreSQL dipilih berdasarkan pertimbangan teknis berikut:
     mendukung tipe \texttt{JSON} dengan kapabilitas pengindeksan yang lebih
     terbatas.
     \item \textit{Row-Level Security (RLS).} PostgreSQL menyediakan RLS secara
-    native, sehingga isolasi data antarorganisasi peserta dapat ditegakkan pada
+    native sehingga isolasi data antarorganisasi peserta dapat ditegakkan pada
     tingkat basis data, bukan sekadar lapisan aplikasi. Hal ini sejalan dengan
     prinsip regulasi UU Pelindungan Data Pribadi (UU PDP) yang mensyaratkan
     kontrol akses berbasis peran. MySQL tidak memiliki fitur ini dan SQL Server
     hanya menyediakannya pada edisi Enterprise \cite{postgresql_docs}.
     \item \textit{MVCC dan transaksi DDL.} PostgreSQL mengelola konkurensi
-    via MVCC tanpa \textit{lock} memblokir pembaca, dan membungkus perubahan
+    melalui MVCC tanpa \textit{lock} yang memblokir pembaca, dan membungkus perubahan
     skema (DDL) dalam transaksi yang dapat dieksekusi secara atomik. Fitur ini
     tidak dimiliki MySQL karena DDL-nya bersifat \textit{implicit commit}
     \cite{logicmonitor2025pgmysql}.
@@ -481,9 +479,9 @@ PostgreSQL dipilih berdasarkan pertimbangan teknis berikut:
     \textit{private data collections} atau basis data eksternal, dengan hanya
     hash kriptografis yang dibukukan \cite{hyperledger2024offchain}. PostgreSQL
     merupakan \textit{backend} relasional yang banyak diadopsi dalam
-    implementasi Fabric pendidikan dan industri, sehingga ketersediaan
+    implementasi Fabric pendidikan dan industri sehingga ketersediaan
     \textit{driver} Go (\texttt{pgx}) dan pola integrasi yang teruji lebih
-    matang dibandingkan alternatif lain.
+    matang dibandingkan pilihan lain.
 \end{enumerate}
 
 Pola pemisahan on-chain/off-chain yang diadopsi penelitian ini menempatkan
@@ -493,7 +491,7 @@ membatasi data operasional yang disimpan pada \textit{ledger} bersama tanpa
 menghilangkan keterlacakan transaksi.
 
 \begin{table}[H]
-    \caption{Perbandingan basis data kandidat untuk penyimpanan luring.}
+    \caption[Perbandingan basis data kandidat untuk penyimpanan luring]{Perbandingan basis data kandidat untuk penyimpanan luring.}
     \vspace{0.5em}
     \centering
     \small
@@ -521,8 +519,8 @@ menghilangkan keterlacakan transaksi.
 
 \textit{Chaincode} dan \textit{backend API} ditulis dalam bahasa Go. Go dipilih
 karena (1) SDK \textit{Fabric Contract API} dan \textit{Fabric Gateway SDK}
-tersedia secara resmi dan aktif dipelihara untuk ekosistem Fabric; (2) model
-konkurensi goroutine cocok untuk beban I/O tinggi pada \textit{backend API};
+tersedia secara resmi dan aktif dipelihara untuk ekosistem Fabric, (2) model
+konkurensi goroutine cocok untuk beban I/O tinggi pada \textit{backend API},
 dan (3) kompilasi statis mempermudah distribusi kontainer tanpa dependensi
 eksternal \cite{androulaki2018}.
 
@@ -537,7 +535,7 @@ jika keadaan ledger sebelum dan sesudah transaksi tetap sama.
 Pengujian kinerja menjawab rumusan masalah 2 dengan satu pertanyaan, yaitu
 berapa \textit{throughput}, latensi, dan keberhasilan yang dicapai satu transfer
 ritel yang melewati lima pemeriksaan CDD pada satu konfigurasi yang diungkapkan
-secara lengkap. Pengujian hanya mengukur jalur CDD, karena kontribusi penelitian
+secara lengkap. Pengujian hanya mengukur jalur CDD karena kontribusi penelitian
 ini adalah keputusan CDD yang ditegakkan pada ledger. Satu beban kerja diukur
 dengan Hyperledger Caliper dan konektor Fabric, yaitu \texttt{transfer-retail}.
 Beban kerja ini memanggil \texttt{Transfer}, yang menjalankan lima pemeriksaan
@@ -548,21 +546,21 @@ transaksi dari \texttt{GetLimits}, status dan batas kepemilikan penerima pada
 diperiksa kebenarannya pada pengujian fungsional, tetapi tidak diberi beban.
 Metode kontrak lain hanya diperiksa secara fungsional. Transaksi tulis
 dilaporkan sebagai TPS terverifikasi. Semua panggilan kinerja diarahkan langsung
-ke \textit{chaincode}, sehingga latensi pemrosesan API, PostgreSQL, dan KYC tidak
+ke \textit{chaincode} sehingga latensi pemrosesan API, PostgreSQL, dan KYC tidak
 digabungkan ke hasil Fabric. Pengujian tidak memuat konfigurasi tanpa CDD
-sebagai pembanding, sehingga beban pemeriksaan CDD tidak dapat dipisahkan dari
-biaya Fabric itu sendiri.
+sebagai pembanding sehingga beban pemeriksaan CDD tidak dapat dipisahkan dari
+biaya Fabric.
 
 Seluruh pengujian kinerja memakai satu \textit{worker} lokal. Matriks API
 merupakan pemeriksaan kebenaran yang terpisah dengan cakupan 222 sel peran-rute untuk
 otorisasi, 20 kasus validasi permintaan JSON, dan 38 pemeriksaan hasil aksi.
 
-Prosedur pengujian kinerja berjalan dalam empat langkah berurutan. Pertama, jaringan studi dibuat dari awal pada lingkungan Docker-in-Docker yang terisolasi tanpa port pada host luar, lalu sumber kode diambil sebagai \textit{snapshot} dan diperiksa hash-nya. Pada pemulihan, jaringan dinaikkan kembali dengan materi identitas yang sudah ada. Kedua, kolam pengirim dan penerima dibangun satu kali sebelum tingkat beban pertama, sebanyak yang dibutuhkan tingkat tertinggi, yaitu $\lceil 100 \times 60 \times 1{,}05 \rceil + 1 = 6.301$ pasangan. Satu pengirim hanya dipakai satu kali pada setiap tingkat beban, dan tingkat yang lebih rendah memakai sebagian kolam yang sama, sehingga semua tingkat berjalan pada ukuran \textit{ledger} awal yang sama. Ketiga, tangga laju tetap dijalankan secara menaik pada 10, 25, 50, 75, dan 100 operasi/detik, masing-masing 60 detik. Setiap tingkat beban adalah satu peluncuran Caliper tersendiri, tanpa pemanasan, tanpa pencarian laju, dan tanpa ronde konfirmasi. Keempat, setiap tingkat diberi satu label deskriptif, dan sampel sumber daya dicatat setiap detik untuk setiap komponen selama jendela ukur, yaitu 60 sampel per tingkat. Prosedur ini dijalankan satu kali, sehingga selisih antarulangan tidak diukur dan tidak ada simpangan baku. Satu ulangan dipilih karena penelitian ini bertujuan memberikan satu pengukuran rujukan pada konfigurasi yang diungkapkan lengkap, bukan menaksir sebaran hasil. Setiap percobaan yang terhenti, gagal, atau tidak lengkap dipertahankan sebagai catatan terpisah. Kegagalan penyiapan data uji atau konfigurasi diklasifikasikan sebagai galat \textit{harness} dan bukan sebagai hasil. Pelanjutan ulang hanya diperbolehkan dengan \textit{stamp} dan sumber yang sama, sehingga percobaan awal tidak tertimpa. Tahap dan kriteria pengukuran dirangkum pada Tabel~\ref{tab:skenario}, dan batas antara pengukuran kinerja dan pemeriksaan fungsional dirangkum pada Tabel~\ref{tab:uji-fungsional}.
+Prosedur pengujian kinerja berjalan dalam empat langkah berurutan. Pertama, jaringan bi-coin dibuat dari awal pada lingkungan Docker-in-Docker yang terisolasi tanpa port pada host luar, lalu sumber kode diambil sebagai \textit{snapshot} dan diperiksa hash-nya. Pada pemulihan, jaringan dinaikkan kembali dengan materi identitas yang sudah ada. Kedua, kolam pengirim dan penerima dibangun satu kali sebelum tingkat beban pertama, sebanyak yang dibutuhkan tingkat tertinggi, yaitu $\lceil 100 \times 60 \times 1{,}05 \rceil + 1 = 6.301$ pasangan. Satu pengirim hanya dipakai satu kali pada setiap tingkat beban, dan tingkat yang lebih rendah memakai sebagian kolam yang sama sehingga semua tingkat berjalan pada ukuran \textit{ledger} awal yang sama. Ketiga, tangga laju tetap dijalankan secara menaik pada 10, 25, 50, 75, dan 100 operasi/detik, masing-masing 60 detik. Setiap tingkat beban adalah satu peluncuran Caliper tersendiri, tanpa pemanasan, tanpa pencarian laju, dan tanpa ronde konfirmasi. Keempat, setiap tingkat diberi satu label deskriptif, dan sampel sumber daya dicatat setiap detik untuk setiap komponen selama jendela ukur, yaitu 60 sampel per tingkat. Prosedur ini dijalankan satu kali sehingga selisih antarulangan tidak diukur dan tidak ada simpangan baku. Satu ulangan dipilih karena penelitian ini bertujuan menyediakan satu pengukuran rujukan pada konfigurasi yang diungkapkan lengkap, bukan menaksir sebaran hasil. Setiap percobaan yang terhenti, gagal, atau tidak lengkap dipertahankan sebagai catatan terpisah. Kegagalan penyiapan data uji atau konfigurasi diklasifikasikan sebagai galat \textit{harness} dan bukan sebagai hasil. Pelanjutan ulang hanya diperbolehkan dengan \textit{stamp} dan sumber yang sama sehingga percobaan awal tidak tertimpa. Tahap dan kriteria pengukuran dirangkum pada Tabel~\ref{tab:skenario}, dan batas antara pengukuran kinerja dan pemeriksaan fungsional dirangkum pada Tabel~\ref{tab:uji-fungsional}.
 
 \begingroup
 \renewcommand{\arraystretch}{1.3}
 \begin{table}[H]
-	\caption{Tahap pengujian kinerja pada tangga laju tetap}
+	\caption[Tahap pengujian kinerja pada tangga laju tetap]{Tahap pengujian kinerja pada tangga laju tetap}
 	\label{tab:skenario}
 	\centering
 	\begin{tabular}{p{2.7cm} p{10cm}}
@@ -582,7 +580,7 @@ Prosedur pengujian kinerja berjalan dalam empat langkah berurutan. Pertama, jari
 \begingroup
 \renewcommand{\arraystretch}{1.3}
 \begin{table}[H]
-	\caption{Cakupan 29 skenario fungsional dan assertion yang dijalankan}
+	\caption[Cakupan 29 skenario fungsional dan assertion yang dijalankan]{Cakupan 29 skenario fungsional dan assertion yang dijalankan}
 	\label{tab:uji-fungsional}
 	\centering
 	\footnotesize
@@ -600,7 +598,7 @@ Prosedur pengujian kinerja berjalan dalam empat langkah berurutan. Pertama, jari
 \end{table}
 \endgroup
 
-Setiap skenario katalog dipetakan ke assertion yang dapat dijalankan; jumlah
+Setiap skenario katalog dipetakan ke assertion yang dapat dijalankan. Jumlah
 baris katalog tidak diperlakukan sebagai jumlah pengujian yang berhasil.
 Metrik setiap tingkat beban mencakup jumlah dan laju operasi yang dikirim,
 hasil terverifikasi, kegagalan, waktu habis, hasil belum terselesaikan, dan
@@ -608,7 +606,7 @@ penyelesaian terlambat. Latensi dilaporkan sebagai minimum, median, p95,
 maksimum, dan jumlah sampel. Penggunaan sumber daya mencakup rata-rata dan
 puncak CPU serta memori per komponen, juga delta I/O jaringan dan disk, dengan
 sampel setiap satu detik \cite{hlf_metrics}. Kegagalan dicatat bersama ID
-transaksi, diagnostik Gateway/peer, kode validasi, dan kelas sebab, dan sebab
+transaksi, diagnostik Gateway/peer, kode validasi, dan kelas sebab. Sebab
 terkonfirmasi dibedakan dari hipotesis.
 
 Setiap tingkat beban menerima satu label menurut hasil jendela ukurnya. Tingkat
@@ -616,7 +614,7 @@ Setiap tingkat beban menerima satu label menurut hasil jendela ukurnya. Tingkat
 dengan jejak transaksi dan jendela sumber daya yang lengkap. Tingkat
 \textit{client-bound} adalah tingkat tanpa kehilangan yang laju terkirimnya
 lebih dari 5\% di bawah target. Pada tingkat ini satu \textit{worker} Caliper
-menjadi pembatas, sehingga laju yang tercapai hanya menjadi batas bawah. Tingkat
+menjadi pembatas sehingga laju yang tercapai hanya menjadi batas bawah. Tingkat
 \textit{loss} adalah tingkat dengan sekurang-kurangnya satu transaksi yang gagal
 atau habis waktu. Waktu \textit{drain}, yaitu waktu sejak akhir jendela sampai
 penyelesaian terakhir, dilaporkan tetapi tidak menjadi syarat label. Alasannya,
@@ -625,7 +623,7 @@ sedangkan label menilai ada tidaknya transaksi yang hilang, dan satu lonjakan
 \textit{drain} tidak mengubah jumlah transaksi yang gagal. Label bersifat
 deskriptif dan tidak menjamin kapasitas pada kondisi lain.
 
-Ketepatan 100\% pada pemeriksaan fungsional merupakan ketepatan yang diamati
+Ketepatan 100\% pada pemeriksaan fungsional diamati
 hanya untuk skenario dan durasi yang diuji, dan skenario fungsional yang belum
 terselesaikan menghalangi klaim konformansi keseluruhan.
 
@@ -666,13 +664,13 @@ rekayasa sistem, dan tidak satu pun dipilih untuk mencari batas kapasitas.
 
 Pengendali laju tetap, satu \textit{worker}, dan satu peluncuran untuk setiap
 laju mengikuti konfigurasi Caliper Fabric v0.6 \cite{hlf_caliper}. Tangga memakai
-lima tingkat beban, yaitu 10, 25, 50, 75, dan 100 operasi/detik, sehingga hasil
+lima tingkat beban, yaitu 10, 25, 50, 75, dan 100 operasi/detik sehingga hasil
 dapat diamati dari beban ringan sampai beban yang diperkirakan mendekati batas
 satu \textit{worker} pada satu host. Tingkat 100 operasi/detik kemungkinan
-berlabel \textit{client-bound}, dan label itu ditampilkan, tidak disembunyikan.
-Durasi 60 detik memuat sekurang-kurangnya 30 blok, karena \textit{orderer}
-memotong satu blok paling lama setiap 2 detik selama transaksi masuk, sehingga
-satu jendela tidak ditentukan oleh satu blok. Urutan menaik menjaga setiap tingkat
+berlabel \textit{client-bound}, dan label itu tetap ditampilkan.
+Durasi 60 detik memuat sekurang-kurangnya 30 blok karena \textit{orderer}
+memotong satu blok paling lama setiap 2 detik selama transaksi masuk. Dengan
+demikian, satu jendela tidak ditentukan oleh satu blok. Urutan menaik menjaga setiap tingkat
 tetap terpisah dari antrean tingkat sebelumnya, tetapi \textit{ledger} yang
 bertambah besar membuat keadaan awal tingkat berikutnya tidak sama persis.
 Pasangan pengirim dan penerima yang berbeda adalah kasus terbaik bagi kontrol
@@ -689,12 +687,12 @@ detik. Alasannya, \textit{backend} kembali ketika \textit{peer} gateway sudah
 mengomit blok, sedangkan langkah berikutnya dapat di-\textit{endorse} oleh
 \textit{peer} organisasi lain yang masih tertinggal satu blok. \textit{Peer}
 tersebut belum memiliki parameter validasi pada kunci subjek yang baru
-diproteksi, sehingga ia menolak \textit{endorsement} dengan galat
+diproteksi sehingga ia menolak \textit{endorsement} dengan galat
 \texttt{effective control record is not protected}, atau menghitung hash nilai
 koleksi privat yang belum ada. Penghalang ini hanya mengatur penyiapan data uji.
 Lalu lintas yang diukur mengirim transfer dari kolam yang sudah disiapkan dan
-menyentuh rekaman yang dikomit jauh sebelumnya, sehingga tidak terpapar balapan
-tersebut. Penghalang membaca tinggi penyimpanan blok, sehingga ia mempersempit
+menyentuh rekaman yang dikomit jauh sebelumnya sehingga tidak terpapar balapan
+tersebut. Penghalang membaca tinggi penyimpanan blok sehingga ia mempersempit
 balapan dan tidak menghilangkannya, dan penulisan penyiapan yang gagal dengan
 HTTP 500 tetap dicoba ulang. Kode produk tidak diubah. Kegagalan serupa dapat
 terjadi pada alur pengguna yang memproteksi subjek lalu langsung bertindak dalam
@@ -720,7 +718,7 @@ Satu beban kerja ini karenanya menanggung biaya penegakan CDD pada ledger.
 Penerimaan subjek, verifikasi identitas, dan pemeriksaan kelayakan membayar
 terjadi lebih jarang dibandingkan dengan transfer pada seorang pelanggan, dan ketiganya
 diperiksa secara fungsional. Fungsi penerbitan, konversi, penebusan, dan kueri
-pasokan tidak melalui gerbang CDD, sehingga juga hanya diperiksa secara
+pasokan tidak melalui gerbang CDD sehingga juga hanya diperiksa secara
 fungsional. Literatur teknologi CBDC ritel menempatkan desain dompet, privasi,
 dan arsitektur distribusi sebagai elemen inti sistem pembayaran publik
 \cite{Auer2020The}. Oleh karena itu, beban kerja yang menguji jalur pelanggan
@@ -746,7 +744,7 @@ pengujian sintetis berbanding jutaan pengguna nyata), topologi jaringan (satu
 terdistribusi geografis), dan integrasi identitas produksi (disimulasikan
 secara terprogram). Keterbatasan ini berlaku umum pada studi prototipe CBDC berbasis
 \textit{permissioned blockchain} \cite{sethaput2025} dan bukan kelemahan
-metodologis melainkan batasan cakupan yang dinyatakan secara eksplisit pada
+metodologis, melainkan batasan cakupan yang dinyatakan secara eksplisit pada
 Batasan Penelitian (Bab~I).
 
 \section{Alur Tugas Akhir}
@@ -766,18 +764,18 @@ permissioned berbasis Hyperledger Fabric sebagai landasan implementasi.
 
 \subsection{Melakukan Studi Literatur}
 
-Mengkaji konsep CBDC, desain Rupiah Digital, Hyperledger Fabric, dan distribusi
-dompet sebagai dasar perancangan sistem.
+Konsep CBDC, desain Rupiah Digital, Hyperledger Fabric, dan distribusi
+dompet dikaji sebagai dasar perancangan sistem.
 
 \subsection{Menentukan Metode Penelitian}
 
-Menentukan aktor, kebutuhan fungsional, dan aturan bisnis sistem Rupiah Digital
-ritel berdasarkan model dua jenjang, serta menetapkan metode prototyping,
-pemilihan teknologi, dan parameter pengujian.
+Aktor, kebutuhan fungsional, dan aturan bisnis sistem Rupiah Digital
+ritel ditentukan berdasarkan model dua jenjang, serta metode prototyping,
+pemilihan teknologi, dan parameter pengujian ditetapkan.
 
 \subsection{Pengembangan Sistem Blockchain bi-coin}
 
-Pengembangan sistem dilakukan secara iteratif meliputi instalasi infrastruktur
+Pengembangan sistem berlangsung secara iteratif dan meliputi instalasi infrastruktur
 Fabric, konfigurasi jaringan, \textit{deploy chaincode}, pengembangan
 \textit{gateway}, dan pengembangan \textit{backend API}.
 
@@ -800,10 +798,10 @@ berlaku setelah \texttt{CentralBankMSP}, \texttt{DistributorMSP}, dan
 
 \subsubsection{Deploy Chaincode}
 
-Logika bisnis Rupiah Digital ditulis dalam bahasa Go menggunakan \textit{Fabric Contract API} v2 dan dikemas dalam tiga \textit{chaincode} dengan domain tersendiri: \texttt{rupiah-monetary} untuk suplai dan cadangan \textit{w-Rupiah Digital}, \texttt{rupiah-controls} untuk subjek, keputusan CDD, peran staf, dan batas, serta \texttt{rupiah-payments} untuk float ritel, dompet, dan pembayaran \textit{r-Rupiah Digital}. Tabel~\ref{tab:ch3-chaincode-fungsi} merangkum fungsi publik masing-masing \textit{chaincode}.
+Logika bisnis Rupiah Digital ditulis dalam bahasa Go menggunakan \textit{Fabric Contract API} v2 dan dikemas dalam tiga \textit{chaincode} dengan domain tersendiri, yaitu \texttt{rupiah-monetary} untuk suplai dan cadangan \textit{w-Rupiah Digital}, \texttt{rupiah-controls} untuk subjek, keputusan CDD, peran staf, dan batas, serta \texttt{rupiah-payments} untuk float ritel, dompet, dan pembayaran \textit{r-Rupiah Digital}. Tabel~\ref{tab:ch3-chaincode-fungsi} merangkum fungsi publik masing-masing \textit{chaincode}.
 
 \begin{table}[H]
-    \caption{Fungsi publik pada tiga \textit{chaincode} purwarupa}
+    \caption[Fungsi publik pada tiga \textit{chaincode} purwarupa]{Fungsi publik pada tiga \textit{chaincode} purwarupa}
     \label{tab:ch3-chaincode-fungsi}
     \centering
     \small
@@ -823,7 +821,7 @@ Logika bisnis Rupiah Digital ditulis dalam bahasa Go menggunakan \textit{Fabric 
 \textit{Fabric Gateway SDK} v1.8 digunakan untuk menghubungkan \textit{backend
 	API} ke jaringan Fabric melalui gRPC. \textit{Gateway} mengelola siklus
 transaksi mulai dari pembuatan proposal, pengumpulan \textit{endorsement},
-pengiriman ke \textit{orderer}, hingga konfirmasi blok, sehingga lapisan
+pengiriman ke \textit{orderer}, hingga konfirmasi blok sehingga lapisan
 \textit{backend} tidak perlu menangani protokol Fabric secara langsung.
 
 \subsubsection{Pengembangan Backend}
@@ -837,15 +835,15 @@ menunjukkan pengelompokan rute REST berdasarkan peran akses menggunakan
 \textit{middleware} \texttt{RequireRole}.
 
 \begin{figure}[H]
-\lstinputlisting[language=Go,basicstyle=\scriptsize\ttfamily,breaklines=true,firstline=56,lastline=69]{../bi-coin-fabric/backend/handlers/study_handlers.go}
-\caption{Pengelompokan rute REST \textit{backend} berdasarkan peran akses}
+\lstinputlisting[language=Go,basicstyle=\scriptsize\ttfamily,breaklines=true,firstline=56,lastline=69]{../bi-coin-fabric/backend/handlers/ledger_handlers.go}
+\caption[Pengelompokan rute REST \textit{backend} berdasarkan peran akses]{Pengelompokan rute REST \textit{backend} berdasarkan peran akses}
 \label{lst:routes}
 \end{figure}
 
 \subsection{Pengujian Sistem Blockchain bi-coin}
 
-Pengujian mencakup dua tahap: pengujian fungsional untuk memverifikasi kebenaran
-seluruh alur proses, dan pengujian kinerja menggunakan Hyperledger Caliper untuk
+Pengujian mencakup dua tahap, yaitu pengujian fungsional untuk memverifikasi kebenaran
+seluruh alur proses dan pengujian kinerja menggunakan Hyperledger Caliper untuk
 mengukur \textit{throughput} dan latensi.
 
 Pada tahap pengujian fungsional, verifikasi tidak hanya dilakukan melalui
@@ -894,7 +892,7 @@ dimuat pada tabel tersebut.
 \renewcommand{\arraystretch}{1.2}
 \small
 \begin{longtable}{p{3.6cm}p{9.1cm}}
-\caption{Konfigurasi pengujian kinerja}
+\caption[Konfigurasi pengujian kinerja]{Konfigurasi pengujian kinerja}
 \label{tab:lingkungan-uji} \\
 \toprule
 \textbf{Komponen} & \textbf{Spesifikasi} \\
@@ -952,12 +950,12 @@ Pengujian kontrol menggunakan jaringan Fabric 2.5 terpisah dengan satu kanal
 \texttt{DistributorMSP}, \texttt{ValidatorMSP}, dan \texttt{EndUserMSP}.
 \texttt{CentralBankMSP} mengoperasikan \textit{peer} penerbit dan tiga
 \textit{orderer}, sedangkan \texttt{ValidatorMSP} menyediakan akses baca untuk
-audit dan ikut memutuskan definisi \textit{chaincode}. Basis data PostgreSQL studi menggunakan volume tersendiri dan data
+audit dan ikut memutuskan definisi \textit{chaincode}. Basis data PostgreSQL jaringan bi-coin menggunakan volume tersendiri dan data
 sintetis.
 
 Arsitektur integrasi dan pemisahan domain ditunjukkan pada
-Gambar~\ref{fig:ch3-study-controls}.
-\input{contents/figures/study-controls-architecture}
+Gambar~\ref{fig:ch3-controls}.
+\input{contents/figures/controls-architecture}
 
 Tiga \textit{chaincode} memisahkan kepemilikan state dan kebijakan
 \textit{endorsement}. Chaincode \texttt{rupiah-monetary} mengelola suplai dan
@@ -976,7 +974,7 @@ eksperimental, bukan pernyataan bahwa aturan hukum menetapkan kebijakan
 \textit{endorsement} tersebut.
 
 Identitas klien X.509 dipetakan per nama pengguna dan dikelola oleh layanan
-\textit{backend}; identitas penanda tangan, subjek pelanggan, dan kustodian
+\textit{backend}. Identitas penanda tangan, subjek pelanggan, dan kustodian
 dompet tetap dipisahkan. Uji integrasi menggunakan subjek sintetis untuk
 keputusan CDD sederhana (penolakan, batas kepemilikan, verifikasi, pembaruan, penutupan, dan pencabutan status risiko rendah),
 pembatasan dan pembukaan
@@ -987,17 +985,17 @@ tidak mencakup verifikasi identitas langsung, umpan penyaringan eksternal,
 pengiriman laporan PPATK, atau efektivitas deteksi pada data nyata.
 
 Struktur kelas, fungsi setiap organisasi, dan aktivitas utama pada lingkungan
-studi dirangkum melalui diagram kelas (Gambar~\ref{fig:ch3-study-class}),
+evaluasi prototipe dirangkum melalui diagram kelas (Gambar~\ref{fig:ch3-controls-class}),
 activity diagram (Gambar~\ref{fig:ch3-ad-07}), dan diagram use case
-(Gambar~\ref{fig:ch3-study-use-case}). Urutan pesan untuk pelepasan
+(Gambar~\ref{fig:ch3-controls-use-case}). Urutan pesan untuk pelepasan
 pembatasan, konversi ke float ritel, dan transfer ritel ditunjukkan pada
-Gambar~\ref{fig:ch3-study-sequence-release},
-Gambar~\ref{fig:ch3-study-sequence-conversion}, dan
-Gambar~\ref{fig:ch3-study-sequence-transfer}. Seluruh diagram membatasi uraian
+Gambar~\ref{fig:ch3-controls-sequence-release},
+Gambar~\ref{fig:ch3-controls-sequence-conversion}, dan
+Gambar~\ref{fig:ch3-controls-sequence-transfer}. Seluruh diagram membatasi uraian
 pada empat MSP dan tiga \textit{chaincode} eksperimen kontrol.
-\input{contents/figures/study-controls-class}
-\input{contents/figures/study-controls-activity}
-\input{contents/figures/study-controls-use-case}
-\input{contents/figures/study-controls-sequence-release}
-\input{contents/figures/study-controls-sequence-conversion}
-\input{contents/figures/study-controls-sequence-transfer}
+\input{contents/figures/controls-class}
+\input{contents/figures/controls-activity}
+\input{contents/figures/controls-use-case}
+\input{contents/figures/controls-sequence-release}
+\input{contents/figures/controls-sequence-conversion}
+\input{contents/figures/controls-sequence-transfer}

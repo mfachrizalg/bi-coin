@@ -16,14 +16,14 @@ Shared rules, Bahasa policy, and the supervisor persona: `../../AGENTS.md`.
 `chapter-4.tex`, in order:
 1. `\section{Hasil Implementasi Sistem}`
    - Jaringan Hyperledger Fabric
-   - Chaincode Studi Rupiah Digital
+   - Chaincode Rupiah Digital
    - Backend API (`tab:peran`: role access table)
    - Hasil Pengujian Fungsional (30/30 scenarios, 296/296 API cells, 28/28 validation, 45/45 actions; SRS mapping FR-01..05, NFR-02)
 2. `\section{Hasil Evaluasi Kinerja Final}`: host and commit-barrier record (`tab:lingkungan-kinerja-final`, TBD until the evidence run), the fixed-ladder protocol of ADR 0022 on `transfer-retail` (10, 25, 50, 75, 100 ops/s, 60 s, one repeat, spread not measured), NFR-04 (TBD), NFR-05 (manifest, one repeat only).
 3. `\section{Perbandingan Hasil Penelitian dengan Hasil Terdahulu}`: `tab:perbandingan-cbdc` (Aryani 2023, PoC Proyek Garuda 2024, Penelitian ini), scope only, no performance row and no TPS from other systems (ADR 0021 decision 3, kept by ADR 0022), Rohmalia paragraph, scope caveat.
 4. `\section{Hasil Uji Kontrol pada Lingkungan Terisolasi}`: test conditions; `tab:ch4-kapasitas-kontrol` (4 workloads, median and range), `tab:ch4-sebab-gagal`, `tab:ch4-latensi-kinerja` (4 rows, min/median/p95/max), `tab:ch4-kurva-beban` (25 to 150%), `tab:ch4-sumber-daya-kontrol`. Subsection `Pembahasan`, which states the no-CDD-free-baseline limitation.
 
-Ch4 refers to `fig:ch3-study-sequence-*`, which live in Bab III. This chapter has no figure environments of its own.
+Ch4 refers to `fig:ch3-controls-sequence-*`, which live in Bab III. This chapter has no figure environments of its own.
 
 ## Chapter rules
 
@@ -76,4 +76,4 @@ From `thesis_deren.pdf` and `thesis_grandiv.pdf`, Bab IV:
 - Do not claim a result the Caliper output does not show. Report unexpected results honestly.
 - Cross-chapter references: "sesuai dengan skenario pengujian pada Bab III", "seperti dijelaskan pada Bab II".
 - Every table and figure has a `\label{}` and a `\caption`.
-- Never put `network/.env.study` values in the thesis.
+- Never put `network/.env.network` values in the thesis.

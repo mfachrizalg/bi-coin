@@ -110,7 +110,7 @@ card/.style={font=\scriptsize, fill=white, inner sep=1pt},
    \texttt{operation\_journal}: PK komposit (principal\_scope, principal\_id, idempotency\_key).};
 \end{tikzpicture}%
 }
-\caption[Diagram \textit{Entity-Relationship} basis data luring untuk identitas dan profil KYC.]{Diagram \textit{Entity-Relationship} basis data luring (\textit{off-chain}) pada PostgreSQL untuk identitas dan profil KYC, sesuai skema yang dibuat \textit{backend} (Sumber: penulis). Tabel \texttt{auth\_users} terhubung ke \texttt{payment\_contacts} melalui kunci asing. Tabel \texttt{kyc\_profiles} menjadi pusat profil KYC dan menyimpan alamat, tempat dan tanggal lahir, hasil DTTOT, penanda dan alasan risiko rendah, serta waktu persetujuan, verifikasi, dan penutupan. Tabel \texttt{operation\_journal} tidak memiliki kunci asing dan merujuk ke state \textit{ledger}.}
+\caption[Diagram \textit{Entity-Relationship} identitas dan profil KYC]{Diagram \textit{Entity-Relationship} basis data luring (\textit{off-chain}) pada PostgreSQL untuk identitas dan profil KYC (Sumber: penulis).}
 \label{fig:ch3-erd-offchain}
 \end{figure}
 
@@ -177,6 +177,6 @@ card/.style={font=\scriptsize, fill=white, inner sep=1pt},
    \texttt{monitoring\_alerts}: satu peringatan terbuka per subjek dan aturan.};
 \end{tikzpicture}%
 }
-\caption[Diagram \textit{Entity-Relationship} basis data luring untuk pemantauan dan pemberitahuan.]{Diagram \textit{Entity-Relationship} basis data luring pada PostgreSQL untuk pemantauan dan pemberitahuan (Sumber: penulis). Tabel \texttt{monitoring\_alerts} menyimpan peringatan hasil aturan R1 sampai R3, dan \texttt{ltkm\_drafts} merujuknya melalui kunci asing. Draf LTKM tidak dikirim kepada PPATK. Tabel \texttt{customer\_notices} hanya memuat pemberitahuan tertulis penutupan hubungan usaha. Tabel \texttt{monitoring\_flows} dan \texttt{monitoring\_checkpoint} menyimpan arus dana yang diamati dan posisi pembaca peristiwa.}
+\caption[Diagram \textit{Entity-Relationship} pemantauan dan pemberitahuan]{Diagram \textit{Entity-Relationship} basis data luring pada PostgreSQL untuk pemantauan dan pemberitahuan (Sumber: penulis).}
 \label{fig:ch3-erd-monitoring}
 \end{figure}

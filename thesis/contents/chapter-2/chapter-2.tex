@@ -27,15 +27,15 @@ membahas privasi dan transparansi CBDC melalui skema \textit{anti-money
 laundering} dan \textit{countering the financing of terrorism} (AML/CFT) berbasis
 regulasi-oleh-desain. Ketiga studi tersebut tidak berfokus pada Rupiah Digital.
 
-Aryani \cite{aryani2023critlit} melakukan tinjauan literatur kritis terhadap desain
-CBDC Indonesia dan mengusulkan arsitektur dua jenjang Digital Rupiah. Arsitektur
+Aryani \cite{aryani2023critlit} meninjau literatur desain CBDC Indonesia secara
+kritis dan mengusulkan arsitektur dua jenjang Digital Rupiah. Arsitektur
 tersebut memuat lapisan \textit{Digital Rupiah Depository} sebagai perantara antara
 Bank Indonesia dan peserta jaringan, serta koneksi ke BI-RTGS dan jaringan
 \textit{blockchain} lintas batas. Penelitian ini mengadopsi prinsip distribusi
 berjenjang tersebut dengan dua penyederhanaan yang disengaja sesuai cakupan
 purwarupa. Pertama, lapisan \textit{Digital Rupiah Depository} diciutkan menjadi
 satu organisasi distributor (\texttt{DistributorMSP}) yang menerima penerbitan
-langsung dari \texttt{CentralBankMSP}; pemisahan \textit{wholesale} dan
+langsung dari \texttt{CentralBankMSP}. Pemisahan \textit{wholesale} dan
 \textit{retail} dilakukan sebagai jenis bank di dalam organisasi tersebut. Kedua,
 integrasi BI-RTGS dan jaringan lintas batas tidak diimplementasikan dan dinyatakan
 sebagai batasan cakupan penelitian (Bab~I).
@@ -51,8 +51,8 @@ dengan artefak yang dapat diperiksa.
 
 Kuzlu dkk. \cite{fabric_perf2023} menganalisis kinerja kerangka Hyperledger Fabric
 pada aspek \textit{throughput}, latensi, dan skalabilitas. Studi tersebut berfokus
-pada kerangka Fabric secara umum, sedangkan skenario CBDC ritel tidak menjadi
-fokusnya. Angka kinerjanya tidak dibandingkan langsung dengan penelitian ini karena
+pada kerangka Fabric secara umum, sedangkan skenario CBDC ritel berada di luar
+cakupannya. Angka kinerjanya tidak dibandingkan langsung dengan penelitian ini karena
 versi, topologi, dan beban kerja berbeda.
 
 \subsection{Posisi dan Celah Penelitian}
@@ -61,7 +61,7 @@ Tabel~\ref{tab:ch2-tinjauan} merangkum posisi kedelapan penelitian tersebut
 terhadap penelitian ini.
 
 \begin{table}[htbp]
-  \caption{Perbandingan penelitian terdahulu dengan penelitian ini.}
+  \caption[Perbandingan penelitian terdahulu dengan penelitian ini]{Perbandingan penelitian terdahulu dengan penelitian ini.}
   \vspace{0.5em}
   \centering
   \begingroup
@@ -164,7 +164,7 @@ Proyek Garuda, yang menempuh pendekatan bertahap mulai dari Rupiah Digital
 dengan infrastruktur sistem pembayaran dan setelmen, serta penerapan model dua
 jenjang dengan pihak perantara
 \cite{bi_consultative, bi_garuda_poc}. Taksonomi CBDC berdasarkan segmen
-pengguna dan model distribusi ditunjukkan pada Gambar~\ref{fig:cbdc-taxonomy}.
+pengguna dan model distribusi ditunjukkan pada Gambar~\ref{fig:cbdc-taxonomy}. Model dua jenjang yang diadopsi pada penelitian ini diberi latar abu-abu sesuai rancangan Rupiah Digital Bank Indonesia.
 
 \input{contents/figures/cbdc-taxonomy}
 
@@ -180,7 +180,7 @@ pada Gambar~\ref{fig:bi-whitepaper-roadmap} \cite{bi_whitepaper2022}.
 \begin{figure}[H]
     \centering
     \rotatebox{90}{\includegraphics[width=0.78\textheight]{contents/figures/reference/bi-whitepaper-roadmap.png}}
-    \caption[Peta jalan pengembangan Rupiah Digital dalam Proyek Garuda.]{Peta jalan pengembangan Rupiah Digital dalam Proyek Garuda (Sumber: Bank Indonesia \cite{bi_whitepaper2022}).}
+    \caption[Peta jalan pengembangan Rupiah Digital dalam Proyek Garuda]{Peta jalan pengembangan Rupiah Digital dalam Proyek Garuda (Sumber: Bank Indonesia \cite{bi_whitepaper2022}).}
     \label{fig:bi-whitepaper-roadmap}
 \end{figure}
 
@@ -204,7 +204,7 @@ desain yang mencakup pemisahan \textit{w-Rupiah Digital} dan \textit{r-Rupiah Di
 satu jenjang atau dua jenjang, akses berbasis token dan akun, serta
 infrastruktur DLT \textit{permissioned} sebagaimana ditunjukkan pada
 Gambar~\ref{fig:bi-whitepaper-design-configuration}. Konfigurasi tersebut
-menjadi dasar pembatasan ruang lingkup penelitian ini: purwarupa difokuskan
+menjadi dasar pembatasan ruang lingkup penelitian ini, yaitu purwarupa difokuskan
 pada model ritel dua jenjang berbasis dompet akun di atas jaringan
 \textit{permissioned blockchain}, bukan implementasi penuh seluruh konfigurasi
 Rupiah Digital \cite{bi_whitepaper2022}.
@@ -212,7 +212,7 @@ Rupiah Digital \cite{bi_whitepaper2022}.
 \begin{figure}[H]
     \centering
     \rotatebox{90}{\includegraphics[width=0.78\textheight]{contents/figures/reference/bi-whitepaper-design-configuration.png}}
-    \caption[Konfigurasi desain Rupiah Digital menurut White Paper CBDC Bank Indonesia.]{Konfigurasi desain Rupiah Digital menurut White Paper CBDC Bank Indonesia (Sumber: Bank Indonesia \cite{bi_whitepaper2022}).}
+    \caption[Konfigurasi desain Rupiah Digital menurut Bank Indonesia]{Konfigurasi desain Rupiah Digital menurut White Paper CBDC Bank Indonesia (Sumber: Bank Indonesia \cite{bi_whitepaper2022}).}
     \label{fig:bi-whitepaper-design-configuration}
 \end{figure}
 
@@ -225,7 +225,7 @@ dokumen konsultatif Rupiah Digital menyatakan bahwa akses pada
 Rupiah Digital \textit{wholesale} menggunakan verifikasi berbasis token karena
 dianggap sesuai untuk transaksi pasar keuangan yang lebih kompleks
 \cite{bi_consultative}. Namun, dokumen tersebut menempatkan Rupiah Digital
-ritel sebagai bagian dari tahap integrasi \textit{end state}; karena itu,
+ritel sebagai bagian dari tahap integrasi \textit{end state}. Oleh karena itu,
 penelitian ini tidak mengklaim bahwa desain pembayaran Rupiah Digital ritel
 Bank Indonesia telah final sebagai berbasis akun ataupun berbasis token.
 
@@ -235,24 +235,23 @@ Selain model distribusi satu atau dua jenjang, penerbitan CBDC dikategorikan
 menurut struktur klaim menjadi tiga arsitektur, yaitu langsung
 (\textit{direct}), tidak langsung (\textit{indirect}), dan hibrida
 (\textit{hybrid}) \cite{Auer2020The}. Pada arsitektur langsung, bank sentral
-menangani layanan pembayaran ritel secara penuh; pada arsitektur tidak langsung,
-klaim ritel berada pada perantara yang menjamin CBDC; sedangkan pada arsitektur
-hibrida, CBDC tetap menjadi klaim langsung bank sentral tetapi perantara
-mengelola interaksi dengan pengguna. Syarifuddin dan Bakhtiar menempatkan pilihan
+menangani layanan pembayaran ritel secara penuh. Pada arsitektur tidak langsung,
+klaim ritel berada pada perantara yang menjamin CBDC. Sementara itu, pada
+arsitektur hibrida, CBDC tetap menjadi klaim langsung bank sentral, tetapi
+perantara mengelola interaksi dengan pengguna. Syarifuddin dan Bakhtiar menempatkan pilihan
 arsitektur ini sebagai salah satu dimensi desain CBDC yang memengaruhi strategi
-kebijakan moneter \cite{SyarifuddinBakhtiar2021Monetary}. Ketiga arsitektur
-tersebut dibandingkan pada Gambar~\ref{fig:arsitektur-cbdc-tipe}.
+kebijakan moneter \cite{SyarifuddinBakhtiar2021Monetary}. Arsitektur tidak langsung disebut juga model dua jenjang, sedangkan arsitektur langsung disebut juga model satu jenjang. Ketiga arsitektur tersebut dibandingkan pada Gambar~\ref{fig:arsitektur-cbdc-tipe}.
 
 \input{contents/figures/cbdc-architecture-types}
 
 \subsection{Customer Due Diligence}
 
-\textit{Customer due diligence} (CDD) adalah rangkaian prosedur yang dilakukan penyelenggara terhadap pengguna jasa untuk memastikan efektivitas program anti pencucian uang dan pencegahan pendanaan terorisme. Prosedur ini meliputi identifikasi, verifikasi, pemantauan berkelanjutan, serta pemahaman atas maksud dan tujuan hubungan usaha \cite[hlm.~6]{bi2023pedoman}. Dasar hukumnya bergantung pada jenis penyelenggara. Bank tunduk pada POJK 8/2023 \cite{ojk2023pojk8}, sedangkan penyelenggara jasa sistem pembayaran (PJSP) nonbank tunduk pada PBI 10/2024 yang mencabut PBI 19/10/PBI/2017 \cite{bi2024pbi10}. Pedoman CDD Bank Indonesia tahun 2023 tetap berlaku sepanjang tidak bertentangan, sebagaimana dinyatakan pada Pasal 41 PADG 15/2025 \cite{bi2025padg15}. Karena \textit{distributor} pada purwarupa dapat berupa PJSP bank maupun nonbank, purwarupa memodelkan satu prosedur CDD untuk keduanya, sehingga hanya rujukan hukumnya yang berbeda.
+\textit{Customer due diligence} (CDD) adalah rangkaian prosedur yang dilakukan penyelenggara terhadap pengguna jasa untuk memastikan efektivitas program anti pencucian uang dan pencegahan pendanaan terorisme. Prosedur ini meliputi identifikasi, verifikasi, pemantauan berkelanjutan, serta pemahaman atas maksud dan tujuan hubungan usaha \cite[hlm.~6]{bi2023pedoman}. Dasar hukumnya bergantung pada jenis penyelenggara. Bank tunduk pada POJK 8/2023 \cite{ojk2023pojk8}, sedangkan penyelenggara jasa sistem pembayaran (PJSP) nonbank tunduk pada PBI 10/2024 yang mencabut PBI 19/10/PBI/2017 \cite{bi2024pbi10}. Pedoman CDD Bank Indonesia tahun 2023 tetap berlaku sepanjang tidak bertentangan, sebagaimana dinyatakan pada Pasal 41 PADG 15/2025 \cite{bi2025padg15}. Karena \textit{distributor} pada purwarupa dapat berupa PJSP bank maupun nonbank, purwarupa memodelkan satu prosedur CDD untuk keduanya sehingga hanya rujukan hukumnya yang berbeda.
 
 Pedoman tersebut membedakan tiga jenis CDD, yaitu CDD sederhana, CDD standar, dan \textit{enhanced due diligence} (EDD) \cite[hlm.~6]{bi2023pedoman}. Tabel~\ref{tab:ch2-cdd-tiga-jenis} merangkum perbedaan ketiganya menurut kondisi penerapan, kedalaman identifikasi, waktu verifikasi, dan intensitas pemantauan.
 
 \begin{table}[H]
-    \caption[Tiga jenis CDD menurut pedoman CDD Bank Indonesia.]{Tiga jenis CDD menurut pedoman CDD Bank Indonesia (Sumber: diadaptasi dari \cite[hlm.~7]{bi2023pedoman}).}
+    \caption[Tiga jenis CDD menurut pedoman CDD Bank Indonesia]{Tiga jenis CDD menurut pedoman CDD Bank Indonesia (Sumber: diadaptasi dari \cite[hlm.~7]{bi2023pedoman}).}
     \label{tab:ch2-cdd-tiga-jenis}
     \centering
     \small
@@ -268,11 +267,11 @@ Pedoman tersebut membedakan tiga jenis CDD, yaitu CDD sederhana, CDD standar, da
     \end{tabular}
 \end{table}
 
-Pedoman membolehkan CDD sederhana bagi pengguna jasa berisiko rendah dan memasukkan produk dengan tujuan, fitur, saldo, atau batas yang terbatas, yang risiko pencucian uang dan pendanaan terorismenya terkendali secara efektif, ke dalam kategori produk berisiko rendah \cite[hlm.~38 dan 57]{bi2023pedoman}. Dompet \textit{retail} yang saldonya dibatasi oleh batas kepemilikan memiliki ciri tersebut, sehingga CDD sederhana sesuai untuknya. Pedoman mengizinkan verifikasi identitas setelah hubungan usaha dibuka dan mewajibkan verifikasi ketika saldo atau jumlah transaksi mencapai batas tertentu \cite[hlm.~38]{bi2023pedoman}. PBI 10/2024 memuat ketentuan setara pada Pasal 31 ayat (3) huruf b dan c \cite{bi2024pbi10}, dan bagi bank CDD sederhana diatur pada Pasal 45 POJK 8/2023 \cite{ojk2023pojk8}. Pedoman juga menyatakan bahwa CDD sederhana tidak berlaku apabila terdapat dugaan pencucian uang atau pendanaan terorisme, dan penyelenggara wajib menatausahakan daftar pengguna jasa yang diberi perlakuan sederhana beserta alasan penetapan risiko rendahnya \cite[hlm.~38]{bi2023pedoman}.
+Pedoman membolehkan CDD sederhana bagi pengguna jasa berisiko rendah dan memasukkan produk dengan tujuan, fitur, saldo, atau batas yang terbatas, yang risiko pencucian uang dan pendanaan terorismenya terkendali secara efektif, ke dalam kategori produk berisiko rendah \cite[hlm.~38 dan 57]{bi2023pedoman}. Dompet \textit{retail} yang saldonya tidak boleh melampaui batas kepemilikan memiliki ciri tersebut sehingga CDD sederhana sesuai untuknya. Pedoman mengizinkan verifikasi identitas setelah hubungan usaha dibuka dan mewajibkan verifikasi ketika saldo atau jumlah transaksi mencapai batas tertentu \cite[hlm.~38]{bi2023pedoman}. PBI 10/2024 memuat ketentuan setara pada Pasal 31 ayat (3) huruf b dan c \cite{bi2024pbi10}, dan bagi bank CDD sederhana diatur pada Pasal 45 POJK 8/2023 \cite{ojk2023pojk8}. Pedoman juga menyatakan bahwa CDD sederhana tidak berlaku apabila terdapat dugaan pencucian uang atau pendanaan terorisme, dan penyelenggara wajib menatausahakan daftar pengguna jasa yang diberi perlakuan sederhana beserta alasan penetapan risiko rendahnya \cite[hlm.~38]{bi2023pedoman}.
 
-Sejumlah kewajiban lain dalam pedoman tetap berlaku pada CDD sederhana. Kesamaan nama pengguna jasa dengan DTTOT atau daftar proliferasi senjata pemusnah massal mewajibkan pemblokiran serta merta dan pelaporan sebagai Laporan Transaksi Keuangan Mencurigakan (LTKM) \cite[hlm.~31]{bi2023pedoman}. Data yang tidak dipenuhi, identitas yang fiktif, atau identitas yang diragukan mewajibkan penolakan atau penutupan hubungan usaha disertai pemberitahuan tertulis kepada pengguna jasa, dan sisa dana yang tidak diambil diselesaikan menurut peraturan perundang-undangan, termasuk penyerahan kepada Balai Harta Peninggalan \cite[hlm.~40]{bi2023pedoman}. Larangan \textit{anti tipping-off} melarang pegawai penyelenggara memberitahukan pengguna jasa tentang LTKM yang sedang disusun atau telah disampaikan \cite[hlm.~53]{bi2023pedoman}. Seluruh dokumen CDD ditatausahakan paling singkat lima tahun \cite[hlm.~52]{bi2023pedoman}.
+Sejumlah kewajiban lain dalam pedoman tetap berlaku pada CDD sederhana. Kesamaan nama pengguna jasa dengan DTTOT atau daftar proliferasi senjata pemusnah massal mewajibkan pemblokiran serta merta dan pelaporan sebagai Laporan Transaksi Keuangan Mencurigakan (LTKM) \cite[hlm.~31]{bi2023pedoman}. Data yang tidak dipenuhi, identitas yang fiktif, atau identitas yang diragukan mewajibkan penolakan atau penutupan hubungan usaha disertai pemberitahuan tertulis kepada pengguna jasa, dan sisa dana yang tidak diambil diselesaikan menurut peraturan perundang-undangan, termasuk penyerahan kepada Balai Harta Peninggalan \cite[hlm.~40]{bi2023pedoman}. Ketentuan \textit{anti tipping-off} melarang pegawai penyelenggara memberitahukan pengguna jasa tentang LTKM yang sedang disusun atau telah disampaikan \cite[hlm.~53]{bi2023pedoman}. Seluruh dokumen CDD ditatausahakan paling singkat lima tahun \cite[hlm.~52]{bi2023pedoman}.
 
-Dapat dikemukakan bahwa penetapan risiko rendah pada tingkat produk terlalu longgar, karena pedoman mewajibkan penyelenggara memiliki kebijakan penentuan risiko rendah berdasarkan faktor pengguna jasa, negara atau area geografis, produk atau jasa, serta jalur transaksi \cite[hlm.~38]{bi2023pedoman}. Keberatan ini berlaku bagi purwarupa, yang hanya mencatat satu alasan tingkat produk dan tidak menilai keempat faktor tersebut. Pedoman memang membebaskan penerbit uang elektronik dari identifikasi dan verifikasi apabila nilai nominalnya dibatasi dan penggunanya tidak dapat mentransfer dana \cite[hlm.~38]{bi2023pedoman}, tetapi pengecualian itu tidak mencakup dompet yang dapat mentransfer dana. Karena itu, penelitian ini menerapkan CDD sederhana dan tidak mengklaim bahwa penetapan risiko rendahnya sahih. Yang diuji adalah apakah keputusan tersebut dapat ditegakkan pada \textit{ledger}.
+Dapat dikemukakan bahwa penetapan risiko rendah pada tingkat produk terlalu longgar karena pedoman mewajibkan penyelenggara memiliki kebijakan penentuan risiko rendah berdasarkan faktor pengguna jasa, negara atau area geografis, produk atau jasa, serta jalur transaksi \cite[hlm.~38]{bi2023pedoman}. Keberatan ini berlaku bagi purwarupa, yang hanya mencatat satu alasan tingkat produk dan tidak menilai keempat faktor tersebut. Pedoman memang membebaskan penerbit uang elektronik dari identifikasi dan verifikasi apabila nilai nominalnya dibatasi dan penggunanya tidak dapat mentransfer dana \cite[hlm.~38]{bi2023pedoman}, tetapi pengecualian itu tidak mencakup dompet yang dapat mentransfer dana. Oleh karena itu, penelitian ini menerapkan CDD sederhana dan tidak mengklaim bahwa penetapan risiko rendahnya sahih. Yang diuji adalah apakah keputusan tersebut dapat ditegakkan pada \textit{ledger}.
 
 \subsection{Blockchain dan Distributed Ledger Technology}
 
@@ -284,16 +283,15 @@ konsisten tanpa otoritas terpusat tunggal. \textit{Blockchain} merupakan salah
 satu bentuk DLT yang menyusun transaksi ke dalam blok-blok yang saling
 terhubung secara kriptografis. Setiap blok memuat \textit{hash} dari blok
 sebelumnya sehingga membentuk riwayat tambah-saja yang perubahan retrospektifnya
-dapat dideteksi; perubahan pada satu blok akan merusak keterkaitan \textit{hash}
+dapat dideteksi karena perubahan pada satu blok akan merusak keterkaitan \textit{hash}
 pada seluruh blok berikutnya \cite{unknown2022}. Sifat ini mendukung integritas
 dan ketertelusuran data selama mekanisme konsensus dan kendali akses tetap
 berfungsi. Struktur rantai blok diilustrasikan pada
 Gambar~\ref{fig:block-structure}.
 Setiap blok juga memuat \textit{Merkle root}, yaitu nilai hash yang dihasilkan
-dari pohon Merkle seluruh transaksi dalam blok tersebut, sehingga integritas
+dari pohon Merkle seluruh transaksi dalam blok tersebut sehingga integritas
 setiap transaksi dapat diverifikasi secara efisien tanpa harus membaca semua
-data transaksi \cite{unknown2022}. Struktur pohon Merkle ditunjukkan pada
-Gambar~\ref{fig:merkle-tree}.
+data transaksi \cite{unknown2022}. Hash transaksi pada pohon Merkle digabungkan secara berjenjang, dan hasil akhirnya disimpan dalam kepala blok. Struktur pohon Merkle ditunjukkan pada Gambar~\ref{fig:merkle-tree}.
 
 \input{contents/figures/blockchain-structure}
 
@@ -302,13 +300,13 @@ Gambar~\ref{fig:merkle-tree}.
 Algoritme konsensus menjamin seluruh simpul pada jaringan menyepakati satu
 urutan transaksi yang sama. Pada \textit{blockchain} publik digunakan mekanisme
 seperti \textit{proof-of-work} (PoW) dan \textit{proof-of-stake} (PoS) yang
-dirancang tahan terhadap perilaku jahat namun berbiaya komputasi tinggi.
+dirancang tahan terhadap perilaku jahat, tetapi berbiaya komputasi tinggi.
 Sebaliknya, \textit{blockchain permissioned} dapat memakai varian
 \textit{Byzantine Fault Tolerance} (BFT) maupun \textit{Crash Fault Tolerance}
 (CFT) seperti Raft. Identitas peserta mendukung autentikasi dan atribusi, tetapi
 pemilihan BFT atau CFT tetap harus mengikuti jenis kegagalan yang diasumsikan
 \cite{consensusanalysis, androulaki2018}. Algoritme Raft membagi peran simpul
-menjadi tiga \textit{state}: \textit{Leader}, \textit{Candidate}, dan
+menjadi tiga \textit{state}, yaitu \textit{Leader}, \textit{Candidate}, dan
 \textit{Follower}. Diagram transisi \textit{state} Raft ditunjukkan pada
 Gambar~\ref{fig:raft-states}.
 
@@ -319,10 +317,10 @@ Gambar~\ref{fig:raft-states}.
 Berdasarkan model aksesnya, \textit{blockchain} dapat dikelompokkan menjadi
 \textit{public} (permissionless), \textit{private}, dan \textit{consortium}
 atau \textit{permissioned} \cite{bhawana2021}. Pada \textit{public blockchain},
-siapa pun dapat bergabung dan berpartisipasi dalam konsensus, sehingga
+siapa pun dapat bergabung dan berpartisipasi dalam konsensus sehingga
 memerlukan mekanisme seperti \textit{proof-of-work} yang mahal secara
 komputasi. Sebaliknya, pada \textit{permissioned blockchain}, partisipasi
-dibatasi pada entitas yang teridentifikasi dan memperoleh izin, sehingga
+dibatasi pada entitas yang teridentifikasi dan memperoleh izin sehingga
 konsensus dapat menggunakan algoritme yang lebih efisien dan menghasilkan
 \textit{throughput} lebih tinggi. Untuk kebutuhan CBDC, \textit{permissioned
 blockchain} menjadi pilihan yang sesuai karena bank sentral memerlukan kendali
@@ -359,8 +357,7 @@ modular dengan komponen utama sebagai berikut.
 \end{enumerate}
 
 Gambar~\ref{fig:fabric-arch} menunjukkan hubungan antara aplikasi klien,
-\textit{endorsing peer}, \textit{ordering service}, dan \textit{channel}
-dalam arsitektur Hyperledger Fabric.
+\textit{endorsing peer}, \textit{ordering service}, dan \textit{channel} dalam arsitektur Hyperledger Fabric. Klien mengirim proposal ke \textit{peer endorser}, meneruskan transaksi yang telah memperoleh dukungan ke \textit{orderer}, lalu menerima komitmen blok pada semua \textit{peer} dalam \textit{channel}.
 
 \input{contents/figures/fabric-architecture}
 
@@ -372,7 +369,7 @@ LevelDB atau CouchDB), dan \textit{blockchain} yang menyimpan riwayat transaksi
 secara berurutan dalam struktur tambah-saja. Penggunaan CouchDB memungkinkan
 penyimpanan dokumen JSON serta kueri kaya (\textit{rich query})
 \cite{unknown2025p}. Dualitas kedua komponen \textit{ledger} tersebut
-diilustrasikan pada Gambar~\ref{fig:fabric-ledger}: \textit{blockchain}
+diilustrasikan pada Gambar~\ref{fig:fabric-ledger}, yaitu \textit{blockchain}
 berfungsi sebagai catatan historis yang perubahan retrospektifnya dapat
 dideteksi, sedangkan
 \textit{world state} menyimpan nilai terkini setiap kunci yang dapat dibaca
@@ -411,7 +408,7 @@ perebutan dompet (\textit{hot-wallet contention}) pada BAB IV.
 \textit{Endorsement policy} menentukan organisasi mana yang dukungannya
 diperlukan agar suatu transaksi dianggap sah. Pada jaringan multipihak,
 kebijakan seperti \textit{majority} mensyaratkan dukungan dari mayoritas
-organisasi, sehingga tidak ada satu pihak pun yang dapat memutakhirkan
+organisasi sehingga tidak ada satu pihak pun yang dapat memutakhirkan
 \textit{ledger} secara sepihak.
 
 Gambar~\ref{fig:konsensus-raft} mengilustrasikan siklus transaksi Hyperledger
@@ -423,22 +420,22 @@ hingga \textit{commit} ke \textit{ledger} melalui mekanisme konsensus Raft.
 \subsection{Hyperledger Caliper}
 
 Hyperledger Caliper adalah kerangka kerja \textit{benchmark} kinerja
-\textit{blockchain} yang memungkinkan pengukuran kinerja terhadap sistem
+\textit{blockchain} yang memungkinkan pengukuran sistem
 \textit{blockchain} dengan beban kerja yang dapat dikustomisasi
 \cite{hlf_caliper}. Caliper menghasilkan beban transaksi melalui sejumlah
 proses pekerja (\textit{worker}) dan mengukur metrik kinerja utama berdasarkan
 metrik standar \textit{Hyperledger Performance and Scale Working Group}
-\cite{hlf_metrics}, antara lain:
+\cite{hlf_metrics}. Metrik tersebut antara lain sebagai berikut.
 \begin{enumerate}
     \item \textbf{Throughput}, yaitu jumlah transaksi yang berhasil diproses per
     satuan waktu, dinyatakan dalam \textit{transactions per second} (TPS).
-    \item \textbf{Latency}, yaitu selang waktu antara pengiriman transaksi hingga
+    \item \textbf{Latency}, yaitu selang waktu dari pengiriman transaksi hingga
     transaksi tersebut tercatat dan terkonfirmasi pada \textit{ledger}.
     \item \textbf{Send rate}, yaitu laju pengiriman transaksi yang dikendalikan
     oleh \textit{rate controller}.
 \end{enumerate}
-Caliper juga dapat memantau penggunaan sumber daya \textit{container} seperti
-penggunaan CPU dan memori selama pengujian, sehingga sesuai untuk mengevaluasi
+Caliper juga dapat memantau penggunaan sumber daya \textit{container}, seperti
+CPU dan memori, selama pengujian sehingga sesuai untuk mengevaluasi
 kelayakan kinerja sistem CBDC \cite{fabric_perf2023}.
 
 \subsection{Transfer Ritel Langsung}
@@ -446,8 +443,8 @@ kelayakan kinerja sistem CBDC \cite{fabric_perf2023}.
 Unit pembayaran pada purwarupa adalah fungsi \texttt{Transfer} yang menangani
 transfer antarpelanggan. Jalur tunggal ini menjaga pemeriksaan otorisasi,
 kelayakan penerima, saldo, dan pencatatan audit tetap deterministik.
-Penelitian tidak memodelkan standar instrumen pembayaran
-atau proses akseptasi eksternal, dan fokusnya adalah kebijakan \textit{ledger} CBDC ritel.
+Penelitian ini tidak memodelkan standar instrumen pembayaran
+atau proses akseptasi eksternal dan berfokus pada kebijakan \textit{ledger} CBDC ritel.
 
 \subsection{Application Programming Interface}
 
@@ -479,7 +476,7 @@ pertanggungjawaban ilmiah.
 \subsection{Perbandingan Hyperledger Fabric dengan Kerangka Kerja Blockchain Lain}
 \paragraph{Perbandingan Platform DLT.}
 Tabel~\ref{tab:platform-dlt} membandingkan empat platform DLT
-\textit{permissioned} yang lazim digunakan dalam sistem keuangan dan CBDC:
+\textit{permissioned} yang lazim digunakan dalam sistem keuangan dan CBDC, yaitu
 Hyperledger Fabric, R3 Corda, Quorum/Hyperledger Besu, dan Hyperledger
 Sawtooth \cite{compendium_blockchain, androulaki2018, sethaput2025}.
 
@@ -488,7 +485,7 @@ Sawtooth \cite{compendium_blockchain, androulaki2018, sethaput2025}.
 \setlength{\tabcolsep}{3pt}
 \footnotesize
 \begin{table}[H]
-\caption{Perbandingan platform DLT \textit{permissioned} untuk sistem CBDC}
+\caption[Perbandingan platform DLT \textit{permissioned} untuk sistem CBDC]{Perbandingan platform DLT \textit{permissioned} untuk sistem CBDC}
 \label{tab:platform-dlt}
 \centering
 \begin{tabular}{>{\RaggedRight\arraybackslash}p{2.5cm}
@@ -543,13 +540,13 @@ Tidak \\
 \end{table}
 \endgroup
 
-\noindent\textbf{Simpulan:} Hyperledger Fabric dipilih karena identitas
+\noindent\textbf{Simpulan.} Hyperledger Fabric dipilih karena identitas
 organisasi berbasis MSP, model eksekusi modular, dukungan kontrak Go, dan
 integrasi langsung dengan alat uji Caliper. MSP mengautentikasi organisasi
 jaringan. \textit{Channel} dan data privat
 merupakan kapabilitas platform, tetapi purwarupa penelitian memakai satu
 \textit{application channel} dan tidak memisahkan \textit{ledger} \textit{wholesale}
-dan ritel. PoC Proyek Garuda menggunakan Corda dan Hyperledger Besu; laporan itu
+dan ritel. PoC Proyek Garuda menggunakan Corda dan Hyperledger Besu, dan laporan itu
 menjadi pembanding kebutuhan Indonesia, bukan bukti penerapan Fabric
 \cite{bi_garuda_poc}.
 
@@ -563,7 +560,7 @@ membandingkan kinerja keseluruhan dan komponen internal beberapa platform
 Tabel~\ref{tab:caliper-blockbench}.
 
 \begin{table}[H]
-    \caption[Perbandingan Hyperledger Caliper dan BlockBench.]{Perbandingan Hyperledger Caliper dan BlockBench berdasarkan \cite{hlf_caliper,dinh2017blockbench}.}
+    \caption[Perbandingan Hyperledger Caliper dan BlockBench]{Perbandingan Hyperledger Caliper dan BlockBench berdasarkan \cite{hlf_caliper,dinh2017blockbench}.}
     \label{tab:caliper-blockbench}
     \centering
     \small
@@ -579,6 +576,6 @@ Tabel~\ref{tab:caliper-blockbench}.
     \end{tabular}
 \end{table}
 
-\noindent\textbf{Simpulan:} Hyperledger Caliper dipilih karena tujuan penelitian
+\noindent\textbf{Simpulan.} Hyperledger Caliper dipilih karena tujuan penelitian
 adalah mengukur perilaku \textit{chaincode} CBDC ritel aktual pada satu jaringan
 Fabric, bukan membandingkan implementasi internal beberapa platform.

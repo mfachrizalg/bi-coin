@@ -8,15 +8,15 @@ ketiga membandingkan hasil penelitian dengan penelitian terdahulu. Pengujian fun
 
 \section{Hasil Implementasi Sistem}
 
-Bagian ini melaporkan implementasi sistem pada jaringan studi empat organisasi,
+Bagian ini melaporkan implementasi sistem pada jaringan bi-coin empat organisasi,
 yaitu \texttt{CentralBankMSP}, \texttt{DistributorMSP}, \texttt{ValidatorMSP}, dan
-\texttt{EndUserMSP}, beserta tiga \textit{chaincode} studi. Hasil kinerja dan
+\texttt{EndUserMSP}, beserta tiga \textit{chaincode}. Hasil kinerja dan
 pengujian kontrol pada topologi yang sama dilaporkan pada bagian berikutnya dan
 pada bagian akhir bab ini.
 
 \subsection{Jaringan Hyperledger Fabric}
 
-Jaringan \textit{blockchain} studi dibangun dengan empat organisasi peserta pada
+Jaringan \textit{blockchain} bi-coin dibangun dengan empat organisasi peserta pada
 kanal \texttt{bi-coin}. Setiap organisasi menjalankan satu \textit{peer}
 dengan basis data status CouchDB. \texttt{CentralBankMSP} juga menjalankan tiga
 \textit{orderer} Raft (etcdraft), yaitu \texttt{orderer0.centralbank.bi-coin} sampai \texttt{orderer2.centralbank.bi-coin}, dengan
@@ -26,7 +26,7 @@ Setiap organisasi menjalankan \textit{certificate authority} sendiri, yaitu
 melalui Docker Compose, sedangkan materi kriptografi dan artefak kanal
 dibangkitkan melalui skrip sebelum jaringan dinaikkan.
 
-Peran institusional dipetakan ke organisasi studi. Bank Indonesia dipetakan ke
+Peran institusional dipetakan ke organisasi pada jaringan bi-coin. Bank Indonesia dipetakan ke
 \texttt{CentralBankMSP}, distributor yang berupa PJSP bank atau nonbank ke \texttt{DistributorMSP}, OJK dan PPATK
 ke \texttt{ValidatorMSP}, serta pelanggan ritel perorangan ke \texttt{EndUserMSP}. \texttt{ValidatorMSP} hanya menyediakan akses
 baca untuk audit dan pelaporan.
@@ -40,10 +40,10 @@ memberikan \textit{endorsement}. Definisi ketiga \textit{chaincode} dikomit sete
 menyetujuinya, yaitu tiga organisasi yang wajib menyetujui menurut kebijakan
 siklus hidup kanal.
 
-\subsection{Chaincode Studi Rupiah Digital}
+\subsection{Chaincode Rupiah Digital}
 
-Tiga \textit{chaincode} studi ditulis dalam bahasa Go dan dipasang pada kanal
-\texttt{bi-coin}. Pemisahan domain dilakukan sebagai berikut.
+Tiga \textit{chaincode} ditulis dalam bahasa Go dan dipasang pada kanal
+\texttt{bi-coin}. Domain dipisahkan sebagai berikut.
 \textit{Chaincode} \texttt{rupiah-monetary} mengelola suplai dan
 cadangan \textit{w-Rupiah Digital} melalui fungsi \texttt{RegisterDistributor}, \texttt{Issue},
 \texttt{RedeemReserve}, dan \texttt{TransferReserve}, serta pembacaan
@@ -61,7 +61,7 @@ saldo diubah, \texttt{Transfer} memeriksa nilai positif, referensi yang tidak ko
 batas nilai per transaksi, kecukupan saldo pengirim, dan batas kepemilikan penerima.
 \texttt{OpenWallet} dan \texttt{Transfer} juga memeriksa kelayakan subjek dan
 kewenangan pemanggil melalui \texttt{rupiah-controls}. Fungsi \texttt{ConvertToRetail}
-menjadi jalur dari cadangan ke float ritel: fungsi ini memanggil debit cadangan pada
+menjadi jalur dari cadangan ke float ritel dengan memanggil debit cadangan pada
 \texttt{rupiah-monetary} dan menambahkan float pada \texttt{rupiah-payments} dalam satu
 transaksi pada kanal yang sama. Fungsi \texttt{FundWallet} memeriksa kelayakan dan batas
 kepemilikan, lalu memindahkan float ke dompet dalam transaksi yang sama. Kegagalan pada salah satu \textit{chaincode}
@@ -74,7 +74,7 @@ HTTP menjadi pemanggilan \textit{chaincode} melalui \textit{Fabric Gateway SDK},
 serta menyimpan data privat aplikasi pada PostgreSQL. Kontrol akses berbasis peran
 ditegakkan melalui \textit{middleware} sebagaimana dirangkum pada
 Tabel~\ref{tab:peran}. Pemisahan peran ini memastikan bahwa, misalnya, hanya peran
-\texttt{bank\_indonesia} (CentralBankMSP) yang dapat melakukan penerbitan, sedangkan
+\texttt{bank\_indonesia} (CentralBankMSP) yang dapat menerbitkan, sedangkan
 peran \texttt{auditor} (ValidatorMSP) hanya memiliki akses baca terhadap laporan
 pengawasan. Untuk pelanggan ritel (EndUserMSP), backend juga membatasi
 daftar dompet berdasarkan nama pengguna pada JWT. Pada batas jaringan, kebijakan
@@ -84,7 +84,7 @@ dan \texttt{DistributorMSP}, sedangkan \texttt{ValidatorMSP} tidak dapat melakuk
 \begingroup
 \renewcommand{\arraystretch}{1.3}
 \begin{table}[H]
-\caption{Peran akses pada backend API}
+\caption[Peran akses pada backend API]{Peran akses pada backend API}
 \label{tab:peran}
 \centering
 \begin{tabular}{p{3.2cm} p{9.8cm}}
@@ -103,7 +103,7 @@ dan \texttt{DistributorMSP}, sedangkan \texttt{ValidatorMSP} tidak dapat melakuk
 
 \subsection{Hasil Pengujian Fungsional}
 
-Pengujian fungsional pada jaringan studi terdiri atas \textit{unit test} pada ketiga
+Pengujian fungsional pada jaringan bi-coin terdiri atas \textit{unit test} pada ketiga
 modul \textit{chaincode} dan seluruh paket \textit{backend}, serta uji integrasi
 sintetis pada jaringan. Uji integrasi tersebut mencakup alur pendaftaran subjek dan gerbang CDD sederhana,
 pembukaan dompet dan pembayaran, pendanaan dari cadangan, verifikasi, pembaruan, dan penutupan subjek, pembatasan dan
@@ -113,7 +113,7 @@ bab ini.
 Pemeriksaan kebenaran dijalankan pada katalog 29 skenario fungsional, matriks peran-rute untuk otorisasi, kasus validasi permintaan, dan pemeriksaan hasil aksi. Tabel~\ref{tab:ch4-ringkasan-kebenaran} menyajikan ringkasan hasilnya.
 
 \begin{table}[H]
-\caption{Ringkasan hasil pemeriksaan kebenaran pada jaringan studi.}
+\caption[Ringkasan hasil pemeriksaan kebenaran pada jaringan bi-coin]{Ringkasan hasil pemeriksaan kebenaran pada jaringan bi-coin.}
 \label{tab:ch4-ringkasan-kebenaran}
 \vspace{0.5em}
 \centering
@@ -129,7 +129,7 @@ Hasil aksi pada rute tanpa isi permintaan & 38 & 38 \\
 \end{tabular}
 \end{table}
 
-Hasil pada Tabel~\ref{tab:ch4-ringkasan-kebenaran} menunjukkan bahwa pemeriksaan kebenaran berklasifikasi lulus. Seluruh 29 skenario fungsional dieksekusi dan lulus, dan tidak ada sel peran-rute, kasus validasi, atau pemeriksaan hasil aksi yang tidak terselesaikan. Pada tingkat \textit{ledger}, pemeriksaan mencatat 72 penolakan otorisasi MSP dan empat penolakan terhadap pemanggilan langsung fungsi debit bersarang. Pemanggilan ulang inisialisasi tidak mengubah keadaan \textit{ledger}, dan saldo cadangan sama dengan pasokan grosir sebesar 1.496.569, sehingga pasokan grosir dan ritel berjumlah 3.999.000 sama dengan pasokan total. Hasil ini menunjukkan bahwa pelanggaran terhadap kebijakan yang berlaku ditolak pada lapisan \textit{chaincode} maupun pada lapisan API, dan bahwa rute peninjauan menolak permintaan yang tidak menyatakan hasil DTTOT dan penanda risiko rendah secara eksplisit. Temuan tersebut tidak ditafsirkan sebagai
+Hasil pada Tabel~\ref{tab:ch4-ringkasan-kebenaran} menunjukkan bahwa pemeriksaan kebenaran berklasifikasi lulus. Seluruh 29 skenario fungsional dieksekusi dan lulus, dan tidak ada sel peran-rute, kasus validasi, atau pemeriksaan hasil aksi yang tidak terselesaikan. Pada tingkat \textit{ledger}, pemeriksaan mencatat 72 penolakan otorisasi MSP dan empat penolakan terhadap pemanggilan langsung fungsi debit bersarang. Pemanggilan ulang inisialisasi tidak mengubah keadaan \textit{ledger}, dan saldo cadangan sama dengan pasokan grosir sebesar 1.496.569 sehingga pasokan grosir dan ritel berjumlah 3.999.000 sama dengan pasokan total. Hasil ini menunjukkan bahwa pelanggaran terhadap kebijakan yang berlaku ditolak pada lapisan \textit{chaincode} maupun pada lapisan API, dan bahwa rute peninjauan menolak permintaan yang tidak menyatakan hasil DTTOT dan penanda risiko rendah secara eksplisit. Temuan tersebut tidak ditafsirkan sebagai
 bukti validasi menyeluruh, pembuktian \textit{end-to-end}, atau kesiapan sistem untuk
 lingkungan produksi berskala penuh.
 
@@ -137,21 +137,21 @@ Jika dirujukkan ke SRS pada Tabel~\ref{tab:srs-verifikasi}, hasil pada subbab in
 memberikan bukti untuk FR-01, FR-03, FR-05, FR-06, FR-07, dan NFR-02 dengan cakupan yang
 berbeda-beda. FR-01 didukung oleh skenario pendaftaran dan persetujuan subjek, pembatasan dan pembukaan pembatasan subjek, serta pendanaan dari
 cadangan, sedangkan penghentian peserta belum tercakup. FR-02
-belum didukung oleh pengukuran kinerja, karena beban kerja penerbitan (\texttt{issue}) belum diukur. FR-03 didukung oleh skenario yang menunjukkan penolakan transaksi moneter dan pembayaran
+belum didukung oleh pengukuran kinerja karena beban kerja penerbitan (\texttt{issue}) belum diukur. FR-03 didukung oleh skenario yang menunjukkan penolakan transaksi moneter dan pembayaran
 ketika kebijakan yang berlaku tidak terpenuhi. FR-04 hanya didukung sebagian melalui
 pembacaan subjek oleh \texttt{ValidatorMSP}, dan laporan rekonsiliasi serta metrik belum
-diuji pada jaringan studi. FR-05 didukung oleh matriks otorisasi peran terhadap rute
-API. FR-06 dan FR-07 didukung oleh skenario CDD pada kelompok pertama Tabel~\ref{tab:uji-fungsional}, yaitu gerbang persetujuan, batas kepemilikan menurut status verifikasi, pembaruan data, penutupan, dan pencabutan status risiko rendah. FR-08 didukung oleh \textit{unit test} aturan R1 sampai R3 pada \textit{backend}, tetapi belum oleh uji integrasi pada jaringan, sehingga pembentukan peringatan dari peristiwa \texttt{TransferReceived} pada jaringan yang berjalan belum terbukti. NFR-02 didukung oleh inspeksi model data, dan \textit{unit test} terpilih tidak termasuk dalam pemeriksaan kebenaran ini.
+diuji pada jaringan bi-coin. FR-05 didukung oleh matriks otorisasi peran terhadap rute
+API. FR-06 dan FR-07 didukung oleh skenario CDD pada kelompok pertama Tabel~\ref{tab:uji-fungsional}, yaitu gerbang persetujuan, batas kepemilikan menurut status verifikasi, pembaruan data, penutupan, dan pencabutan status risiko rendah. FR-08 didukung oleh \textit{unit test} aturan R1 sampai R3 pada \textit{backend}, tetapi belum oleh uji integrasi pada jaringan sehingga pembentukan peringatan dari peristiwa \texttt{TransferReceived} pada jaringan yang berjalan belum terbukti. NFR-02 didukung oleh inspeksi model data, dan \textit{unit test} terpilih tidak termasuk dalam pemeriksaan kebenaran ini.
 Karena klasifikasi pemeriksaan kebenaran adalah lulus, klaim konformansi dapat dinyatakan untuk skenario sintetis yang diuji, sedangkan cakupan FR-04 tetap terbatas.
 
 
 \section{Hasil Evaluasi Kinerja Final}
 
-Pengujian kinerja menjawab rumusan masalah 2 dan dijalankan pada jaringan studi
+Pengujian kinerja menjawab rumusan masalah 2 dan dijalankan pada jaringan bi-coin
 empat organisasi dengan satu \textit{host}, satu \textit{peer} per organisasi,
 satu CouchDB per \textit{peer}, tiga \textit{orderer} Raft, dan satu CA per
 organisasi (\texttt{ca.centralbank}, \texttt{ca.distributor}, \texttt{ca.validator}, dan \texttt{ca.enduser}). Pengukuran memakai satu \textit{worker}
-Caliper 0.6.0 dengan \textit{chaincode} studi \texttt{rupiah-monetary},
+Caliper 0.6.0 dengan tiga \textit{chaincode}, yaitu \texttt{rupiah-monetary},
 \texttt{rupiah-controls}, dan \texttt{rupiah-payments}. Konfigurasi lengkap
 pengujian ini diungkapkan pada Tabel~\ref{tab:lingkungan-uji} di Bab~III, dan
 Tabel~\ref{tab:lingkungan-kinerja-final} memuat kondisi inang serta statistik
@@ -159,7 +159,7 @@ penghalang \textit{commit} yang dicatat pada pelaksanaan ini. Topologi tersebut
 menjadi konteks hasil dan tidak menunjukkan toleransi kegagalan produksi.
 
 \begin{table}[H]
-\caption{Kondisi inang dan penyiapan data uji pada pengujian kinerja}
+\caption[Kondisi inang dan penyiapan data uji kinerja]{Kondisi inang dan penyiapan data uji pada pengujian kinerja}
 \label{tab:lingkungan-kinerja-final}
 \centering
 \scriptsize
@@ -190,17 +190,17 @@ sebelum tingkat pertama. Setiap tingkat diberi satu label, yaitu \textit{no-loss
 \textit{client-bound}, atau \textit{loss}, dan sampel sumber daya dicatat setiap
 detik selama jendela ukur. Galat penyiapan data uji dan konfigurasi
 diklasifikasikan sebagai galat \textit{harness} dan bukan sebagai hasil.
-Prosedur dijalankan satu kali pada jaringan baru, sehingga seluruh angka pada
+Prosedur dijalankan satu kali pada jaringan baru sehingga seluruh angka pada
 subbab ini berasal dari satu pelaksanaan dan selisih antarulangan tidak diukur.
 Hasilnya disajikan pada bagian Hasil Uji Kontrol pada Lingkungan Terisolasi di
 akhir bab ini.
 
-Dalam konteks SRS pada Bab~III, hasil kinerja memberikan bukti untuk NFR-04,
+Dalam konteks SRS pada Bab~III, hasil kinerja memberikan bukti untuk NFR-04
 karena \textit{throughput}, latensi, dan tingkat keberhasilan transaksi diperoleh
 secara kuantitatif pada lima tingkat beban
 (Tabel~\ref{tab:ch4-tingkat-beban}). Keterulangan (NFR-05) didukung oleh manifes
 konfigurasi yang mencatat sumber, \textit{image}, dan fakta inang, tetapi hanya
-untuk satu ulangan, sehingga konsistensi antarulangan tidak diuji. Hasil kinerja
+untuk satu ulangan sehingga konsistensi antarulangan tidak diuji. Hasil kinerja
 pada subbab ini tidak ditafsirkan sebagai kapasitas nasional, jaminan produksi,
 atau reproduktibilitas lintas mesin.
 
@@ -210,7 +210,7 @@ Penelitian ini dibandingkan dengan tinjauan literatur Aryani
 \cite{aryani2023critlit} dan PoC Proyek Garuda \cite{bi_garuda_poc} karena
 keduanya membahas kebutuhan CBDC Indonesia dari sisi kebijakan dan pembuktian
 teknologi. Tabel~\ref{tab:perbandingan-cbdc} membandingkan jenis artefak,
-lingkup bukti, dan posisi kontribusi. Angka kinerja tidak dibandingkan, karena
+lingkup bukti, dan posisi kontribusi. Angka kinerja tidak dibandingkan karena
 platform, \textit{harness}, komposisi beban, dan perangkat keras setiap artefak
 berbeda sehingga angka tersebut tidak setara. Dalam kerangka itu,
 penelitian ini menyajikan purwarupa CBDC ritel berbasis Hyperledger Fabric
@@ -218,7 +218,7 @@ dengan pengawasan dan tolok ukur Caliper, sedangkan Aryani berfokus pada kajian
 literatur dan PoC Proyek Garuda pada Rupiah Digital \textit{wholesale}.
 
 \begin{table}[H]
-    \caption{Perbandingan penelitian ini dengan tinjauan literatur Aryani (2023) dan PoC Proyek Garuda (2024).}
+    \caption[Perbandingan dengan tinjauan literatur dan PoC Proyek Garuda]{Perbandingan penelitian ini dengan tinjauan literatur Aryani (2023) dan PoC Proyek Garuda (2024).}
     \label{tab:perbandingan-cbdc}
     \centering
     \scriptsize
@@ -241,32 +241,32 @@ literatur dan PoC Proyek Garuda pada Rupiah Digital \textit{wholesale}.
 Rohmalia dan Nugraha \cite{rohmalia2023retail} juga melaporkan purwarupa CBDC
 ritel berbasis Fabric dengan pembuatan akun dan transfer antarpengguna.
 Implementasi penelitian ini mencakup distribusi melalui DistributorMSP, keputusan CDD
-sederhana, pemantauan transfer, dan pengawasan, lalu mencatat kinerjanya melalui Caliper. Waktu
+sederhana, pemantauan transfer, dan pengawasan, lalu kinerjanya dicatat melalui Caliper. Waktu
 pengiriman satu dan 50 data yang dilaporkan Rohmalia dan Nugraha tidak
 dibandingkan langsung dengan \textit{throughput} atau latensi penelitian ini
 karena beban dan batas pengukurannya berbeda.
 
 Perbandingan ini terbatas pada posisi kontribusi dan ruang lingkup teknis.
 Pengukuran menggunakan satu \textit{worker} Caliper pada satu host dengan jaringan
-empat organisasi, sehingga hasilnya hanya berlaku untuk topologi, jumlah peserta,
+empat organisasi sehingga hasilnya hanya berlaku untuk topologi, jumlah peserta,
 dan skenario beban purwarupa. Hasil pengukuran purwarupa merupakan data kinerja
-awal arsitektur CBDC ritel yang menegakkan keputusan CDD, sehingga dapat dirujuk
+awal arsitektur CBDC ritel yang menegakkan keputusan CDD sehingga dapat dirujuk
 atau dioptimalkan oleh penelitian lain dengan parameter pada Lampiran. Hasil
 tersebut bukan kapasitas maksimum Hyperledger Fabric atau bukti
 reproduksibilitas lintas mesin \cite{fabric_perf2023}.
 
 \section{Hasil Uji Kontrol pada Lingkungan Terisolasi}
 
-Lingkungan studi kontrol menggunakan jaringan Fabric 2.5 yang terisolasi dengan
+Lingkungan evaluasi prototipe menggunakan jaringan Fabric 2.5 yang terisolasi dengan
 topologi empat organisasi yang sama dengan pengukuran Caliper. Empat \textit{peer}
 bergabung pada kanal \texttt{bi-coin}, dan tiga \textit{chaincode}, yaitu
 \texttt{rupiah-monetary}, \texttt{rupiah-controls}, dan \texttt{rupiah-payments},
 berhasil dikomit setelah definisinya disetujui oleh \texttt{CentralBankMSP}, \texttt{DistributorMSP}, dan \texttt{ValidatorMSP}.
 
 Urutan pesan pada pembatasan dan pelepasan, konversi ke float ritel, serta
-transfer ritel ditampilkan pada Gambar~\ref{fig:ch3-study-sequence-release},
-Gambar~\ref{fig:ch3-study-sequence-conversion}, dan
-Gambar~\ref{fig:ch3-study-sequence-transfer}. Hasil pengujian berikut
+transfer ritel ditampilkan pada Gambar~\ref{fig:ch3-controls-sequence-release},
+Gambar~\ref{fig:ch3-controls-sequence-conversion}, dan
+Gambar~\ref{fig:ch3-controls-sequence-transfer}. Hasil pengujian berikut
 mengevaluasi alur kontrol sintetis tersebut.
 
 Uji integrasi sintetis pada jaringan menjalankan 29 skenario fungsional, dan seluruhnya lulus (29 dari 29). Skenario tersebut mencakup pendaftaran subjek dan gerbang CDD sederhana, verifikasi, pembaruan, dan penutupan subjek, pencabutan status risiko rendah, alur
@@ -280,11 +280,11 @@ Hasil ini hanya menunjukkan perilaku fungsional pada skenario sintetis yang diuj
 bukan kepatuhan hukum menyeluruh, efektivitas deteksi AML/CFT pada populasi
 nyata, atau keberhasilan pengiriman laporan kepada PPATK.
 
-Pengujian kinerja untuk beban kerja \texttt{transfer-retail} dijalankan dengan satu \textit{worker} Caliper pada satu host lokal. Satuan laju dinyatakan dalam ops/s, dan untuk operasi tulis nilai dalam ops/s sama dengan TPS. Setiap tingkat beban adalah satu jendela 60 detik pada laju yang ditawarkan tetap, dan seluruh tangga dijalankan satu kali, sehingga tidak ada median antarulangan, rentang, maupun simpangan baku. Pemeriksaan kebenaran pada Tabel~\ref{tab:ch4-ringkasan-kebenaran} dan pengukuran kinerja ini dijalankan pada satu pelaksanaan yang sama, sehingga kedua hasil berasal dari jaringan dan sumber yang sama. Hasil setiap tingkat beban disajikan pada Tabel~\ref{tab:ch4-tingkat-beban}. Kolom latensi mencakup seluruh transaksi yang dikirim pada jendela ukur, termasuk transaksi yang gagal, dan kolom TPS tercapai membagi transaksi terverifikasi dengan durasi jendela ditambah waktu pengurasan.
+Pengujian kinerja untuk beban kerja \texttt{transfer-retail} dijalankan dengan satu \textit{worker} Caliper pada satu host lokal. Satuan laju dinyatakan dalam ops/s, dan untuk operasi tulis nilai dalam ops/s sama dengan TPS. Setiap tingkat beban adalah satu jendela 60 detik pada laju yang ditawarkan tetap, dan seluruh tangga dijalankan satu kali sehingga tidak ada median antarulangan, rentang, maupun simpangan baku. Pemeriksaan kebenaran pada Tabel~\ref{tab:ch4-ringkasan-kebenaran} dan pengukuran kinerja ini dijalankan pada satu pelaksanaan yang sama sehingga kedua hasil berasal dari jaringan dan sumber yang sama. Hasil setiap tingkat beban disajikan pada Tabel~\ref{tab:ch4-tingkat-beban}. Kolom latensi mencakup seluruh transaksi yang dikirim pada jendela ukur, termasuk transaksi yang gagal, dan kolom TPS tercapai diperoleh dengan membagi transaksi terverifikasi dengan durasi jendela ditambah waktu pengurasan.
 
 \begin{table}[H]
 \centering
-\caption{Hasil setiap tingkat beban untuk \texttt{transfer-retail}, satu ulangan dengan satu \textit{worker} (laju dalam ops/s, TPS tercapai dalam TPS, latensi dalam ms)}
+\caption[Hasil setiap tingkat beban untuk \texttt{transfer-retail}]{Hasil setiap tingkat beban untuk \texttt{transfer-retail}, satu ulangan dengan satu \textit{worker} (laju dalam ops/s, TPS tercapai dalam TPS, latensi dalam ms)}
 \label{tab:ch4-tingkat-beban}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -301,20 +301,20 @@ Pengujian kinerja untuk beban kerja \texttt{transfer-retail} dijalankan dengan s
 \end{tabular}
 \end{table}
 
-Label pada kolom terakhir mengikuti definisi pada Bab~III. Hasil pada Tabel~\ref{tab:ch4-tingkat-beban} menunjukkan tiga keadaan. Pada 10, 25, dan 50 ops/s seluruh transaksi berhasil, TPS tercapai masing-masing 9,67, 24,15, dan 49,83, dan latensi p95 berada antara 504 dan 1.289 ms. Pada 75 ops/s tidak ada transaksi yang gagal atau habis waktu, tetapi TPS tercapai hanya 56,12 pada laju terkirim 75,02 ops/s, latensi median naik menjadi 15.406 ms dengan p95 22.810 ms, dan pengurasan setelah jendela berakhir memerlukan 20,2 detik. Pada 100 ops/s klien hanya mengirim 94,45 ops/s, atau 5,6\% di bawah target, dan 1.027 dari 5.667 transaksi gagal sehingga keberhasilan 81,88\% dan tingkat ini berlabel \textit{loss}. Dengan demikian tingkat \textit{no-loss} tertinggi adalah 75 ops/s, sedangkan tingkat terakhir yang TPS tercapainya mengikuti laju yang ditawarkan adalah 50 ops/s. Tidak ada tingkat yang berlabel \textit{client-bound}, karena label \textit{loss} didahulukan pada 100 ops/s dan laju terkirim pada tingkat lainnya berada dalam batas lima persen dari target. Nilai tersebut berlaku untuk satu \textit{worker}, satu host, dan jendela 60 detik, sehingga tidak dimaksudkan sebagai kapasitas produksi. Gambar~\ref{fig:ch4-tangga-laju} memperlihatkan TPS tercapai pada panel atas dan latensi p95 pada panel bawah terhadap laju yang ditawarkan, sehingga titik tempat TPS tercapai mulai tertinggal dari laju yang ditawarkan dapat dibaca langsung.
+Label pada kolom terakhir mengikuti definisi pada Bab~III. Hasil pada Tabel~\ref{tab:ch4-tingkat-beban} menunjukkan tiga keadaan. Pada 10, 25, dan 50 ops/s seluruh transaksi berhasil, TPS tercapai masing-masing 9,67, 24,15, dan 49,83, dan latensi p95 berada antara 504 dan 1.289 ms. Pada 75 ops/s tidak ada transaksi yang gagal atau habis waktu, tetapi TPS tercapai hanya 56,12 pada laju terkirim 75,02 ops/s, latensi median naik menjadi 15.406 ms dengan p95 22.810 ms, dan pengurasan setelah jendela berakhir memerlukan 20,2 detik. Pada 100 ops/s klien hanya mengirim 94,45 ops/s, atau 5,6\% di bawah target, dan 1.027 dari 5.667 transaksi gagal sehingga keberhasilan 81,88\% dan tingkat ini berlabel \textit{loss}. Dengan demikian, tingkat \textit{no-loss} tertinggi adalah 75 ops/s, sedangkan tingkat terakhir yang TPS tercapainya mengikuti laju yang ditawarkan adalah 50 ops/s. Tidak ada tingkat yang berlabel \textit{client-bound} karena label \textit{loss} didahulukan pada 100 ops/s dan laju terkirim pada tingkat lainnya berada dalam batas lima persen dari target. Nilai tersebut berlaku untuk satu \textit{worker}, satu host, dan jendela 60 detik sehingga tidak dimaksudkan sebagai kapasitas produksi. Gambar~\ref{fig:ch4-tangga-laju} memperlihatkan TPS tercapai pada panel atas dan latensi p95 pada panel bawah terhadap laju yang ditawarkan sehingga titik tempat TPS tercapai mulai tertinggal dari laju yang ditawarkan dapat dibaca langsung. Data berasal dari satu ulangan (n = 1) sehingga gambar tidak memuat batang galat, dan persegi menandai tingkat \textit{loss}.
 
 \begin{figure}[htbp]
 \centering
 \input{contents/figures/ch4-tangga-laju}
-\caption[TPS tercapai dan latensi p95 pada lima tingkat beban.]{TPS tercapai dan latensi p95 terhadap laju yang ditawarkan pada lima tingkat beban. Data berasal dari satu ulangan (n = 1), sehingga tidak ada batang galat, dan persegi menandai tingkat \textit{loss} (Sumber: penulis).}
+\caption[TPS tercapai dan latensi p95 per tingkat beban]{TPS tercapai dan latensi p95 terhadap laju yang ditawarkan pada lima tingkat beban dengan satu ulangan (Sumber: penulis).}
 \label{fig:ch4-tangga-laju}
 \end{figure}
 
-Sebab kegagalan pada setiap tingkat beban disajikan pada Tabel~\ref{tab:ch4-sebab-gagal}. Sebab diambil dari kode validasi atau kelas kegagalan pada jejak transaksi, yaitu konflik MVCC, kegagalan \textit{endorsement}, waktu habis, atau galat \textit{gateway}. Tingkat tanpa kegagalan dicatat dengan jumlah nol. Pada 100 ops/s seluruh 1.027 kegagalan masuk kelas \texttt{transaction-failure} dengan keyakinan klasifikasi berupa hipotesis, karena status transaksi gagal tanpa kode validasi dan tanpa pesan galat. Semua kegagalan itu dimulai setelah detik ke-48 jendela ukur, dengan median 7 ms dari pengiriman sampai status gagal, dan pada saat setiap kegagalan dikirim terdapat antara 2.455 dan 2.507 transaksi yang masih berjalan.
+Sebab kegagalan pada setiap tingkat beban disajikan pada Tabel~\ref{tab:ch4-sebab-gagal}. Sebab diambil dari kode validasi atau kelas kegagalan pada jejak transaksi, yaitu konflik MVCC, kegagalan \textit{endorsement}, waktu habis, atau galat \textit{gateway}. Tingkat tanpa kegagalan dicatat dengan jumlah nol. Pada 100 ops/s seluruh 1.027 kegagalan masuk kelas \texttt{transaction-failure} dengan keyakinan klasifikasi berupa hipotesis karena status transaksi gagal tanpa kode validasi dan tanpa pesan galat. Semua kegagalan itu dimulai setelah detik ke-48 jendela ukur, dengan median 7 ms dari pengiriman sampai status gagal, dan pada saat setiap kegagalan dikirim terdapat antara 2.455 dan 2.507 transaksi yang masih berjalan.
 
 \begin{table}[H]
 \centering
-\caption{Sebab kegagalan pada setiap tingkat beban}
+\caption[Sebab kegagalan pada setiap tingkat beban]{Sebab kegagalan pada setiap tingkat beban}
 \label{tab:ch4-sebab-gagal}
 \scriptsize
 \begin{tabular}{rllr>{\raggedright\arraybackslash}p{4cm}}
@@ -330,11 +330,11 @@ Sebab kegagalan pada setiap tingkat beban disajikan pada Tabel~\ref{tab:ch4-seba
 \end{tabular}
 \end{table}
 
-Konsumsi sumber daya dicatat setiap detik selama jendela ukur 60 detik, yaitu 60 sampel per tingkat beban. Tabel~\ref{tab:ch4-sumber-daya-kontrol} merangkum CPU rata-rata dan puncak, Tabel~\ref{tab:ch4-memori-tingkat} memori puncak, dan Tabel~\ref{tab:ch4-jaringan-tingkat} delta RX dan TX per kelompok komponen pada setiap tingkat beban. Persentase CPU kontainer mengikuti keluaran \textit{docker stats}, tempat 100\% sama dengan satu utas CPU, sehingga nilai dapat melebihi 100\% dan inang dengan delapan utas menyediakan 800\%. Nilai klien Caliper diukur terhadap seluruh delapan utas dan dikalikan delapan agar memakai basis yang sama. Kelompok dengan beberapa instans, yaitu orderer, CouchDB, CA, dan kontainer \textit{chaincode}, digabung seluruh instansnya, dengan CPU rata-rata, CPU puncak, dan memori puncak dijumlahkan dari setiap instans. Puncak yang dijumlahkan belum tentu terjadi pada detik yang sama, sehingga merupakan batas atas. Baris Klien Caliper hanya mencakup proses klien Caliper. Ruang nama jaringan klien tidak dihitung karena menduplikasi penghitung RX dan TX klien. Docker menampilkan penghitung jaringan dengan tiga angka bermakna, sehingga delta kecil pada \textit{peer} kurang teliti. Proses \texttt{study-cli} tidak ditampilkan dalam tabel. Delta I/O disk dicatat bersama sampel yang sama dan tidak dirangkum pada tabel ini.
+Konsumsi sumber daya dicatat setiap detik selama jendela ukur 60 detik, yaitu 60 sampel per tingkat beban. Tabel~\ref{tab:ch4-sumber-daya-kontrol} merangkum CPU rata-rata dan puncak, Tabel~\ref{tab:ch4-memori-tingkat} memori puncak, dan Tabel~\ref{tab:ch4-jaringan-tingkat} delta RX dan TX per kelompok komponen pada setiap tingkat beban. Persentase CPU kontainer mengikuti keluaran \textit{docker stats}, tempat 100\% sama dengan satu utas CPU. Oleh karena itu, nilai dapat melebihi 100\% dan inang dengan delapan utas menyediakan 800\%. Nilai klien Caliper diukur terhadap seluruh delapan utas dan dikalikan delapan agar memakai basis yang sama. Kelompok dengan beberapa instans, yaitu orderer, CouchDB, CA, dan kontainer \textit{chaincode}, digabung seluruh instansnya, dengan CPU rata-rata, CPU puncak, dan memori puncak dijumlahkan dari setiap instans. Puncak yang dijumlahkan belum tentu terjadi pada detik yang sama sehingga jumlahnya merupakan batas atas. Baris Klien Caliper hanya mencakup proses klien Caliper. Ruang nama jaringan klien tidak dihitung karena menduplikasi penghitung RX dan TX klien. Docker menampilkan penghitung jaringan dengan tiga angka bermakna sehingga delta kecil pada \textit{peer} kurang teliti. Proses \texttt{bi-coin-cli} tidak ditampilkan dalam tabel. Delta I/O disk dicatat bersama sampel yang sama dan tidak dirangkum pada tabel ini.
 
 \begin{table}[H]
 \centering
-\caption{CPU rata-rata dan puncak komponen pada setiap tingkat beban (\%, rata-rata / puncak)}
+\caption[CPU rata-rata dan puncak komponen per tingkat beban]{CPU rata-rata dan puncak komponen pada setiap tingkat beban (\%, rata-rata / puncak)}
 \label{tab:ch4-sumber-daya-kontrol}
 \scriptsize
 \begin{tabular}{lccccc}
@@ -359,7 +359,7 @@ Klien Caliper & 10,8 / 23,0 & 30,1 / 116,9 & 61,5 / 134,9 & 87,4 / 133,7 & 98,4 
 
 \begin{table}[H]
 \centering
-\caption{Memori puncak komponen pada setiap tingkat beban (MiB)}
+\caption[Memori puncak komponen per tingkat beban]{Memori puncak komponen pada setiap tingkat beban (MiB)}
 \label{tab:ch4-memori-tingkat}
 \scriptsize
 \begin{tabular}{lccccc}
@@ -384,7 +384,7 @@ Klien Caliper & 235 & 247 & 304 & 305 & 356 \\
 
 \begin{table}[H]
 \centering
-\caption{Delta jaringan komponen pada setiap tingkat beban (MB, RX / TX)}
+\caption[Delta jaringan komponen per tingkat beban]{Delta jaringan komponen pada setiap tingkat beban (MB, RX / TX)}
 \label{tab:ch4-jaringan-tingkat}
 \scriptsize
 \begin{tabular}{lccccc}
@@ -411,21 +411,21 @@ Hasil pada Tabel~\ref{tab:ch4-sumber-daya-kontrol} menunjukkan bahwa beban terpu
 
 \subsection{Pembahasan}
 
-Pembahasan ini menjawab satu pertanyaan, yaitu seberapa jauh angka pada Tabel~\ref{tab:ch4-tingkat-beban} dapat dibaca sebagai kemampuan transfer ritel yang menegakkan lima pemeriksaan CDD. Penelitian ini berargumen bahwa tangga laju mendukung dua pernyataan yang berbeda. Tingkat \textit{no-loss} tertinggi adalah 75 ops/s, tetapi tingkat terakhir yang TPS tercapainya masih mengikuti laju yang ditawarkan adalah 50 ops/s, karena pada 75 ops/s sistem tidak menolak transaksi, tetapi transaksi menumpuk. Sebanyak 1.641 transaksi masih berjalan ketika jendela ditutup, latensi median mencapai 15.406 ms, dan pengurasan memerlukan 20,2 detik. Label \textit{no-loss} saja karena itu melebih-lebihkan kemampuan sistem, sebab label hanya memeriksa kegagalan dan tidak memeriksa antrean. Jendela 60 detik juga tidak menunjukkan apakah antrean itu akan habis atau terus bertambah pada beban yang berkelanjutan.
+Pembahasan ini menjawab satu pertanyaan, yaitu seberapa jauh angka pada Tabel~\ref{tab:ch4-tingkat-beban} dapat dibaca sebagai kemampuan transfer ritel yang menegakkan lima pemeriksaan CDD. Penelitian ini berargumen bahwa tangga laju mendukung dua pernyataan yang berbeda. Tingkat \textit{no-loss} tertinggi adalah 75 ops/s, tetapi tingkat terakhir yang TPS tercapainya masih mengikuti laju yang ditawarkan adalah 50 ops/s karena pada 75 ops/s sistem tidak menolak transaksi, tetapi transaksi menumpuk. Sebanyak 1.641 transaksi masih berjalan ketika jendela ditutup, latensi median mencapai 15.406 ms, dan pengurasan memerlukan 20,2 detik. Oleh karena itu, label \textit{no-loss} saja melebih-lebihkan kemampuan sistem, sebab label hanya memeriksa kegagalan dan tidak memeriksa antrean. Jendela 60 detik juga tidak menunjukkan apakah antrean itu akan habis atau terus bertambah pada beban yang berkelanjutan.
 
-Pada 10, 25, dan 50 ops/s TPS tercapai sebesar 9,67, 24,15, dan 49,83 mengikuti laju terkirim sebesar 10,02, 25,02, dan 50,00 ops/s (Gambar~\ref{fig:ch4-tangga-laju}). Selisih pada 10 dan 25 ops/s lebih besar daripada pada 50 ops/s karena TPS tercapai dibagi durasi jendela ditambah pengurasan. Pengurasan 2,1 detik pada kedua tingkat itu sama dengan \textit{BatchTimeout} 2 detik pada Tabel~\ref{tab:lingkungan-uji}, sedangkan pengurasan pada 50 ops/s hanya 0,2 detik. Pola ini sejalan dengan dugaan bahwa transaksi terakhir pada laju rendah menunggu blok parsial dipotong oleh batas waktu tersebut. Latensi median pada 10 ops/s (610 ms) yang lebih tinggi daripada pada 25 ops/s (331 ms) juga sejalan dengan blok yang lebih lama menunggu terisi sepuluh transaksi. Kedua dugaan ini tidak diuji, karena waktu pemotongan setiap blok tidak dicatat. Dapat dikemukakan bahwa hasil pada ketiga tingkat ini belum menunjukkan kestabilan, karena setiap tingkat hanya satu jendela 60 detik yang dijalankan satu kali pada inang yang memakai \textit{swap} 5,22 GiB pada awal dan 7,45 GiB pada akhir tangga laju (Tabel~\ref{tab:lingkungan-kinerja-final}). Keberatan ini berlaku, sehingga pernyataan bahwa 50 ops/s dapat diikuti hanya berlaku untuk jendela tersebut dan tidak menunjukkan sebaran antarulangan.
+Pada 10, 25, dan 50 ops/s TPS tercapai sebesar 9,67, 24,15, dan 49,83 mengikuti laju terkirim sebesar 10,02, 25,02, dan 50,00 ops/s (Gambar~\ref{fig:ch4-tangga-laju}). Selisih pada 10 dan 25 ops/s lebih besar daripada pada 50 ops/s karena TPS tercapai dibagi durasi jendela ditambah pengurasan. Pengurasan 2,1 detik pada kedua tingkat itu sama dengan \textit{BatchTimeout} 2 detik pada Tabel~\ref{tab:lingkungan-uji}, sedangkan pengurasan pada 50 ops/s hanya 0,2 detik. Pola ini sejalan dengan dugaan bahwa transaksi terakhir pada laju rendah menunggu blok parsial dipotong oleh batas waktu tersebut. Latensi median pada 10 ops/s (610 ms) yang lebih tinggi daripada pada 25 ops/s (331 ms) juga sejalan dengan blok yang lebih lama menunggu terisi sepuluh transaksi. Kedua dugaan ini tidak diuji karena waktu pemotongan setiap blok tidak dicatat. Dapat dikemukakan bahwa hasil pada ketiga tingkat ini belum menunjukkan kestabilan karena setiap tingkat hanya satu jendela 60 detik yang dijalankan satu kali pada inang yang memakai \textit{swap} 5,22 GiB pada awal dan 7,45 GiB pada akhir tangga laju (Tabel~\ref{tab:lingkungan-kinerja-final}). Keberatan ini berlaku sehingga pernyataan bahwa 50 ops/s dapat diikuti hanya mencakup jendela tersebut dan tidak menunjukkan sebaran antarulangan.
 
-Kejenuhan pada 75 ops/s sejalan dengan penggunaan CPU pada Tabel~\ref{tab:ch4-sumber-daya-kontrol}. \textit{Peer} \texttt{distributor} memakai 84,9\%, instans CouchDB yang paling sibuk 76,9\%, dan klien Caliper 87,4\% dari satu utas, sehingga jumlah CPU rata-rata seluruh komponen mencapai 621\% dari 800\% yang tersedia. Beban rata-rata satu menit pada akhir tangga laju, setelah tingkat 100 ops/s, mencapai 19,99 untuk delapan utas. Namun, pengukuran ini tidak menunjukkan komponen yang membatasi. Seluruh komponen berbagi satu inang, sehingga kejenuhan inang tidak dapat dipisahkan dari batas Fabric, dan penelitian ini tidak membuat klaim mengenai perangkat keras lain.
+Kejenuhan pada 75 ops/s sejalan dengan penggunaan CPU pada Tabel~\ref{tab:ch4-sumber-daya-kontrol}. \textit{Peer} \texttt{distributor} memakai 84,9\%, instans CouchDB yang paling sibuk 76,9\%, dan klien Caliper 87,4\% dari satu utas sehingga jumlah CPU rata-rata seluruh komponen mencapai 621\% dari 800\% yang tersedia. Beban rata-rata satu menit pada akhir tangga laju, setelah tingkat 100 ops/s, mencapai 19,99 untuk delapan utas. Namun, pengukuran ini tidak menunjukkan komponen yang membatasi. Seluruh komponen berbagi satu inang sehingga kejenuhan inang tidak dapat dipisahkan dari batas Fabric, dan penelitian ini tidak membuat klaim mengenai perangkat keras lain.
 
-Pada 100 ops/s sebanyak 1.027 dari 5.667 transaksi gagal, sehingga keberhasilan 81,88\% dan tingkat ini berlabel \textit{loss}. Tiga fakta pada Tabel~\ref{tab:ch4-sebab-gagal} dan jejak transaksi sejalan dengan batas konkurensi \textit{gateway}. Pertama, jumlah transaksi yang masih berjalan ketika jendela ditutup adalah 2.500, sama dengan nilai \texttt{CORE\_PEER\_\allowbreak LIMITS\_\allowbreak CONCURRENCY\_\allowbreak GATEWAYSERVICE} pada Tabel~\ref{tab:lingkungan-uji}. Kedua, semua kegagalan dimulai setelah detik ke-48 jendela, ketika jumlah transaksi yang berjalan mencapai antara 2.455 dan 2.507. Ketiga, kegagalan selesai dalam median 7 ms, jauh lebih cepat daripada median 33.964 ms untuk transaksi yang berhasil, yang sejalan dengan penolakan sebelum transaksi diproses. Kesimpulan ini merupakan inferensi, karena status gagal tidak disertai pesan galat dan klasifikasi kegagalan hanya berkeyakinan hipotesis. Dapat dikemukakan bahwa kegagalan tersebut hanya menunjukkan batas konfigurasi 2.500 dan bukan batas sistem. Keberatan ini berlaku, karena batas itu dapat diubah dan penelitian ini tidak menjalankan konfigurasi dengan batas lain, sehingga tidak diketahui apakah sistem dengan batas lebih tinggi menyelesaikan lebih banyak transaksi atau hanya memperpanjang antrean. Laju terkirim pada tingkat ini juga hanya 94,45 ops/s, sedangkan klien memakai 98,4\% dari satu utas, sehingga klien kemungkinan ikut membatasi dan label \textit{loss} menutupi keterbatasan itu.
+Pada 100 ops/s sebanyak 1.027 dari 5.667 transaksi gagal sehingga keberhasilan 81,88\% dan tingkat ini berlabel \textit{loss}. Tiga fakta pada Tabel~\ref{tab:ch4-sebab-gagal} dan jejak transaksi sejalan dengan batas konkurensi \textit{gateway}. Pertama, jumlah transaksi yang masih berjalan ketika jendela ditutup adalah 2.500, sama dengan nilai \texttt{CORE\_PEER\_\allowbreak LIMITS\_\allowbreak CONCURRENCY\_\allowbreak GATEWAYSERVICE} pada Tabel~\ref{tab:lingkungan-uji}. Kedua, semua kegagalan dimulai setelah detik ke-48 jendela, ketika jumlah transaksi yang berjalan berada antara 2.455 dan 2.507. Ketiga, kegagalan selesai dalam median 7 ms, jauh lebih cepat daripada median 33.964 ms untuk transaksi yang berhasil, yang sejalan dengan penolakan sebelum transaksi diproses. Kesimpulan ini merupakan inferensi karena status gagal tidak disertai pesan galat dan klasifikasi kegagalan hanya berkeyakinan hipotesis. Dapat dikemukakan bahwa kegagalan tersebut hanya menunjukkan batas konfigurasi 2.500 dan bukan batas sistem. Keberatan ini berlaku karena batas itu dapat diubah dan penelitian ini tidak menjalankan konfigurasi dengan batas lain sehingga tidak diketahui apakah sistem dengan batas lebih tinggi menyelesaikan lebih banyak transaksi atau hanya memperpanjang antrean. Laju terkirim pada tingkat ini juga hanya 94,45 ops/s, sedangkan klien memakai 98,4\% dari satu utas sehingga klien kemungkinan ikut membatasi dan label \textit{loss} menutupi keterbatasan itu.
 
 Dampaknya, pembacaan yang aman bagi arsitektur ini adalah bahwa satu transfer ritel dengan lima pemeriksaan CDD diselesaikan tanpa kehilangan dan tanpa antrean pada jendela 60 detik sampai 50 ops/s pada konfigurasi yang diungkapkan, dan di atas laju itu antrean terbentuk sebelum ada transaksi yang ditolak. Pembacaan ini tidak menyatakan laju yang dibutuhkan jenjang ritel di Indonesia dan tidak menunjukkan bagaimana hasil berubah pada topologi atau perangkat keras lain.
 
 Angka tersebut tidak dimaksudkan sebagai kapasitas produksi dan perlu dibaca bersama kondisi pengujian berikut.
-Pertama, seluruh komponen berjalan pada satu mesin dengan prosesor empat inti dan memori 15,52 GiB, yaitu empat \textit{peer}, tiga \textit{orderer}, empat CouchDB, empat CA, PostgreSQL, dan klien Caliper. Komponen tersebut berbagi CPU dan I/O, sehingga persaingan sumber daya dapat memengaruhi laju yang diperoleh, dan inang tidak bebas beban karena \textit{swap} sudah terpakai 5,22 GiB pada awal tangga laju. Kedua, pengukuran menggunakan satu \textit{worker} Caliper, sehingga kapasitas klien ikut menjadi faktor, dan klien memakai 98,4\% dari satu utas CPU pada 100 operasi/detik (Tabel~\ref{tab:ch4-sumber-daya-kontrol}). Ketiga, setiap tingkat beban berdurasi 60 detik, dijalankan satu kali, dan tidak mencerminkan operasi berkelanjutan. Keempat, tingkat dijalankan menaik pada satu \textit{ledger} yang bertambah besar, sehingga keadaan awal tingkat berikutnya tidak sama persis dengan tingkat sebelumnya.
+Pertama, seluruh komponen berjalan pada satu mesin dengan prosesor empat inti dan memori 15,52 GiB, yaitu empat \textit{peer}, tiga \textit{orderer}, empat CouchDB, empat CA, PostgreSQL, dan klien Caliper. Komponen tersebut berbagi CPU dan I/O sehingga persaingan sumber daya dapat memengaruhi laju yang diperoleh, dan inang tidak bebas beban karena \textit{swap} sudah terpakai 5,22 GiB pada awal tangga laju. Kedua, pengukuran menggunakan satu \textit{worker} Caliper sehingga kapasitas klien ikut menjadi faktor, dan klien memakai 98,4\% dari satu utas CPU pada 100 operasi/detik (Tabel~\ref{tab:ch4-sumber-daya-kontrol}). Ketiga, setiap tingkat beban berdurasi 60 detik, dijalankan satu kali, dan tidak mencerminkan operasi berkelanjutan. Keempat, tingkat dijalankan menaik pada satu \textit{ledger} yang bertambah besar sehingga keadaan awal tingkat berikutnya tidak sama persis dengan tingkat sebelumnya.
 
-Kelima, jaringan terdiri atas tiga \textit{orderer} dengan konfigurasi \texttt{BatchTimeout} yang sama, dan seluruh komponen berada pada satu host serta tiga \textit{orderer} itu pada satu organisasi, tanpa latensi antarlokasi, sehingga tidak menggambarkan jaringan produksi lintas institusi. Penelitian terdahulu menunjukkan bahwa validasi transaksi membatasi throughput Hyperledger Fabric \cite{thakkar2018}, dan overhead pada tahap pemesanan dan validasi menghambat throughput \cite{gorenflo2019fastfabric}. Pengaruh masing-masing faktor tersebut belum diuji secara terpisah. Pengujian dengan jumlah \textit{worker}, mesin, dan topologi yang berbeda diperlukan sebelum hasil ini dapat dibandingkan dengan lingkungan produksi.
+Kelima, jaringan terdiri atas tiga \textit{orderer} dengan konfigurasi \texttt{BatchTimeout} yang sama, dan seluruh komponen berada pada satu host serta tiga \textit{orderer} itu pada satu organisasi, tanpa latensi antarlokasi sehingga tidak menggambarkan jaringan produksi lintas institusi. Penelitian terdahulu menunjukkan bahwa validasi transaksi membatasi throughput Hyperledger Fabric \cite{thakkar2018}, dan overhead pada tahap pemesanan dan validasi menghambat throughput \cite{gorenflo2019fastfabric}. Pengaruh masing-masing faktor tersebut belum diuji secara terpisah. Pengujian dengan jumlah \textit{worker}, mesin, dan topologi yang berbeda diperlukan sebelum hasil ini dapat dibandingkan dengan lingkungan produksi.
 
-Keenam, pengujian tidak memuat konfigurasi tanpa pemeriksaan CDD sebagai pembanding. Karena itu, angka pada subbab ini menggambarkan kinerja arsitektur dengan CDD yang ditegakkan, tetapi tidak memisahkan beban pemeriksaan CDD dari biaya Fabric itu sendiri.
+Keenam, pengujian tidak memuat konfigurasi tanpa pemeriksaan CDD sebagai pembanding. Oleh karena itu, angka pada subbab ini menggambarkan kinerja arsitektur dengan CDD yang ditegakkan, tetapi tidak memisahkan beban pemeriksaan CDD dari biaya Fabric.
 
-Dapat dikemukakan bahwa pasangan pengirim dan penerima yang berbeda membuat hasil terlalu optimistis. Keberatan ini berlaku, karena transfer yang tidak berbagi kunci tidak berkonflik pada kontrol konkurensi MVCC, sedangkan pedagang yang menerima banyak pembayaran dan pembayar yang sering membayar akan menimbulkan konflik. Karena itu, angka pada subbab ini adalah kasus terbaik untuk lalu lintas yang jarang berkonflik, dan konflik pada kunci yang dipakai bersama tidak diukur.
+Dapat dikemukakan bahwa pasangan pengirim dan penerima yang berbeda membuat hasil terlalu optimistis. Keberatan ini berlaku karena transfer yang tidak berbagi kunci tidak berkonflik pada kontrol konkurensi MVCC, sedangkan pedagang yang menerima banyak pembayaran dan pembayar yang sering membayar akan menimbulkan konflik. Oleh karena itu, angka pada subbab ini adalah kasus terbaik untuk lalu lintas yang jarang berkonflik, dan konflik pada kunci yang dipakai bersama tidak diukur.

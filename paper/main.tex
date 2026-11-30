@@ -43,8 +43,8 @@ Controls and a Single-Host Performance Baseline}
 \begin{abstract}
 Bank Indonesia's Project Garuda publicly documents wholesale central bank
 digital currency. This paper reports a retail Digital Rupiah prototype on
-Hyperledger Fabric 2.5 and a compliance study of its customer controls and
-endorsement boundaries. The study uses four peer MSPs: CentralBankMSP,
+Hyperledger Fabric 2.5 and a prototype evaluation of its customer controls and
+endorsement boundaries. The evaluation uses four peer MSPs: CentralBankMSP,
 DistributorMSP, EndUserMSP, and the Observer (MSP ID: ValidatorMSP). Three Go
 chaincodes cover monetary state, customer controls, and payments. The customer
 controls follow simplified customer due diligence for individual retail
@@ -101,7 +101,7 @@ not reproducible performance benchmarks. The surveyed literature therefore
 provides no integrated, measurable retail reference for the Indonesian
 two-tier model~\cite{sethaput2025,aryani2023critlit}.
 
-The compliance study is the main study of this paper. It tests whether selected
+The prototype evaluation is the main part of this paper. It tests whether selected
 customer controls and organizational endorsement boundaries behave as designed
 in synthetic scenarios. It also measures the throughput and latency of the retail
 transfer, which runs all five CDD gates, at five fixed offered rates with a
@@ -111,7 +111,7 @@ To address this gap, we implement a Digital Rupiah prototype on a permissioned
 Hyperledger Fabric network~\cite{androulaki2018}. The prototype maps Bank
 Indonesia's business processes to chaincode transactions. This paper contributes:
 \begin{enumerate}
-	\item The compliance study of the prototype on a permissioned network with
+	\item The prototype evaluation on a permissioned network with
 	      four peer MSPs and three domain chaincodes for monetary operations,
 	      customer controls, and payments. Synthetic integration scenarios
 	      exercise the simplified-CDD gates, distinct compliance officer approval, restriction evidence, reserve
@@ -378,7 +378,7 @@ three, and EndUserMSP never takes part. A majority of four would let three
 organizations without the central bank approve a definition that drops its
 endorsement requirement. ValidatorMSP approves chaincode definitions under the
 lifecycle policy, but every chaincode endorsement policy in
-Table~\ref{tab:study-chaincodes} excludes it.
+Table~\ref{tab:controls-chaincodes} excludes it.
 
 \begin{figure*}[!t]
 	\centering
@@ -450,34 +450,34 @@ three-node Raft ordering service. The Go backend endorses through the Fabric Gat
 	\end{tabular}
 \end{table}
 
-\subsection{Compliance Study Design}
-The compliance study runs on an isolated Fabric 2.5 network with one channel,
+\subsection{Prototype Evaluation Design}
+The prototype evaluation runs on an isolated Fabric 2.5 network with one channel,
 \texttt{bi-coin}, and four peer MSPs: \texttt{CentralBankMSP},
 \texttt{DistributorMSP}, \texttt{ValidatorMSP}, and \texttt{EndUserMSP}.
 CentralBankMSP also operates the three orderers. ValidatorMSP, the Observer,
 provides read-only audit access and is not an ordinary payment endorser. The
-study uses a separate PostgreSQL volume and synthetic state. Server-managed
+evaluation uses a separate PostgreSQL volume and synthetic state. Server-managed
 X.509 signers are mapped per application username; the signing identity, customer
 subject, and wallet custodian are represented separately.
-Fig.~\ref{fig:controls-study-architecture} summarizes this topology and the three
+Fig.~\ref{fig:controls-architecture} summarizes this topology and the three
 chaincode policies. Section~\ref{sec:eval} describes the fixed-rate load benchmark.
 
 \begin{figure*}[!t]
 \centering
 \resizebox{\textwidth}{!}{%
-\input{../bi-coin-fabric/docs/diagrams/latex/controls-study-architecture.tikz}
+\input{../bi-coin-fabric/docs/diagrams/latex/controls-architecture.tikz}
 }
-\caption{Four-MSP compliance study architecture, chaincode domains, and endorsement boundaries.}
-\label{fig:controls-study-architecture}
+\caption{Four-MSP prototype evaluation architecture, chaincode domains, and endorsement boundaries.}
+\label{fig:controls-architecture}
 \end{figure*}
 
 The implementation separates monetary state, customer controls, and payments
-into three chaincodes. Table~\ref{tab:study-chaincodes} shows their default
+into three chaincodes. Table~\ref{tab:controls-chaincodes} shows their default
 policies and state ownership.
 
 \begin{table*}[!t]
-\caption{Compliance study chaincode domains and endorsement policies}
-\label{tab:study-chaincodes}
+\caption{Chaincode domains and endorsement policies}
+\label{tab:controls-chaincodes}
 \centering
 \scriptsize
 \begin{tabular}{@{}p{2.8cm}p{5.1cm}p{8.8cm}@{}}
@@ -865,7 +865,7 @@ contention workload, evaluate privacy, offline payment, and interoperability, an
 standard CDD and enhanced due diligence (EDD) for customers above the verified
 ceiling, beneficial-owner identification, and a Dukcapil identity check.
 
-The compliance study is limited to synthetic chaincode integration scenarios. It
+The prototype evaluation is limited to synthetic chaincode integration scenarios. It
 does not use live identity verification or screening feeds, submit reports to
 PPATK, or establish the effectiveness of institutional compliance.
 Its backend HTTP path is exercised by functional tests but has not been
@@ -887,7 +887,7 @@ and until when, organization-aware authorization, and read-only
 Observer access to subject records. The transfer protocol combines explicit
 eligibility, limit, and balance checks with Fabric MVCC.
 
-The compliance study is the main study of this paper. Its synthetic integration
+The prototype evaluation is the main part of this paper. Its synthetic integration
 scenarios passed for distinct compliance officer approval, restriction evidence, reserve funding,
 retail payment, read-only ValidatorMSP access, and expected endorsement failures. Its
 fixed-rate ladder for the CDD-gated retail transfer, run once on a single host with one worker, kept pace with the offered rate up to 50\,ops/s and queued without loss at 75\,ops/s, while 1,027 of 5,667 transactions failed at 100\,ops/s. These numbers describe one disclosed configuration and not production capacity. The functional evidence does not depend on the Caliper results in
