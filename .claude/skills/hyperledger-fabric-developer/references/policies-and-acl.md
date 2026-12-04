@@ -15,7 +15,7 @@ Derived from Hyperledger Fabric v2.5.16 docs (`docs/source/`). Fabric 2.5 LTS on
 ## Flow
 
 - Each policy is defined in the administrative domain of the action it governs. The policy for adding a peer organization lives in the `Application` group. The policy for adding ordering nodes to the consenter set lives in the `Orderer` group. Actions that cross both domains lie in the `Channel` group. (docs/source/policies/policies.md)
-- Policies default to a majority of admins in their group. For `Channel` policies, the majority spans peer organizations and orderer organizations. (docs/source/policies/policies.md)
+- Policies typically default to a majority of admins in their group. For `Channel` policies, the majority spans peer organizations and orderer organizations. (docs/source/policies/policies.md)
 - An `ImplicitMeta` policy finds its sub-policies by path. The policy `ANY foo` at `/Channel/Readers` checks `/Channel/Application/foo` and `/Channel/Orderer/foo`, and passes if either one passes. With `ALL`, both must pass. (docs/source/policies.rst)
 - The policy `MAJORITY bar` at `/Channel/Application/Writers`, with three application organizations, passes when two of the three `bar` policies pass. (docs/source/policies.rst)
 - Signatures are consumed in the order they appear, even when one signature could satisfy more than one principal. (docs/source/policies.rst)

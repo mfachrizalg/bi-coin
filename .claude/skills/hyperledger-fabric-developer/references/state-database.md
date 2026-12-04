@@ -199,7 +199,7 @@ curl -X DELETE http://admin:adminpw@localhost:5984/mychannel_ledger/_index/index
 - CouchDB container: with Docker compose set `COUCHDB_USER` and `COUCHDB_PASSWORD` when the container is created. To change them later, use the CouchDB `local.ini` file. (docs/source/couchdb_as_state_database.rst)
 - As of CouchDB 3.0.0 `max_document_size` defaults to `8000000` (8MB) and can be set as high as `4294967296` (4GB) for large JSON documents. (docs/source/couchdb_as_state_database.rst)
 - Index file rules: each index lives in its own text file with a `.json` extension in `META-INF/statedb/couchdb/indexes`, formatted in the CouchDB index JSON syntax. An index needs `fields`, `name`, and `type`, and `type` is always `json`. `ddoc` is optional but recommended. (docs/source/couchdb_tutorial.rst)
-- Index example with a sort order per field, as the doc prints it. The doc's own examples carry `//` comments that are annotations, not JSON. (docs/source/couchdb_tutorial.rst)
+- Index example with a sort order per field, as the doc prints it. The doc's own examples carry `//` comments. (docs/source/couchdb_tutorial.rst)
 
 ```json
 {

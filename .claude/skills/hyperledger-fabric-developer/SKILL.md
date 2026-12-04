@@ -90,4 +90,4 @@ Do not apply any item below to Fabric 2.5 work. The 2.5 docs contain none of the
 - Ed25519 signatures alongside ECDSA.
 - Channel capability `V3_0`.
 - Batch state operations: `StartWriteBatch`, `GetMultipleStates`, `GetAllStatesCompositeKeyWithPagination`.
-- Chaincode runtime parameter `useWriteBatch` (YAML under `chaincode.runtimeParams`, v3.1+).
+- Chaincode runtime parameter `useWriteBatch` (YAML under `chaincode.runtimeParams`).

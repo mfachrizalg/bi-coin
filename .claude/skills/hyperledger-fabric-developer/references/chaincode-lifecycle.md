@@ -55,7 +55,7 @@ Derived from Hyperledger Fabric v2.5.16 docs (`docs/source/`). Fabric 2.5 LTS on
 - Package a chaincode once and install the same package on every peer of an organization. To make sure all organizations run the same code, one organization packages and sends the package to the others out of band. (docs/source/chaincode_lifecycle.md)
 - Include the chaincode name and version in the package label. (docs/source/deploy_chaincode.md)
 - Have all channel members approve before committing. With default policies only a majority must approve, but an organization that did not approve cannot endorse. (docs/source/deploy_chaincode.md)
-- Run `checkcommitreadiness` before `commit`, with the same flags as the approval but without `--package-id`. (docs/source/deploy_chaincode.md)
+- You can run `checkcommitreadiness` before `commit` to see which organizations approved. Use the same flags as the approval but without `--package-id`. (docs/source/deploy_chaincode.md)
 - When committing, target peers from enough organizations to satisfy the lifecycle policy with `--peerAddresses`. Because approval is distributed within each organization, any peer of a channel member works. (docs/source/deploy_chaincode.md)
 - The default endorsement policy follows channel membership. It requires a majority of channel members present when the transaction is submitted, so adding or removing organizations changes the requirement automatically. (docs/source/deploy_chaincode.md)
 - Use `--signature-policy` or `--channel-config-policy` to set a custom endorsement policy. Signature policy example: `"AND ('Org1MSP.peer','Org2MSP.peer')"`. Channel config policy example: `Channel/Application/Admins`. (docs/source/commands/peerlifecycle.md)
@@ -234,7 +234,7 @@ Subcommand flags (docs/source/commands/peerchaincode.md):
 | `signpackage` (old lifecycle) | only `-h`, example `peer chaincode signpackage ccwith1sig.pak ccwith2sig.pak` |
 
 - `peer chaincode invoke -I/--isInit` means "Is this invocation for init (useful for supporting legacy chaincodes in the new lifecycle)". `peer chaincode query` gets the endorsed result and "won't generate transaction". (docs/source/commands/peerchaincode.md)
-- To call a function of one contract in a package with several contracts, prefix the function name with the contract name, for example `{ "Args": ["MyContract:methodName", "{}"] }`. (docs/source/commands/peerchaincode.md)
+- To call a function of one contract in a package with several contracts, prefix the function name with the contract name. If you use the contract-api, the name passed to `super("MyContract")` can be that prefix. For example `{ "Args": ["MyContract:methodName", "{}"] }`. (docs/source/commands/peerchaincode.md)
 - Policies needed in channel config for the new lifecycle: `LifecycleEndorsement` and `Endorsement`, both ImplicitMeta with rule `MAJORITY Endorsement`. The doc's role value is `'PEER'` if NodeOUs are enabled for the organization and `'MEMBER'` if not. (docs/source/enable_cc_lifecycle.md)
 - Lifecycle ACL resources in `enable_lifecycle.json`: `_lifecycle/CheckCommitReadiness`, `_lifecycle/CommitChaincodeDefinition`, `_lifecycle/QueryChaincodeDefinition`, and `_lifecycle/QueryChaincodeDefinitions`. The first two use `/Channel/Application/Writers`. The two query ACLs show Writers in the main file and Readers in the optional ACL section. (docs/source/enable_cc_lifecycle.md)
 
