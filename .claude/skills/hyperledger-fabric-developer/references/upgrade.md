@@ -36,7 +36,7 @@ Derived from Hyperledger Fabric v2.5.16 docs (`docs/source/`). Fabric 2.5 LTS on
 - Before upgrading peers from v1.4.x: Node.js chaincode written with the v1.4 libraries must be updated before upgrading to Fabric v2.4 or v2.5, because those libraries cannot run on Node.js 16 or Node.js 18. (docs/source/upgrade_to_newest_version.md)
 - Before upgrading peers from v1.4.x: the new chaincode lifecycle has no automatic Init. Mark that initialization is required with the `--init-required` flag, and send `--isInit` on the `peer chaincode invoke` command. The docs recommend embedding initialization logic in the chaincode in most cases. (docs/source/upgrade_to_newest_version.md)
 - Upgrade the orderer nodes one at a time, using the stop, back up, remove and relaunch sequence in Flow. (docs/source/upgrading_your_components.md)
-- Upgrade the peers one at a time, using the same sequence, followed by a chaincode invoke to verify. (docs/source/upgrading_your_components.md)
+- Upgrade the peers one at a time in a rolling fashion, like the orderer nodes. The peer steps also remove the chaincode containers and images. Verify with a chaincode invoke. (docs/source/upgrading_your_components.md)
 - If CouchDB is the state database, upgrade CouchDB at the same time as the peer. Stop CouchDB, back up its data directory, install the latest binaries or update the deployment to a new image, and restart it. (docs/source/upgrading_your_components.md)
 - Upgrade the Fabric CA server by following the upgrade section of the Fabric CA user guide, which the upgrade docs link to. That guide is not in the assigned docs. (docs/source/upgrading_your_components.md)
 - Upgrade the Node SDK clients after Fabric and Fabric CA. Run `npm install fabric-client@latest` and `npm install fabric-ca-client@latest` in the application's root directory. (docs/source/upgrading_your_components.md)
@@ -118,7 +118,7 @@ npm install fabric-client@latest
 npm install fabric-ca-client@latest
 ```
 
-- Set the capability variables, then edit each group with the jq commands. The docs' example `capabilities.json` sets every group to `V2_0`. If you update as part of an upgrade, set the levels for that release. (docs/source/updating_capabilities.md)
+- Set the environment variables (`CH_NAME`, `CORE_PEER_LOCALMSPID`, `TLS_ROOT_CA`, `CORE_PEER_MSPCONFIGPATH`, `ORDERER_CONTAINER`), then edit each group with the jq commands. The capability levels sit in `capabilities.json`, and the docs' example sets every group to `V2_0`. If you update as part of an upgrade, set the levels for that release. (docs/source/updating_capabilities.md)
 
 ```shell
 jq -s '.[0] * {"channel_group":{"groups":{"Orderer": {"values": {"Capabilities": .[1].orderer}}}}}' config.json ./capabilities.json > modified_config.json
@@ -148,7 +148,7 @@ jq -s ".[0] * {\"channel_group\":{\"groups\":{\"Orderer\": {\"groups\": {\"$ORGN
 - Peer environment variables named in the docs: CORE_PEER_TLS_ENABLED, CORE_PEER_GOSSIP_USELEADERELECTION, CORE_PEER_GOSSIP_ORGLEADER, CORE_PEER_PROFILE_ENABLED, CORE_PEER_TLS_CERT_FILE, CORE_PEER_TLS_KEY_FILE, CORE_PEER_TLS_ROOTCERT_FILE, CORE_PEER_ID, CORE_PEER_ADDRESS, CORE_PEER_LISTENADDRESS, CORE_PEER_CHAINCODEADDRESS, CORE_PEER_CHAINCODELISTENADDRESS, CORE_PEER_GOSSIP_BOOTSTRAP, CORE_PEER_GOSSIP_EXTERNALENDPOINT and CORE_PEER_LOCALMSPID. (docs/source/upgrading_your_components.md)
 - Orderer environment variables named in the docs: ORDERER_GENERAL_LISTENADDRESS, ORDERER_GENERAL_GENESISMETHOD, ORDERER_GENERAL_GENESISFILE, ORDERER_GENERAL_LOCALMSPID, ORDERER_GENERAL_LOCALMSPDIR, ORDERER_GENERAL_TLS_ENABLED, ORDERER_GENERAL_TLS_PRIVATEKEY, ORDERER_GENERAL_TLS_CERTIFICATE, ORDERER_GENERAL_TLS_ROOTCAS, ORDERER_GENERAL_CLUSTER_CLIENTCERTIFICATE, ORDERER_GENERAL_CLUSTER_CLIENTPRIVATEKEY and ORDERER_GENERAL_CLUSTER_ROOTCAS. (docs/source/upgrading_your_components.md)
 - Images named in the docs: `hyperledger/fabric-orderer:$IMAGE_TAG` and `hyperledger/fabric-peer:$IMAGE_TAG`. (docs/source/upgrading_your_components.md)
-- Node.js runtime for the Fabric chaincode images: the v2.2 fabric-nodeenv image used Node.js 12, v2.4 uses Node.js 16 and v2.5 uses Node.js 18. The v1.4 libraries need Node.js v8. (docs/source/upgrade_to_newest_version.md)
+- Node.js runtime for the Fabric chaincode images: the v2.2 fabric-nodeenv image used Node.js 12, v2.4 uses Node.js 16 and v2.5 uses Node.js 18. For the v1.4 libraries, the supported Node.js runtime is v8. The docs say they are not formally supported on later versions but can work on them. (docs/source/upgrade_to_newest_version.md)
 - Chaincode lifecycle flags: `--init-required` marks that initialization is required. `--isInit` is passed to `peer chaincode invoke`. (docs/source/upgrade_to_newest_version.md)
 - Orderer endpoint stanza: the key is `OrdererOrgEndpoint`. Its `Endpoints` value has `mod_policy` set to `Admins` and a `value` with `addresses`. The docs' example address is `127.0.0.1:30000`. (docs/source/upgrade_to_newest_version.md)
 - Recommitting message: `[lockbasedtxmgr] CommitLostBlock -> INFO 041 Recommitting block [1000] to state database`, logged every 1000th block during the database rebuild. (docs/source/upgrade_to_newest_version.md)

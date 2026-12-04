@@ -203,7 +203,7 @@ peer channel signconfigtx -f channel-artifacts/org3_update_in_envelope.pb
 peer channel update -f channel-artifacts/org3_update_in_envelope.pb -c channel1 -o localhost:7050 --ordererTLSHostnameOverride orderer.example.com --tls --cafile "${PWD}/organizations/ordererOrganizations/example.com/orderers/orderer.example.com/msp/tlscacerts/tlsca.example.com-cert.pem"
 ```
 
-- Fetch the genesis block (block 0) and join the Org3 peer with it. The docs say a join must start from block 0. (docs/source/channel_update_tutorial.rst)
+- Fetch the genesis block (block 0) with `peer channel fetch 0` and join the Org3 peer with it. A join by block starts from block 0, not from a later block. A peer can also join from a snapshot with `peer channel joinbysnapshot`. (docs/source/channel_update_tutorial.rst)
 
 ```
 peer channel fetch 0 channel-artifacts/channel1.block -o localhost:7050 --ordererTLSHostnameOverride orderer.example.com -c channel1 --tls --cafile "${PWD}/organizations/ordererOrganizations/example.com/orderers/orderer.example.com/msp/tlscacerts/tlsca.example.com-cert.pem"
